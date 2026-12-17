@@ -826,11 +826,7 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
         if (error.name === 'AbortError') return;
 
         songsBox.innerHTML =
-          '<div class="tiny" style="grid-column:1/-1;padding:18px">' +
-          'Ошибка загрузки: ' +
-          escapeSongText(error.name) + ' — ' +
-          escapeSongText(error.message) +
-          '</div>';
+          '<div class="tiny" style="grid-column:1/-1;padding:18px">Ошибка: ' + escapeSongText(error.name) + ' — ' + escapeSongText(error.message) + '</div>';
       }
     }, 400);
   };
