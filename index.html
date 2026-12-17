@@ -82,24 +82,50 @@ footer{text-align:center;color:#686e80;font-size:11px;margin-top:28px}
   return {midi,rounded,cents,name:noteNames[(rounded%12+12)%12]+(Math.floor(rounded/12)-1),freq:440*Math.pow(2,(rounded-69)/12)};
  }
  function autoCorrelate(buf,sampleRate){
-  let rms=0; for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/buf.length);
-  if(rms<0.012)return -1;
-  let bestOffset=-1,bestCorr=0,found=false;
-  const minLag=Math.floor(sampleRate/1000), maxLag=Math.min(Math.floor(sampleRate/65),buf.length-1);
-  let correlations=new Float32Array(maxLag+1);
+  // Remove DC offset and measure the actual signal level.
+  let mean=0;
+  for(let i=0;i<buf.length;i++)mean+=buf[i];
+  mean/=buf.length;
+  let rms=0;
+  for(let i=0;i<buf.length;i++){const v=buf[i]-mean;rms+=v*v;}
+  rms=Math.sqrt(rms/buf.length);
+  // A lower gate allows normal speaking/singing volume on iPhone.
+  if(rms<0.0035)return -1;
+
+  const minLag=Math.max(2,Math.floor(sampleRate/1000));
+  const maxLag=Math.min(Math.floor(sampleRate/65),Math.floor(buf.length*0.45));
+  const corr=new Float32Array(maxLag+1);
+
+  // Normalized autocorrelation: less sensitive to input volume.
   for(let lag=minLag;lag<=maxLag;lag++){
-   let corr=0; for(let i=0;i<buf.length-lag;i++)corr+=buf[i]*buf[i+lag];
-   corr/=buf.length-lag; correlations[lag]=corr;
-   if(corr>bestCorr){bestCorr=corr;bestOffset=lag;}
+   let sum=0,e1=0,e2=0;
+   for(let i=0;i<buf.length-lag;i++){
+    const a=buf[i]-mean,b=buf[i+lag]-mean;
+    sum+=a*b;e1+=a*a;e2+=b*b;
+   }
+   corr[lag]=(e1>0&&e2>0)?sum/Math.sqrt(e1*e2):0;
   }
-  if(bestOffset<0||bestCorr<0.01)return -1;
-  // Refine the peak using a parabolic interpolation around the best lag.
+
+  let bestLag=-1,best=0;
+  for(let lag=minLag+1;lag<maxLag;lag++){
+   if(corr[lag]>corr[lag-1]&&corr[lag]>=corr[lag+1]&&corr[lag]>best){
+    best=corr[lag];bestLag=lag;
+   }
+  }
+  if(bestLag<0||best<0.48)return -1;
+
+  // Prefer the earliest strong peak to reduce octave errors.
+  let chosen=bestLag;
+  for(let lag=minLag+1;lag<bestLag;lag++){
+   if(corr[lag]>0.48&&corr[lag]>=corr[lag-1]&&corr[lag]>=corr[lag+1]&&corr[lag]>=best*0.88){
+    chosen=lag;break;
+   }
+  }
   let shift=0;
-  if(bestOffset>minLag&&bestOffset<maxLag){
-   const a=correlations[bestOffset-1],b=correlations[bestOffset],c=correlations[bestOffset+1];
-   const denom=a-2*b+c; if(Math.abs(denom)>1e-12)shift=0.5*(a-c)/denom;
-  }
-  const period=bestOffset+shift;
+  const a=corr[chosen-1],b=corr[chosen],c=corr[chosen+1];
+  const denom=a-2*b+c;
+  if(Math.abs(denom)>1e-9)shift=0.5*(a-c)/denom;
+  const period=chosen+shift;
   return period>0?sampleRate/period:-1;
  }
  function drawPitch(){
@@ -132,10 +158,10 @@ footer{text-align:center;color:#686e80;font-size:11px;margin-top:28px}
     if(!analyser)return;
     analyser.getFloatTimeDomainData(buffer);
     let rms=0;for(let i=0;i<buffer.length;i++)rms+=buffer[i]*buffer[i];rms=Math.sqrt(rms/buffer.length);
-    const level=Math.min(100,Math.round(rms*350));
+    const db=rms>0?20*Math.log10(rms):-90;const level=Math.max(0,Math.min(100,Math.round((db+60)*2.2)));
     $('levelBar').style.width=level+'%';$('levelText').textContent='Уровень входящего звука: '+level+'%';
     const freq=autoCorrelate(buffer,audioContext.sampleRate), data=noteFromFreq(freq);
-    if(data&&level>1){
+    if(data&&level>3){
      lastPitch=data.freq;samples.push(data.freq);if(samples.length>100)samples.shift();
      minMidi=Math.min(minMidi,data.rounded);maxMidi=Math.max(maxMidi,data.rounded);
      $('note').textContent=data.name;$('frequency').textContent=data.freq.toFixed(2)+' Hz';
