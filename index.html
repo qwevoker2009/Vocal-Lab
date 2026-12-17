@@ -15,4 +15,119 @@
 <div class="panel"><b>Тренировка ноты</b><p class="tiny">Выбери ноту и попробуй попасть в неё. Приложение покажет, насколько близко ты оказался.</p><div class="paneltitle"><select id="targetNote"><option value="220">A3 · 220 Hz</option><option value="246.94">B3 · 246.94 Hz</option><option value="261.63">C4 · 261.63 Hz</option><option value="293.66">D4 · 293.66 Hz</option><option value="329.63">E4 · 329.63 Hz</option><option value="349.23">F4 · 349.23 Hz</option><option value="392">G4 · 392 Hz</option><option value="440">A4 · 440 Hz</option></select><b id="targetReadout">A3</b></div><p class="tiny" id="targetFeedback">Включи микрофон, чтобы начать.</p></div></section>
 <section id="karaoke" class="hidden"><div class="panel"><div class="paneltitle"><b>Karaoke session</b><span class="tiny">LOCAL AUDIO</span></div><p class="tiny">Выбери аудиофайл на устройстве. Vocal Lab построит приблизительную карту высоты звука из микса — иногда алгоритм может определить инструмент вместо вокала.</p><label class="filelabel" for="audioFile" style="display:inline-block;margin:8px 0">Выбрать аудиофайл</label><input id="audioFile" type="file" accept="audio/*"><div id="fileName" class="tiny">Файл не выбран</div><div class="actions"><button id="analyzeAudio" disabled>Проанализировать</button><button class="secondary" id="playAudio" disabled>▶ Слушать</button></div><audio id="audioPlayer" controls style="display:none"></audio><div class="track"><canvas id="karaokeCanvas" width="700" height="220"></canvas><div class="playhead" id="playhead"></div></div><p class="tiny" id="karaokeStatus">После анализа здесь появится приблизительная линия высоты звука.</p><div class="notice">Это пока не разделение вокала и инструментов. Для точного караоке с оригинальной вокальной мелодией понадобится отдельная система обработки дорожек.</div></div></section>
 <footer>VOCAL LAB · YOUR VOICE. OUR STAGE.</footer><div class="footnote">Аудио обрабатывается локально в браузере.</div></main>
-<script>(()=>{const $=id=>document.getElementById(id),names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];let ac=null,stream=null,source=null,analyser=null,raf=0,samples=[],lastPitch=0,minMidi=Infinity,maxMidi=-Infinity;const pc=$('pitchCanvas'),pctx=pc.getContext('2d');function noteFromFreq(f){if(!Number.isFinite(f)||f<=0)return null;const m=69+12*Math.log2(f/440),r=Math.round(m);return{midi:m,rounded:r,cents:Math.round((m-r)*100),name:names[(r%12+12)%12]+(Math.floor(r/12)-1),freq:440*2**((r-69)/12)}}function autoCorrelate(buf,sr){let mean=0;for(let v of buf)mean+=v;mean/=buf.length;let rms=0;for(let v of buf)rms+=(v-mean)**2;rms=Math.sqrt(rms/buf.length);if(rms<.0035)return-1;const min=Math.max(2,Math.floor(sr/1000)),max=Math.min(Math.floor(sr/65),Math.floor(buf.length*.45)),corr=new Float32Array(max+1);for(let lag=min;lag<=max;lag++){let sum=0,a=0,b=0;for(let i=0;i<buf.length-lag;i++){let x=buf[i]-mean,y=buf[i+lag]-mean;sum+=x*y;a+=x*x;b+=y*y}corr[lag]=a>0&&b>0?sum/Math.sqrt(a*b):0}let best=-1,bv=0;for(let l=min+1;l<max;l++)if(corr[l]>corr[l-1]&&corr[l]>=corr[l+1]&&corr[l]>bv){bv=corr[l];best=l}if(best<0||bv<.48)return-1;let chosen=best;for(let l=min+1;l<best;l++)if(corr[l]>.48&&corr[l]>=corr[l-1]&&corr[l]>=corr[l+1]&&corr[l]>=bv*.88){chosen=l;break}let a=corr[chosen-1],b=corr[chosen],c=corr[chosen+1],d=a-2*b+c,shift=Math.abs(d)>1e-9?.5*(a-c)/d:0;return sr/(chosen+shift)}function drawPitch(){let w=pc.width,h=pc.height;pctx.clearRect(0,0,w,h);pctx.strokeStyle='#30243c';for(let y=30;y<h;y+=30){pctx.beginPath();pctx.moveTo(0,y);pctx.lineTo(w,y);pctx.stroke()}if(samples.length<2)return;pctx.strokeStyle='#b879ff';pctx.lineWidth=3;pctx.beginPath();samples.slice(-100).forEach((v,i,a)=>{let x=i/Math.max(1,a.length-1)*w,y=h-12-(Math.max(65,Math.min(1000,v))-65)/935*(h-24);i?pctx.lineTo(x,y):pctx.moveTo(x,y)});pctx.stroke()}async function startMic(){$('micButton').disabled=true;$('micState').textContent='CONNECTING';$('micHelp').textContent='Ожидаю разрешение Safari на микрофон…';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Открой сайт напрямую по HTTPS в Safari.');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio API недоступен.');if(!ac)ac=new AC();if(ac.state==='suspended')await ac.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=4096;source.connect(analyser);$('micState').textContent='MICROPHONE ON';$('micHelp').textContent='Пой или говори. Следи за нотой и отклонением в центах.';$('micButton').textContent='Микрофон включён';$('stopButton').disabled=false;let buf=new Float32Array(analyser.fftSize);const tick=()=>{if(!analyser)return;analyser.getFloatTimeDomainData(buf);let rms=0;for(let v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);let db=rms?20*Math.log10(rms):-90,level=Math.max(0,Math.min(100,Math.round((db+60)*2.2)));$('levelBar').style.width=level+'%';$('levelText').textContent='Уровень входящего звука: '+level+'%';let data=noteFromFreq(autoCorrelate(buf,ac.sampleRate));if(data&&level>3){lastPitch=data.freq;samples.push(data.freq);if(samples.length>100)samples.shift();minMidi=Math.min(minMidi,data.rounded);maxMidi=Math.max(maxMidi,data.rounded);$('note').textContent=data.name;$('frequency').textContent=data.freq.toFixed(2)+' Hz';$('cents').textContent=(data.cents>0?'+':'')+data.cents+'¢';$('nearest').textContent=data.name;$('range').textContent=names[(minMidi%12+12)%12]+'–'+names[(maxMidi%12+12)%12];updateTarget(data.freq)}else{$('note').textContent='—';$('frequency').textContent='0.00 Hz';$('cents').textContent='—';$('nearest').textContent='—'}drawPitch();raf=requestAnimationFrame(tick)};tick()}catch(e){$('micState').textContent='MICROPHONE OFF';$('micHelp').textContent=e.name==='NotAllowedError'?'Доступ запрещён. Разреши микрофон для сайта в настройках Safari.':e.message;$('micButton').disabled=false;$('micButton').textContent='Попробовать снова'}}function stopMic(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(source){try{source.disconnect()}catch(e){}source=null}analyser=null;$('micState').textContent='MICROPHONE OFF';$('micButton').disabled=false;$('micButton').textContent='Включить микрофон';$('stopButton').disabled=true;$('levelBar').style.width='0%';$('levelText').textContent='Уровень входящего звука: 0%'}function updateTarget(f){let c=1200*Math.log2(f/Number($('targetNote').value));$('targetFeedback').textContent=Math.abs(c)<25?'Отлично — ты близко к целевой ноте!':c<0?'Ниже цели на '+Math.round(-c)+' центов.':'Выше цели на '+Math.round(c)+' центов.'}$('micButton').onclick=startMic;$('stopButton').onclick=stopMic;$('targetNote').onchange=()=>{$('targetReadout').textContent=$('targetNote').selectedOptions[0].textContent.split(' · ')[0];if(lastPitch)updateTarget(lastPitch)};function show(tab){let k=tab==='karaoke';$('analyzer').classList.toggle('hidden',k);$('karaoke').classList.toggle('hidden',!k);$('tabAnalyzer').classList.toggle('active',!k);$('tabKaraoke').classList.toggle('active',k);document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'})}$('tabAnalyzer').onclick=()=>show('analyzer');$('tabKaraoke').onclick=()=>show('karaoke');$('heroStart').onclick=()=>{show('analyzer');$('micButton').scrollIntoView({behavior:'smooth',block:'center'})};$('songs').querySelectorAll('button').forEach(b=>b.onclick=()=>show('karaoke'));$('songSearch').oninput=e=>{let q=e.target.value.toLowerCase();$('songs').querySelectorAll('.song').forEach(s=>s.style.display=s.textContent.toLowerCase().includes(q)?'flex':'none')};const fi=$('audioFile'),player=$('audioPlayer'),kc=$('karaokeCanvas'),kctx=kc.getContext('2d');let url=null,points=[];fi.onchange=()=>{let f=fi.files?.[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);player.src=url;player.style.display='block';$('fileName').textContent=f.name;$('analyzeAudio').disabled=false;$('playAudio').disabled=false;$('karaokeStatus').textContent='Файл загружен. Нажми «Проанализировать».'};$('playAudio').onclick=()=>player.paused?player.play():player.pause();player.onplay=()=>$('playAudio').textContent='Ⅱ Пауза';player.onpause=()=>$('playAudio').textContent='▶ Слушать';$('analyzeAudio').onclick=async()=>{let f=fi.files?.[0];if(!f)return;$('analyzeAudio').disabled=true;$('karaokeStatus').textContent='Анализирую аудио…';try{let AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),buf=await ctx.decodeAudioData(await f.arrayBuffer()),ch=buf.getChannelData(0),win=4096,hop=2048;points=[];for(let s=0;s+win<ch.length;s+=hop){let frame=ch.slice(s,s+win),rms=0;for(let v of frame)rms+=v*v;rms=Math.sqrt(rms/frame.length);let freq=rms>.015?autoCorrelate(frame,buf.sampleRate):-1;points.push({t:s/buf.sampleRate,f:freq>0?freq:0})}await ctx.close();drawK();$('karaokeStatus').textContent='Готово. Точек анализа: '+points.length+'. Это высота звука всего микса.'}catch(e){$('karaokeStatus').textContent='Не удалось проанализировать файл: '+e.message}$('analyzeAudio').disabled=false};function drawK(){let w=kc.width,h=kc.height;kctx.clearRect(0,0,w,h);kctx.strokeStyle='#30243c';for(let y=20;y<h;y+=30){kctx.beginPath();kctx.moveTo(0,y);kctx.lineTo(w,y);kctx.stroke()}if(!points.length)return;let dur=player.duration||points.at(-1).t||1;kctx.strokeStyle='#b879ff';kctx.lineWidth=2.5;kctx.beginPath();let started=false;points.forEach(p=>{if(p.f<65||p.f>1000){started=false;return}let x=p.t/dur*w,y=h-10-(p.f-65)/935*(h-20);if(!started){kctx.moveTo(x,y);started=true}else kctx.lineTo(x,y)});kctx.stroke()}player.ontimeupdate=()=>{if(player.duration)$('playhead').style.left=player.currentTime/player.duration*100+'%'};drawPitch();window.addEventListener('pagehide',stopMic)})();</script></body></html>
+<script>(()=>{const $=id=>document.getElementById(id),names=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];let ac=null,stream=null,source=null,analyser=null,raf=0,samples=[],lastPitch=0,minMidi=Infinity,maxMidi=-Infinity;const pc=$('pitchCanvas'),pctx=pc.getContext('2d');function noteFromFreq(f){if(!Number.isFinite(f)||f<=0)return null;const m=69+12*Math.log2(f/440),r=Math.round(m);return{midi:m,rounded:r,cents:Math.round((m-r)*100),name:names[(r%12+12)%12]+(Math.floor(r/12)-1),freq:440*2**((r-69)/12)}}function autoCorrelate(buf,sr){let mean=0;for(let v of buf)mean+=v;mean/=buf.length;let rms=0;for(let v of buf)rms+=(v-mean)**2;rms=Math.sqrt(rms/buf.length);if(rms<.0035)return-1;const min=Math.max(2,Math.floor(sr/1000)),max=Math.min(Math.floor(sr/65),Math.floor(buf.length*.45)),corr=new Float32Array(max+1);for(let lag=min;lag<=max;lag++){let sum=0,a=0,b=0;for(let i=0;i<buf.length-lag;i++){let x=buf[i]-mean,y=buf[i+lag]-mean;sum+=x*y;a+=x*x;b+=y*y}corr[lag]=a>0&&b>0?sum/Math.sqrt(a*b):0}let best=-1,bv=0;for(let l=min+1;l<max;l++)if(corr[l]>corr[l-1]&&corr[l]>=corr[l+1]&&corr[l]>bv){bv=corr[l];best=l}if(best<0||bv<.48)return-1;let chosen=best;for(let l=min+1;l<best;l++)if(corr[l]>.48&&corr[l]>=corr[l-1]&&corr[l]>=corr[l+1]&&corr[l]>=bv*.88){chosen=l;break}let a=corr[chosen-1],b=corr[chosen],c=corr[chosen+1],d=a-2*b+c,shift=Math.abs(d)>1e-9?.5*(a-c)/d:0;return sr/(chosen+shift)}function drawPitch(){let w=pc.width,h=pc.height;pctx.clearRect(0,0,w,h);pctx.strokeStyle='#30243c';for(let y=30;y<h;y+=30){pctx.beginPath();pctx.moveTo(0,y);pctx.lineTo(w,y);pctx.stroke()}if(samples.length<2)return;pctx.strokeStyle='#b879ff';pctx.lineWidth=3;pctx.beginPath();samples.slice(-100).forEach((v,i,a)=>{let x=i/Math.max(1,a.length-1)*w,y=h-12-(Math.max(65,Math.min(1000,v))-65)/935*(h-24);i?pctx.lineTo(x,y):pctx.moveTo(x,y)});pctx.stroke()}async function startMic(){$('micButton').disabled=true;$('micState').textContent='CONNECTING';$('micHelp').textContent='Ожидаю разрешение Safari на микрофон…';try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Открой сайт напрямую по HTTPS в Safari.');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio API недоступен.');if(!ac)ac=new AC();if(ac.state==='suspended')await ac.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});source=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=4096;source.connect(analyser);$('micState').textContent='MICROPHONE ON';$('micHelp').textContent='Пой или говори. Следи за нотой и отклонением в центах.';$('micButton').textContent='Микрофон включён';$('stopButton').disabled=false;let buf=new Float32Array(analyser.fftSize);const tick=()=>{if(!analyser)return;analyser.getFloatTimeDomainData(buf);let rms=0;for(let v of buf)rms+=v*v;rms=Math.sqrt(rms/buf.length);let db=rms?20*Math.log10(rms):-90,level=Math.max(0,Math.min(100,Math.round((db+60)*2.2)));$('levelBar').style.width=level+'%';$('levelText').textContent='Уровень входящего звука: '+level+'%';let data=noteFromFreq(autoCorrelate(buf,ac.sampleRate));if(data&&level>3){lastPitch=data.freq;samples.push(data.freq);if(samples.length>100)samples.shift();minMidi=Math.min(minMidi,data.rounded);maxMidi=Math.max(maxMidi,data.rounded);$('note').textContent=data.name;$('frequency').textContent=data.freq.toFixed(2)+' Hz';$('cents').textContent=(data.cents>0?'+':'')+data.cents+'¢';$('nearest').textContent=data.name;$('range').textContent=names[(minMidi%12+12)%12]+'–'+names[(maxMidi%12+12)%12];updateTarget(data.freq)}else{$('note').textContent='—';$('frequency').textContent='0.00 Hz';$('cents').textContent='—';$('nearest').textContent='—'}drawPitch();raf=requestAnimationFrame(tick)};tick()}catch(e){$('micState').textContent='MICROPHONE OFF';$('micHelp').textContent=e.name==='NotAllowedError'?'Доступ запрещён. Разреши микрофон для сайта в настройках Safari.':e.message;$('micButton').disabled=false;$('micButton').textContent='Попробовать снова'}}function stopMic(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;if(source){try{source.disconnect()}catch(e){}source=null}analyser=null;$('micState').textContent='MICROPHONE OFF';$('micButton').disabled=false;$('micButton').textContent='Включить микрофон';$('stopButton').disabled=true;$('levelBar').style.width='0%';$('levelText').textContent='Уровень входящего звука: 0%'}function updateTarget(f){let c=1200*Math.log2(f/Number($('targetNote').value));$('targetFeedback').textContent=Math.abs(c)<25?'Отлично — ты близко к целевой ноте!':c<0?'Ниже цели на '+Math.round(-c)+' центов.':'Выше цели на '+Math.round(c)+' центов.'}$('micButton').onclick=startMic;$('stopButton').onclick=stopMic;$('targetNote').onchange=()=>{$('targetReadout').textContent=$('targetNote').selectedOptions[0].textContent.split(' · ')[0];if(lastPitch)updateTarget(lastPitch)};function show(tab){let k=tab==='karaoke';$('analyzer').classList.toggle('hidden',k);$('karaoke').classList.toggle('hidden',!k);$('tabAnalyzer').classList.toggle('active',!k);$('tabKaraoke').classList.toggle('active',k);document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'})}$('tabAnalyzer').onclick=()=>show('analyzer');$('tabKaraoke').onclick=()=>show('karaoke');$('heroStart').onclick=()=>{show('analyzer');$('micButton').scrollIntoView({behavior:'smooth',block:'center'})};$('songs').querySelectorAll('button').forEach(b=>b.onclick=()=>show('karaoke'));// VOCAL LAB — бесплатный поиск песен через Apple iTunes Search API
+// Замени старый обработчик $('songSearch').oninput=e=>{...}; на этот блок.
+
+const searchInput = $('songSearch');
+const songsBox = $('songs');
+const originalSongsHTML = songsBox.innerHTML;
+let searchTimer = null;
+let searchController = null;
+
+function escapeSongText(value) {
+  return String(value || '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+
+function showOriginalSongs() {
+  songsBox.innerHTML = originalSongsHTML;
+  songsBox.querySelectorAll('button').forEach(button => {
+    button.onclick = () => show('karaoke');
+  });
+}
+
+searchInput.oninput = () => {
+  clearTimeout(searchTimer);
+  const query = searchInput.value.trim();
+
+  if (!query) {
+    if (searchController) searchController.abort();
+    showOriginalSongs();
+    return;
+  }
+
+  songsBox.innerHTML =
+    '<div class="tiny" style="grid-column:1/-1;padding:18px">Ищу песни…</div>';
+
+  searchTimer = setTimeout(async () => {
+    if (searchController) searchController.abort();
+    searchController = new AbortController();
+
+    try {
+      const endpoint =
+        'https://itunes.apple.com/search?media=music&entity=song&limit=20&term=' +
+        encodeURIComponent(query);
+
+      const response = await fetch(endpoint, {
+        signal: searchController.signal
+      });
+      if (!response.ok) throw new Error('Apple Search недоступен');
+      const data = await response.json();
+
+      if (searchInput.value.trim() !== query) return;
+
+      const tracks = (data.results || []).filter(track => track.trackName);
+      if (!tracks.length) {
+        songsBox.innerHTML =
+          '<div class="tiny" style="grid-column:1/-1;padding:18px">Ничего не найдено. Попробуй другое название.</div>';
+        return;
+      }
+
+      songsBox.innerHTML = tracks.map((track, index) => {
+        const artwork = track.artworkUrl100 || '';
+        const title = escapeSongText(track.trackName);
+        const artist = escapeSongText(track.artistName);
+        const album = escapeSongText(track.collectionName || '');
+        const preview = track.previewUrl || '';
+
+        return `
+          <article class="song" style="gap:12px;min-width:0">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              ${artwork
+                ? `<img src="${escapeSongText(artwork)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
+                : ''}
+              <div style="min-width:0;overflow:hidden">
+                <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</b>
+                <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${artist}</span>
+                ${album ? `<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7">${album}</span>` : ''}
+              </div>
+            </div>
+            <button type="button" data-track-index="${index}"
+              ${preview ? '' : 'disabled'}
+              aria-label="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
+              title="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
+              style="${preview ? '' : 'opacity:.4;cursor:not-allowed'}">▶</button>
+          </article>`;
+      }).join('');
+
+      tracks.forEach((track, index) => {
+        const button = songsBox.querySelector(`[data-track-index="${index}"]`);
+        if (!button || !track.previewUrl) return;
+
+        button.onclick = async () => {
+          const player = $('audioPlayer');
+          player.src = track.previewUrl;
+          player.style.display = 'block';
+          $('fileName').textContent =
+            track.artistName + ' — ' + track.trackName + ' (фрагмент Apple Music)';
+          $('playAudio').disabled = false;
+          $('playAudio').textContent = '▶ Слушать';
+          $('karaokeStatus').textContent =
+            'Воспроизводится короткий ознакомительный фрагмент. Полная песня через Apple Search API недоступна.';
+          show('karaoke');
+          try {
+            await player.play();
+          } catch (error) {
+            $('karaokeStatus').textContent =
+              'Нажми «Слушать», чтобы запустить фрагмент.';
+          }
+        };
+      });
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      songsBox.innerHTML =
+        '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить каталог. Проверь интернет и попробуй ещё раз.</div>';
+    }
+  }, 400);
+};const fi=$('audioFile'),player=$('audioPlayer'),kc=$('karaokeCanvas'),kctx=kc.getContext('2d');let url=null,points=[];fi.onchange=()=>{let f=fi.files?.[0];if(!f)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);player.src=url;player.style.display='block';$('fileName').textContent=f.name;$('analyzeAudio').disabled=false;$('playAudio').disabled=false;$('karaokeStatus').textContent='Файл загружен. Нажми «Проанализировать».'};$('playAudio').onclick=()=>player.paused?player.play():player.pause();player.onplay=()=>$('playAudio').textContent='Ⅱ Пауза';player.onpause=()=>$('playAudio').textContent='▶ Слушать';$('analyzeAudio').onclick=async()=>{let f=fi.files?.[0];if(!f)return;$('analyzeAudio').disabled=true;$('karaokeStatus').textContent='Анализирую аудио…';try{let AC=window.AudioContext||window.webkitAudioContext,ctx=new AC(),buf=await ctx.decodeAudioData(await f.arrayBuffer()),ch=buf.getChannelData(0),win=4096,hop=2048;points=[];for(let s=0;s+win<ch.length;s+=hop){let frame=ch.slice(s,s+win),rms=0;for(let v of frame)rms+=v*v;rms=Math.sqrt(rms/frame.length);let freq=rms>.015?autoCorrelate(frame,buf.sampleRate):-1;points.push({t:s/buf.sampleRate,f:freq>0?freq:0})}await ctx.close();drawK();$('karaokeStatus').textContent='Готово. Точек анализа: '+points.length+'. Это высота звука всего микса.'}catch(e){$('karaokeStatus').textContent='Не удалось проанализировать файл: '+e.message}$('analyzeAudio').disabled=false};function drawK(){let w=kc.width,h=kc.height;kctx.clearRect(0,0,w,h);kctx.strokeStyle='#30243c';for(let y=20;y<h;y+=30){kctx.beginPath();kctx.moveTo(0,y);kctx.lineTo(w,y);kctx.stroke()}if(!points.length)return;let dur=player.duration||points.at(-1).t||1;kctx.strokeStyle='#b879ff';kctx.lineWidth=2.5;kctx.beginPath();let started=false;points.forEach(p=>{if(p.f<65||p.f>1000){started=false;return}let x=p.t/dur*w,y=h-10-(p.f-65)/935*(h-20);if(!started){kctx.moveTo(x,y);started=true}else kctx.lineTo(x,y)});kctx.stroke()}player.ontimeupdate=()=>{if(player.duration)$('playhead').style.left=player.currentTime/player.duration*100+'%'};drawPitch();window.addEventListener('pagehide',stopMic)})();</script></body></html>
