@@ -1,28 +1,26 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#070609">
 <title>Vocal Lab — Your voice. Our stage.</title>
 
 <style>
-:root{
-  color-scheme:dark;
+:root {
+  color-scheme: dark;
   --bg:#070609;
   --panel:#100d15;
-  --panel2:#17121f;
   --line:#30243c;
   --muted:#a49aaa;
   --text:#f7f1fa;
   --purple:#a45cff;
-  --purple2:#7132b8;
   --green:#73e0ad;
   --red:#ff7897;
 }
-*{box-sizing:border-box}
-body{
+* { box-sizing:border-box; }
+body {
   margin:0;
   background:
     radial-gradient(ellipse at 75% -15%,#29133d 0,transparent 42%),
@@ -32,178 +30,180 @@ body{
   font:15px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   min-height:100vh;
 }
-button,input,select{font:inherit}
-button{cursor:pointer;border:0}
-.shell{max-width:1180px;margin:auto;padding:22px 24px 42px}
-.top{
-  display:flex;align-items:center;justify-content:space-between;
-  gap:16px;margin-bottom:32px
+button,input,select { font:inherit; }
+button { cursor:pointer; border:0; }
+.shell { max-width:1180px; margin:auto; padding:22px 24px 42px; }
+.top {
+  display:flex; align-items:center; justify-content:space-between;
+  gap:16px; margin-bottom:32px;
 }
-.brand{font-size:19px;letter-spacing:2px;font-weight:800}
-.brand span{color:var(--purple)}
-.topright{display:flex;align-items:center;gap:12px}
-.status{
-  border:1px solid #49345b;color:#d4b8f5;
-  border-radius:30px;padding:7px 12px;
-  font-size:11px;letter-spacing:1px
+.brand { font-size:19px; letter-spacing:2px; font-weight:800; }
+.brand span { color:var(--purple); }
+.topright { display:flex; align-items:center; gap:12px; }
+.status {
+  border:1px solid #49345b; color:#d4b8f5;
+  border-radius:30px; padding:7px 12px;
+  font-size:11px; letter-spacing:1px;
 }
-.search{
-  width:min(440px,48vw);background:#100d16;
-  border:1px solid var(--line);border-radius:30px;
-  padding:13px 18px;color:var(--text);outline:none
+.search {
+  width:min(440px,48vw); background:#100d16;
+  border:1px solid var(--line); border-radius:30px;
+  padding:13px 18px; color:var(--text); outline:none;
 }
-.search:focus{
-  border-color:#8850c4;
-  box-shadow:0 0 0 3px #8b45d522
-}
-.hero{
-  position:relative;overflow:hidden;min-height:300px;
-  border:1px solid #35243f;border-radius:25px;
+.search:focus { border-color:#8850c4; box-shadow:0 0 0 3px #8b45d522; }
+.hero {
+  position:relative; overflow:hidden; min-height:300px;
+  border:1px solid #35243f; border-radius:25px;
   padding:42px 44px;
-  background:
-    linear-gradient(100deg,#100b15 0%,#100b15ed 39%,#100b1540 100%),
+  background:linear-gradient(100deg,#100b15 0%,#100b15ed 39%,#100b1540 100%),
     radial-gradient(ellipse at 80% 45%,#6c35a9 0,transparent 42%),
     linear-gradient(130deg,#17101f,#09070d);
-  box-shadow:0 24px 80px #0008
+  box-shadow:0 24px 80px #0008;
 }
-.hero:after{
-  content:"";position:absolute;right:5%;top:-35%;
-  width:390px;height:390px;border-radius:50%;
+.hero:after {
+  content:""; position:absolute; right:5%; top:-35%;
+  width:390px; height:390px; border-radius:50%;
   border:1px solid #a45cff30;
-  box-shadow:0 0 90px #9b4aff20,inset 0 0 80px #9b4aff18
+  box-shadow:0 0 90px #9b4aff20,inset 0 0 80px #9b4aff18;
+  pointer-events:none;
 }
-.eyebrow{
-  color:#c39be9;text-transform:uppercase;
-  letter-spacing:3px;font-size:10px;font-weight:700
+.eyebrow {
+  color:#c39be9; text-transform:uppercase;
+  letter-spacing:3px; font-size:10px; font-weight:700;
 }
-.hero h1{
+.hero h1 {
   font:500 clamp(42px,7vw,76px)/.98 Georgia,serif;
-  letter-spacing:-2px;margin:17px 0 12px;max-width:560px
+  letter-spacing:-2px; margin:17px 0 12px; max-width:560px;
 }
-.hero h1 em{color:#b16cff;font-style:normal}
-.hero p{color:#b5aabd;margin:0 0 25px}
-.primary{
+.hero h1 em { color:#b16cff; font-style:normal; }
+.hero p { color:#b5aabd; margin:0 0 25px; }
+.primary {
   background:linear-gradient(110deg,#b66cff,#7838bd);
-  color:#100817;border-radius:30px;padding:14px 23px;
-  font-weight:800;box-shadow:0 8px 30px #913fe94a
+  color:#100817; border-radius:30px;
+  padding:14px 23px; font-weight:800;
+  box-shadow:0 8px 30px #913fe94a;
 }
-.primary:active{transform:translateY(1px)}
-.sectionhead{
-  display:flex;align-items:center;justify-content:space-between;
-  margin:30px 2px 13px
+.primary:active { transform:translateY(1px); }
+.sectionhead {
+  display:flex; align-items:center; justify-content:space-between;
+  margin:30px 2px 13px;
 }
-.sectionhead h2{font:500 25px Georgia,serif;margin:0}
-.sectionhead small{color:#b779ff}
-.songs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.song{
-  min-height:105px;border:1px solid var(--line);
-  border-radius:16px;padding:15px;
-  background:linear-gradient(135deg,#1c1424,#0d0b11);
-  display:flex;flex-direction:column;justify-content:space-between
+.sectionhead h2 { font:500 25px Georgia,serif; margin:0; }
+.sectionhead small { color:#b779ff; }
+.songs { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+.song {
+  min-height:105px; min-width:0;
+  border:1px solid var(--line); border-radius:16px;
+  padding:15px; background:linear-gradient(135deg,#1c1424,#0d0b11);
+  display:flex; flex-direction:column; justify-content:space-between;
 }
-.song b{font-size:13px}
-.song span{font-size:12px;color:var(--muted)}
-.song button{
-  align-self:flex-end;background:#271833;
-  border:1px solid #573674;color:#d9b8ff;
-  border-radius:50%;width:31px;height:31px
+.song b { font-size:13px; }
+.song span { font-size:12px; color:var(--muted); }
+.song button {
+  align-self:flex-end; background:#271833;
+  border:1px solid #573674; color:#d9b8ff;
+  border-radius:50%; width:31px; height:31px;
 }
-.tabs{display:flex;gap:9px;margin:26px 0 17px}
-.tab{
-  background:#100d15;border:1px solid var(--line);
-  color:#a99bb0;border-radius:30px;
-  padding:11px 18px;font-weight:700
+.song button:disabled { opacity:.4; cursor:not-allowed; }
+.tabs { display:flex; gap:9px; margin:26px 0 17px; }
+.tab {
+  background:#100d15; border:1px solid var(--line);
+  color:#a99bb0; border-radius:30px;
+  padding:11px 18px; font-weight:700;
 }
-.tab.active{
-  background:#291737;color:#f0dcff;border-color:#8050a8;
-  box-shadow:inset 0 0 18px #9e4de522
+.tab.active {
+  background:#291737; color:#f0dcff;
+  border-color:#8050a8; box-shadow:inset 0 0 18px #9e4de522;
 }
-.panel{
+.panel {
   background:linear-gradient(145deg,#15101b,#0d0b11);
-  border:1px solid var(--line);border-radius:20px;
-  padding:22px;margin:13px 0;box-shadow:0 15px 40px #0005
+  border:1px solid var(--line); border-radius:20px;
+  padding:22px; margin:13px 0; box-shadow:0 15px 40px #0005;
 }
-.paneltitle{
-  display:flex;align-items:center;
-  justify-content:space-between;gap:12px
+.paneltitle {
+  display:flex; align-items:center;
+  justify-content:space-between; gap:12px;
 }
-.paneltitle b{font-size:16px}
-.muted,.tiny{color:var(--muted)}
-.tiny{font-size:12px;line-height:1.55}
-.note{
-  font:600 82px/1 Georgia,serif;text-align:center;
-  margin:25px 0 7px;color:#f5eaff;
-  text-shadow:0 0 32px #b15dff66
+.paneltitle b { font-size:16px; }
+.muted,.tiny { color:var(--muted); }
+.tiny { font-size:12px; line-height:1.55; }
+.note {
+  font:600 82px/1 Georgia,serif; text-align:center;
+  margin:25px 0 7px; color:#f5eaff;
+  text-shadow:0 0 32px #b15dff66;
 }
-.hz{text-align:center;color:#bda6ce;font-variant-numeric:tabular-nums}
-.meter{
-  height:8px;background:#28202f;border-radius:20px;
-  overflow:hidden;margin:17px 0 8px
+.hz { text-align:center; color:#bda6ce; font-variant-numeric:tabular-nums; }
+.meter {
+  height:8px; background:#28202f; border-radius:20px;
+  overflow:hidden; margin:17px 0 8px;
 }
-.meter div{
-  height:100%;width:0;
+.meter div {
+  height:100%; width:0;
   background:linear-gradient(90deg,#7935bd,#c28aff,#70e1ac);
-  transition:width .08s
+  transition:width .08s;
 }
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:18px 0}
-.stat{
-  background:#0b0910;border:1px solid #2b2034;
-  border-radius:13px;padding:13px;text-align:center
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:18px 0; }
+.stat {
+  background:#0b0910; border:1px solid #2b2034;
+  border-radius:13px; padding:13px; text-align:center;
 }
-.stat b{display:block;font-size:19px;margin-bottom:5px}
-.stat small{color:var(--muted);font-size:11px}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
-.actions button,.filelabel{
-  border-radius:12px;padding:13px 17px;font-weight:750;
-  background:linear-gradient(110deg,#b66cff,#7838bd);
-  color:#100817
+.stat b { display:block; font-size:19px; margin-bottom:5px; }
+.stat small { color:var(--muted); font-size:11px; }
+.actions { display:flex; gap:9px; flex-wrap:wrap; margin-top:15px; }
+.actions button,.filelabel {
+  border-radius:12px; padding:13px 17px;
+  font-weight:750; background:linear-gradient(110deg,#b66cff,#7838bd);
+  color:#100817;
 }
-.secondary{
-  background:#1b1522!important;border:1px solid #3a2a48!important;
-  color:#eee!important
+.secondary {
+  background:#1b1522!important;
+  border:1px solid #3a2a48!important; color:#eee!important;
 }
-.notice{
-  border:1px solid #49345b;background:#1a1222;
-  border-radius:12px;padding:12px 14px;color:#d3bee4;
-  font-size:12px;line-height:1.5;margin-top:13px
+button:disabled { opacity:.45; cursor:not-allowed; }
+.notice {
+  border:1px solid #49345b; background:#1a1222;
+  border-radius:12px; padding:12px 14px;
+  color:#d3bee4; font-size:12px; line-height:1.5; margin-top:13px;
 }
-canvas{
-  display:block;width:100%;height:100px;
-  background:#0a080e;border:1px solid #2b2034;
-  border-radius:12px;margin-top:14px
+canvas {
+  display:block; width:100%; height:100px;
+  background:#0a080e; border:1px solid #2b2034;
+  border-radius:12px; margin-top:14px;
 }
-.hidden{display:none!important}
-input[type=file]{display:none}
-select{
-  background:#0c0910;color:#fff;border:1px solid var(--line);
-  padding:12px;border-radius:10px
+.hidden { display:none!important; }
+input[type=file] { display:none; }
+select {
+  background:#0c0910; color:#fff;
+  border:1px solid var(--line); padding:12px; border-radius:10px;
 }
-audio{width:100%;margin-top:14px}
-.track{height:130px;position:relative;margin-top:14px}
-.track canvas{height:100%;margin:0}
-.playhead{
-  position:absolute;top:0;bottom:0;width:2px;
-  background:#ff7897;left:0;pointer-events:none
+audio { width:100%; margin-top:14px; }
+.track { height:130px; position:relative; margin-top:14px; }
+.track canvas { height:100%; margin:0; }
+.playhead {
+  position:absolute; top:0; bottom:0; width:2px;
+  background:#ff7897; left:0; pointer-events:none;
 }
-footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
-.footnote{font-size:11px;color:#716579;text-align:center;margin-top:18px}
-@media(max-width:700px){
-  .shell{padding:16px 13px 32px}
-  .top{margin-bottom:20px}
-  .topright{gap:7px}
-  .status{display:none}
-  .search{width:53vw;padding:11px 13px}
-  .hero{padding:30px 24px;min-height:270px}
-  .hero:after{right:-170px;top:-10%;width:300px;height:300px}
-  .hero h1{font-size:49px}
-  .songs{grid-template-columns:repeat(2,1fr)}
-  .panel{padding:16px}
-  .note{font-size:72px}
-  .sectionhead h2{font-size:22px}
+footer { text-align:center; color:#6e6376; font-size:11px; margin:28px 0 0; }
+.footnote { font-size:11px; color:#716579; text-align:center; margin-top:18px; }
+
+@media(max-width:700px) {
+  .shell { padding:16px 13px 32px; }
+  .top { margin-bottom:20px; }
+  .topright { gap:7px; }
+  .status { display:none; }
+  .search { width:53vw; padding:11px 13px; }
+  .hero { padding:30px 24px; min-height:270px; }
+  .hero:after { right:-170px; top:-10%; width:300px; height:300px; }
+  .hero h1 { font-size:49px; }
+  .songs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panel { padding:16px; }
+  .note { font-size:72px; }
+  .sectionhead h2 { font-size:22px; }
 }
-@media(max-width:380px){
-  .hero h1{font-size:42px}
-  .tab{padding:10px 13px;font-size:13px}
+@media(max-width:380px) {
+  .hero h1 { font-size:42px; }
+  .tab { padding:10px 13px; font-size:13px; }
+  .search { width:50vw; }
 }
 </style>
 </head>
@@ -234,19 +234,19 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
 <div class="songs" id="songs">
   <div class="song">
     <div><b>The Weeknd</b><br><span>Blinding Lights</span></div>
-    <button data-query="Blinding Lights The Weeknd" aria-label="Найти песню">▶</button>
+    <button type="button" aria-label="Выбрать песню">▶</button>
   </div>
   <div class="song">
     <div><b>Billie Eilish</b><br><span>bad guy</span></div>
-    <button data-query="bad guy Billie Eilish" aria-label="Найти песню">▶</button>
+    <button type="button" aria-label="Выбрать песню">▶</button>
   </div>
   <div class="song">
     <div><b>Arctic Monkeys</b><br><span>505</span></div>
-    <button data-query="505 Arctic Monkeys" aria-label="Найти песню">▶</button>
+    <button type="button" aria-label="Выбрать песню">▶</button>
   </div>
   <div class="song">
     <div><b>Lana Del Rey</b><br><span>Summertime Sadness</span></div>
-    <button data-query="Summertime Sadness Lana Del Rey" aria-label="Найти песню">▶</button>
+    <button type="button" aria-label="Выбрать песню">▶</button>
   </div>
 </div>
 
@@ -288,8 +288,7 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
 
   <div class="panel">
     <div class="paneltitle">
-      <b>Pitch history</b>
-      <span class="tiny">LIVE SIGNAL</span>
+      <b>Pitch history</b><span class="tiny">LIVE SIGNAL</span>
     </div>
     <canvas id="pitchCanvas" width="700" height="180"></canvas>
     <p class="tiny">График показывает изменения высоты голоса во времени.</p>
@@ -297,10 +296,8 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
 
   <div class="panel">
     <b>Тренировка ноты</b>
-    <p class="tiny">
-      Выбери ноту и попробуй попасть в неё.
-      Приложение покажет, насколько близко ты оказался.
-    </p>
+    <p class="tiny">Выбери ноту и попробуй попасть в неё.
+    Приложение покажет, насколько близко ты оказался.</p>
     <div class="paneltitle">
       <select id="targetNote">
         <option value="220">A3 · 220 Hz</option>
@@ -323,19 +320,17 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
   <div class="panel">
     <div class="paneltitle">
       <b>Karaoke session</b>
-      <span class="tiny">LOCAL AUDIO</span>
+      <span class="tiny">LOCAL AUDIO / APPLE PREVIEW</span>
     </div>
 
     <p class="tiny">
-      Выбери аудиофайл на устройстве.
-      Vocal Lab построит приблизительную карту высоты звука из микса —
-      иногда алгоритм может определить инструмент вместо вокала.
+      Выбери аудиофайл на устройстве или найди песню через поиск.
+      Vocal Lab может построить приблизительную карту высоты звука из аудиомикса.
     </p>
 
     <label class="filelabel" for="audioFile" style="display:inline-block;margin:8px 0">
       Выбрать аудиофайл
     </label>
-
     <input id="audioFile" type="file" accept="audio/*">
 
     <div id="fileName" class="tiny">Файл не выбран</div>
@@ -357,9 +352,9 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
     </p>
 
     <div class="notice">
-      Это пока не разделение вокала и инструментов.
-      Для точного караоке с оригинальной вокальной мелодией
-      понадобится отдельная система обработки дорожек.
+      Apple Search API предоставляет только короткие ознакомительные фрагменты,
+      если они доступны. Это не полный каталог караоке.
+      Для точного определения вокальной мелодии понадобится отдельная система обработки дорожек.
     </div>
   </div>
 </section>
@@ -371,640 +366,601 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
 
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
-  const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+'use strict';
 
-  let ac = null;
-  let stream = null;
-  let source = null;
-  let analyser = null;
-  let raf = 0;
-  let samples = [];
-  let lastPitch = 0;
-  let minMidi = Infinity;
-  let maxMidi = -Infinity;
+const $ = id => document.getElementById(id);
 
-  const pc = $('pitchCanvas');
-  const pctx = pc.getContext('2d');
+const names = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 
-  function noteFromFreq(f) {
-    if (!Number.isFinite(f) || f <= 0) return null;
+let ac = null;
+let stream = null;
+let source = null;
+let analyser = null;
+let raf = 0;
+let samples = [];
+let lastPitch = 0;
+let minMidi = Infinity;
+let maxMidi = -Infinity;
 
-    const m = 69 + 12 * Math.log2(f / 440);
-    const r = Math.round(m);
+const pc = $('pitchCanvas');
+const pctx = pc.getContext('2d');
 
-    return {
-      midi: m,
-      rounded: r,
-      cents: Math.round((m - r) * 100),
-      name: names[(r % 12 + 12) % 12] + (Math.floor(r / 12) - 1),
-      freq: 440 * 2 ** ((r - 69) / 12)
-    };
+const player = $('audioPlayer');
+const fi = $('audioFile');
+const kc = $('karaokeCanvas');
+const kctx = kc.getContext('2d');
+
+let audioURL = null;
+let points = [];
+
+function noteFromFreq(f) {
+  if (!Number.isFinite(f) || f <= 0) return null;
+
+  const m = 69 + 12 * Math.log2(f / 440);
+  const r = Math.round(m);
+
+  return {
+    midi:m,
+    rounded:r,
+    cents:Math.round((m-r)*100),
+    name:names[(r%12+12)%12] + (Math.floor(r/12)-1),
+    freq:440 * 2 ** ((r-69)/12)
+  };
+}
+
+function autoCorrelate(buf,sr) {
+  let mean = 0;
+  for (const v of buf) mean += v;
+  mean /= buf.length;
+
+  let rms = 0;
+  for (const v of buf) rms += (v-mean)**2;
+  rms = Math.sqrt(rms/buf.length);
+
+  if (rms < .0035) return -1;
+
+  const min = Math.max(2,Math.floor(sr/1000));
+  const max = Math.min(Math.floor(sr/65),Math.floor(buf.length*.45));
+  const corr = new Float32Array(max+1);
+
+  for (let lag=min;lag<=max;lag++) {
+    let sum=0,a=0,b=0;
+
+    for (let i=0;i<buf.length-lag;i++) {
+      const x=buf[i]-mean;
+      const y=buf[i+lag]-mean;
+      sum+=x*y;
+      a+=x*x;
+      b+=y*y;
+    }
+
+    corr[lag]=a>0&&b>0 ? sum/Math.sqrt(a*b) : 0;
   }
 
-  function autoCorrelate(buf, sr) {
-    let mean = 0;
-    for (let v of buf) mean += v;
-    mean /= buf.length;
+  let best=-1,bv=0;
 
-    let rms = 0;
-    for (let v of buf) rms += (v - mean) ** 2;
-    rms = Math.sqrt(rms / buf.length);
-
-    if (rms < 0.0035) return -1;
-
-    const min = Math.max(2, Math.floor(sr / 1000));
-    const max = Math.min(Math.floor(sr / 65), Math.floor(buf.length * 0.45));
-    const corr = new Float32Array(max + 1);
-
-    for (let lag = min; lag <= max; lag++) {
-      let sum = 0, a = 0, b = 0;
-
-      for (let i = 0; i < buf.length - lag; i++) {
-        const x = buf[i] - mean;
-        const y = buf[i + lag] - mean;
-        sum += x * y;
-        a += x * x;
-        b += y * y;
-      }
-
-      corr[lag] = a > 0 && b > 0 ? sum / Math.sqrt(a * b) : 0;
+  for (let l=min+1;l<max;l++) {
+    if (corr[l]>corr[l-1] && corr[l]>=corr[l+1] && corr[l]>bv) {
+      bv=corr[l];
+      best=l;
     }
-
-    let best = -1;
-    let bv = 0;
-
-    for (let l = min + 1; l < max; l++) {
-      if (corr[l] > corr[l - 1] && corr[l] >= corr[l + 1] && corr[l] > bv) {
-        bv = corr[l];
-        best = l;
-      }
-    }
-
-    if (best < 0 || bv < 0.48) return -1;
-
-    let chosen = best;
-
-    for (let l = min + 1; l < best; l++) {
-      if (
-        corr[l] > 0.48 &&
-        corr[l] >= corr[l - 1] &&
-        corr[l] >= corr[l + 1] &&
-        corr[l] >= bv * 0.88
-      ) {
-        chosen = l;
-        break;
-      }
-    }
-
-    const a = corr[chosen - 1];
-    const b = corr[chosen];
-    const c = corr[chosen + 1];
-    const d = a - 2 * b + c;
-    const shift = Math.abs(d) > 1e-9 ? 0.5 * (a - c) / d : 0;
-
-    return sr / (chosen + shift);
   }
 
-  function drawPitch() {
-    const w = pc.width;
-    const h = pc.height;
+  if (best<0 || bv<.48) return -1;
 
-    pctx.clearRect(0, 0, w, h);
-    pctx.strokeStyle = '#30243c';
+  let chosen=best;
 
-    for (let y = 30; y < h; y += 30) {
-      pctx.beginPath();
-      pctx.moveTo(0, y);
-      pctx.lineTo(w, y);
-      pctx.stroke();
+  for (let l=min+1;l<best;l++) {
+    if (
+      corr[l]>.48 &&
+      corr[l]>=corr[l-1] &&
+      corr[l]>=corr[l+1] &&
+      corr[l]>=bv*.88
+    ) {
+      chosen=l;
+      break;
     }
+  }
 
-    if (samples.length < 2) return;
+  const a=corr[chosen-1];
+  const b=corr[chosen];
+  const c=corr[chosen+1];
+  const d=a-2*b+c;
+  const shift=Math.abs(d)>1e-9 ? .5*(a-c)/d : 0;
 
-    pctx.strokeStyle = '#b879ff';
-    pctx.lineWidth = 3;
+  return sr/(chosen+shift);
+}
+
+function drawPitch() {
+  const w=pc.width,h=pc.height;
+  pctx.clearRect(0,0,w,h);
+
+  pctx.strokeStyle='#30243c';
+
+  for(let y=30;y<h;y+=30) {
     pctx.beginPath();
-
-    samples.slice(-100).forEach((v, i, a) => {
-      const x = i / Math.max(1, a.length - 1) * w;
-      const y = h - 12 -
-        (Math.max(65, Math.min(1000, v)) - 65) / 935 * (h - 24);
-
-      if (i) pctx.lineTo(x, y);
-      else pctx.moveTo(x, y);
-    });
-
+    pctx.moveTo(0,y);
+    pctx.lineTo(w,y);
     pctx.stroke();
   }
 
-  async function startMic() {
-    $('micButton').disabled = true;
-    $('micState').textContent = 'CONNECTING';
-    $('micHelp').textContent = 'Ожидаю разрешение Safari на микрофон…';
+  if(samples.length<2) return;
+
+  pctx.strokeStyle='#b879ff';
+  pctx.lineWidth=3;
+  pctx.beginPath();
+
+  samples.slice(-100).forEach((v,i,a) => {
+    const x=i/Math.max(1,a.length-1)*w;
+    const y=h-12-(Math.max(65,Math.min(1000,v))-65)/935*(h-24);
+    if(i) pctx.lineTo(x,y);
+    else pctx.moveTo(x,y);
+  });
+
+  pctx.stroke();
+}
+
+function updateTarget(f) {
+  const target=Number($('targetNote').value);
+  const c=1200*Math.log2(f/target);
+
+  $('targetFeedback').textContent =
+    Math.abs(c)<25
+      ? 'Отлично — ты близко к целевой ноте!'
+      : c<0
+        ? 'Ниже цели на '+Math.round(-c)+' центов.'
+        : 'Выше цели на '+Math.round(c)+' центов.';
+}
+
+async function startMic() {
+  $('micButton').disabled=true;
+  $('micState').textContent='CONNECTING';
+  $('micHelp').textContent='Ожидаю разрешение Safari на микрофон…';
+
+  try {
+    if(!navigator.mediaDevices?.getUserMedia) {
+      throw new Error('Открой сайт напрямую по HTTPS в Safari.');
+    }
+
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) throw new Error('Web Audio API недоступен.');
+
+    if(!ac) ac=new AC();
+    if(ac.state==='suspended') await ac.resume();
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:{
+        echoCancellation:false,
+        noiseSuppression:false,
+        autoGainControl:false
+      }
+    });
+
+    source=ac.createMediaStreamSource(stream);
+    analyser=ac.createAnalyser();
+    analyser.fftSize=4096;
+    source.connect(analyser);
+
+    $('micState').textContent='MICROPHONE ON';
+    $('micHelp').textContent='Пой или говори. Следи за нотой и отклонением в центах.';
+    $('micButton').textContent='Микрофон включён';
+    $('stopButton').disabled=false;
+
+    const buf=new Float32Array(analyser.fftSize);
+
+    const tick=()=>{
+      if(!analyser) return;
+
+      analyser.getFloatTimeDomainData(buf);
+
+      let rms=0;
+      for(const v of buf) rms+=v*v;
+      rms=Math.sqrt(rms/buf.length);
+
+      const db=rms ? 20*Math.log10(rms) : -90;
+      const level=Math.max(0,Math.min(100,Math.round((db+60)*2.2)));
+
+      $('levelBar').style.width=level+'%';
+      $('levelText').textContent='Уровень входящего звука: '+level+'%';
+
+      const data=noteFromFreq(autoCorrelate(buf,ac.sampleRate));
+
+      if(data&&level>3) {
+        lastPitch=data.freq;
+        samples.push(data.freq);
+        if(samples.length>100) samples.shift();
+
+        minMidi=Math.min(minMidi,data.rounded);
+        maxMidi=Math.max(maxMidi,data.rounded);
+
+        $('note').textContent=data.name;
+        $('frequency').textContent=data.freq.toFixed(2)+' Hz';
+        $('cents').textContent=(data.cents>0?'+':'')+data.cents+'¢';
+        $('nearest').textContent=data.name;
+
+        $('range').textContent=
+          names[(minMidi%12+12)%12]+'–'+
+          names[(maxMidi%12+12)%12];
+
+        updateTarget(data.freq);
+      } else {
+        $('note').textContent='—';
+        $('frequency').textContent='0.00 Hz';
+        $('cents').textContent='—';
+        $('nearest').textContent='—';
+      }
+
+      drawPitch();
+      raf=requestAnimationFrame(tick);
+    };
+
+    tick();
+
+  } catch(e) {
+    $('micState').textContent='MICROPHONE OFF';
+    $('micHelp').textContent=
+      e.name==='NotAllowedError'
+        ? 'Доступ запрещён. Разреши микрофон для сайта в настройках Safari.'
+        : e.message;
+
+    $('micButton').disabled=false;
+    $('micButton').textContent='Попробовать снова';
+  }
+}
+
+function stopMic() {
+  cancelAnimationFrame(raf);
+
+  if(stream) stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+
+  if(source) {
+    try { source.disconnect(); } catch(e) {}
+    source=null;
+  }
+
+  analyser=null;
+
+  $('micState').textContent='MICROPHONE OFF';
+  $('micButton').disabled=false;
+  $('micButton').textContent='Включить микрофон';
+  $('stopButton').disabled=true;
+  $('levelBar').style.width='0%';
+  $('levelText').textContent='Уровень входящего звука: 0%';
+}
+
+$('micButton').onclick=startMic;
+$('stopButton').onclick=stopMic;
+
+$('targetNote').onchange=()=>{
+  $('targetReadout').textContent=
+    $('targetNote').selectedOptions[0].textContent.split(' · ')[0];
+
+  if(lastPitch) updateTarget(lastPitch);
+};
+
+function show(tab) {
+  const isKaraoke=tab==='karaoke';
+
+  $('analyzer').classList.toggle('hidden',isKaraoke);
+  $('karaoke').classList.toggle('hidden',!isKaraoke);
+  $('tabAnalyzer').classList.toggle('active',!isKaraoke);
+  $('tabKaraoke').classList.toggle('active',isKaraoke);
+
+  document.querySelector('.tabs').scrollIntoView({
+    behavior:'smooth',
+    block:'start'
+  });
+}
+
+$('tabAnalyzer').onclick=()=>show('analyzer');
+$('tabKaraoke').onclick=()=>show('karaoke');
+
+$('heroStart').onclick=()=>{
+  show('analyzer');
+  $('micButton').scrollIntoView({behavior:'smooth',block:'center'});
+};
+
+const searchInput=$('songSearch');
+const songsBox=$('songs');
+const originalSongsHTML=songsBox.innerHTML;
+
+let searchTimer=null;
+let searchController=null;
+
+function escapeSongText(value) {
+  return String(value||'').replace(/[&<>"']/g,ch=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[ch]);
+}
+
+function showOriginalSongs() {
+  songsBox.innerHTML=originalSongsHTML;
+
+  songsBox.querySelectorAll('.song button').forEach(button=>{
+    button.onclick=()=>{
+      const card=button.closest('.song');
+      const artist=card.querySelector('b')?.textContent||'';
+      const title=card.querySelector('span')?.textContent||'';
+
+      searchInput.value=artist+' '+title;
+      searchInput.dispatchEvent(new Event('input'));
+      songsBox.scrollIntoView({behavior:'smooth',block:'center'});
+    };
+  });
+}
+
+showOriginalSongs();
+
+searchInput.oninput=()=>{
+  clearTimeout(searchTimer);
+
+  const query=searchInput.value.trim();
+
+  if(!query) {
+    if(searchController) searchController.abort();
+    showOriginalSongs();
+    return;
+  }
+
+  songsBox.innerHTML=
+    '<div class="tiny" style="grid-column:1/-1;padding:18px">Ищу песни…</div>';
+
+  searchTimer=setTimeout(async()=>{
+    if(searchController) searchController.abort();
+    searchController=new AbortController();
 
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
-        throw Error('Открой сайт напрямую по HTTPS в Safari.');
-      }
+      const endpoint=
+        'https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+
+        encodeURIComponent(query);
 
-      const AC = window.AudioContext || window.webkitAudioContext;
-
-      if (!AC) throw Error('Web Audio API недоступен.');
-
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') await ac.resume();
-
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false
-        }
+      const response=await fetch(endpoint,{
+        signal:searchController.signal
       });
 
-      source = ac.createMediaStreamSource(stream);
-      analyser = ac.createAnalyser();
-      analyser.fftSize = 4096;
-      source.connect(analyser);
+      if(!response.ok) throw new Error('Apple Search недоступен');
 
-      $('micState').textContent = 'MICROPHONE ON';
-      $('micHelp').textContent =
-        'Пой или говори. Следи за нотой и отклонением в центах.';
-      $('micButton').textContent = 'Микрофон включён';
-      $('stopButton').disabled = false;
+      const data=await response.json();
 
-      const buf = new Float32Array(analyser.fftSize);
+      if(searchInput.value.trim()!==query) return;
 
-      const tick = () => {
-        if (!analyser) return;
+      const tracks=(data.results||[]).filter(track=>track.trackName);
 
-        analyser.getFloatTimeDomainData(buf);
-
-        let rms = 0;
-        for (let v of buf) rms += v * v;
-        rms = Math.sqrt(rms / buf.length);
-
-        const db = rms ? 20 * Math.log10(rms) : -90;
-        const level = Math.max(0, Math.min(100, Math.round((db + 60) * 2.2)));
-
-        $('levelBar').style.width = level + '%';
-        $('levelText').textContent = 'Уровень входящего звука: ' + level + '%';
-
-        const data = noteFromFreq(autoCorrelate(buf, ac.sampleRate));
-
-        if (data && level > 3) {
-          lastPitch = data.freq;
-          samples.push(data.freq);
-
-          if (samples.length > 100) samples.shift();
-
-          minMidi = Math.min(minMidi, data.rounded);
-          maxMidi = Math.max(maxMidi, data.rounded);
-
-          $('note').textContent = data.name;
-          $('frequency').textContent = data.freq.toFixed(2) + ' Hz';
-          $('cents').textContent = (data.cents > 0 ? '+' : '') + data.cents + '¢';
-          $('nearest').textContent = data.name;
-
-          $('range').textContent =
-            names[(minMidi % 12 + 12) % 12] + '–' +
-            names[(maxMidi % 12 + 12) % 12];
-
-          updateTarget(data.freq);
-        } else {
-          $('note').textContent = '—';
-          $('frequency').textContent = '0.00 Hz';
-          $('cents').textContent = '—';
-          $('nearest').textContent = '—';
-        }
-
-        drawPitch();
-        raf = requestAnimationFrame(tick);
-      };
-
-      tick();
-
-    } catch (e) {
-      $('micState').textContent = 'MICROPHONE OFF';
-
-      $('micHelp').textContent =
-        e.name === 'NotAllowedError'
-          ? 'Доступ запрещён. Разреши микрофон для сайта в настройках Safari.'
-          : e.message;
-
-      $('micButton').disabled = false;
-      $('micButton').textContent = 'Попробовать снова';
-    }
-  }
-
-  function stopMic() {
-    cancelAnimationFrame(raf);
-
-    if (stream) {
-      stream.getTracks().forEach(t => t.stop());
-    }
-
-    stream = null;
-
-    if (source) {
-      try { source.disconnect(); } catch (e) {}
-      source = null;
-    }
-
-    analyser = null;
-
-    $('micState').textContent = 'MICROPHONE OFF';
-    $('micButton').disabled = false;
-    $('micButton').textContent = 'Включить микрофон';
-    $('stopButton').disabled = true;
-    $('levelBar').style.width = '0%';
-    $('levelText').textContent = 'Уровень входящего звука: 0%';
-  }
-
-  function updateTarget(f) {
-    const c = 1200 * Math.log2(f / Number($('targetNote').value));
-
-    $('targetFeedback').textContent =
-      Math.abs(c) < 25
-        ? 'Отлично — ты близко к целевой ноте!'
-        : c < 0
-          ? 'Ниже цели на ' + Math.round(-c) + ' центов.'
-          : 'Выше цели на ' + Math.round(c) + ' центов.';
-  }
-
-  $('micButton').onclick = startMic;
-  $('stopButton').onclick = stopMic;
-
-  $('targetNote').onchange = () => {
-    $('targetReadout').textContent =
-      $('targetNote').selectedOptions[0].textContent.split(' · ')[0];
-
-    if (lastPitch) updateTarget(lastPitch);
-  };
-
-  function show(tab) {
-    const k = tab === 'karaoke';
-
-    $('analyzer').classList.toggle('hidden', k);
-    $('karaoke').classList.toggle('hidden', !k);
-    $('tabAnalyzer').classList.toggle('active', !k);
-    $('tabKaraoke').classList.toggle('active', k);
-
-    document.querySelector('.tabs').scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  }
-
-  $('tabAnalyzer').onclick = () => show('analyzer');
-  $('tabKaraoke').onclick = () => show('karaoke');
-
-  $('heroStart').onclick = () => {
-    show('analyzer');
-    $('micButton').scrollIntoView({
-      behavior: 'smooth',
-      block: 'center'
-    });
-  };
-
-  // APPLE MUSIC SEARCH
-
-  const searchInput = $('songSearch');
-  const songsBox = $('songs');
-  const originalSongsHTML = songsBox.innerHTML;
-
-  let searchTimer = null;
-  let searchController = null;
-
-  function escapeSongText(value) {
-    return String(value || '').replace(/[&<>"']/g, ch => ({
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    })[ch]);
-  }
-
-  function bindStarterSongs() {
-    songsBox.querySelectorAll('[data-query]').forEach(button => {
-      button.onclick = () => {
-        searchInput.value = button.dataset.query;
-        searchInput.dispatchEvent(new Event('input'));
-        searchInput.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center'
-        });
-      };
-    });
-  }
-
-  function showOriginalSongs() {
-    songsBox.innerHTML = originalSongsHTML;
-    bindStarterSongs();
-  }
-
-  bindStarterSongs();
-
-  searchInput.oninput = () => {
-    clearTimeout(searchTimer);
-
-    const query = searchInput.value.trim();
-
-    if (searchController) {
-      searchController.abort();
-      searchController = null;
-    }
-
-    if (!query) {
-      showOriginalSongs();
-      return;
-    }
-
-    songsBox.innerHTML =
-      '<div class="tiny" style="grid-column:1/-1;padding:18px">Ищу песни…</div>';
-
-    searchTimer = setTimeout(async () => {
-      searchController = new AbortController();
-      const controller = searchController;
-
-      try {
-        const endpoint =
-          'https://itunes.apple.com/search?media=music&entity=song&limit=20&term=' +
-          encodeURIComponent(query);
-
-        const response = await fetch(endpoint, {
-          signal: controller.signal
-        });
-
-        if (!response.ok) {
-          throw new Error('Apple Search недоступен: ' + response.status);
-        }
-
-        const data = await response.json();
-
-        if (searchInput.value.trim() !== query) return;
-
-        const tracks = (data.results || []).filter(track => track.trackName);
-
-        if (!tracks.length) {
-          songsBox.innerHTML =
-            '<div class="tiny" style="grid-column:1/-1;padding:18px">Ничего не найдено. Попробуй другое название.</div>';
-          return;
-        }
-
-        songsBox.innerHTML = tracks.map((track, index) => {
-          const artwork = track.artworkUrl100 || '';
-          const title = escapeSongText(track.trackName);
-          const artist = escapeSongText(track.artistName);
-          const album = escapeSongText(track.collectionName || '');
-          const preview = track.previewUrl || '';
-
-          return `
-            <article class="song" style="gap:12px;min-width:0">
-              <div style="display:flex;align-items:center;gap:11px;min-width:0">
-                ${artwork
-                  ? `<img src="${escapeSongText(artwork)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
-                  : ''}
-                <div style="min-width:0;overflow:hidden">
-                  <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</b>
-                  <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${artist}</span>
-                  ${album
-                    ? `<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7">${album}</span>`
-                    : ''}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                data-track-index="${index}"
-                ${preview ? '' : 'disabled'}
-                aria-label="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
-                title="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
-                style="${preview ? '' : 'opacity:.4;cursor:not-allowed'}"
-              >▶</button>
-            </article>
-          `;
-        }).join('');
-
-        tracks.forEach((track, index) => {
-          const button = songsBox.querySelector(
-            `[data-track-index="${index}"]`
-          );
-
-          if (!button || !track.previewUrl) return;
-
-          button.onclick = async () => {
-            const player = $('audioPlayer');
-
-            player.src = track.previewUrl;
-            player.style.display = 'block';
-
-            $('fileName').textContent =
-              track.artistName + ' — ' + track.trackName +
-              ' (фрагмент Apple Music)';
-
-            $('playAudio').disabled = false;
-            $('playAudio').textContent = '▶ Слушать';
-
-            $('karaokeStatus').textContent =
-              'Доступен короткий ознакомительный фрагмент. Полная песня через Apple Search API недоступна.';
-
-            show('karaoke');
-
-            try {
-              await player.play();
-            } catch (error) {
-              $('karaokeStatus').textContent =
-                'Нажми «Слушать», чтобы запустить фрагмент.';
-            }
-          };
-        });
-
-      } catch (error) {
-        if (error.name === 'AbortError') return;
-
-        songsBox.innerHTML =
-          '<div class="tiny" style="grid-column:1/-1;padding:18px">Ошибка: ' + escapeSongText(error.name) + ' — ' + escapeSongText(error.message) + '</div>';
-      }
-    }, 400);
-  };
-
-  // AUDIO PLAYER AND LOCAL FILE ANALYSIS
-
-  const fi = $('audioFile');
-  const player = $('audioPlayer');
-  const kc = $('karaokeCanvas');
-  const kctx = kc.getContext('2d');
-
-  let url = null;
-  let points = [];
-
-  fi.onchange = () => {
-    const f = fi.files?.[0];
-    if (!f) return;
-
-    if (url) URL.revokeObjectURL(url);
-
-    url = URL.createObjectURL(f);
-    player.src = url;
-    player.style.display = 'block';
-
-    $('fileName').textContent = f.name;
-    $('analyzeAudio').disabled = false;
-    $('playAudio').disabled = false;
-    $('karaokeStatus').textContent =
-      'Файл загружен. Нажми «Проанализировать».';
-  };
-
-  $('playAudio').onclick = () => {
-    if (player.paused) {
-      player.play().catch(() => {
-        $('karaokeStatus').textContent =
-          'Не удалось запустить воспроизведение. Попробуй ещё раз.';
-      });
-    } else {
-      player.pause();
-    }
-  };
-
-  player.onplay = () => {
-    $('playAudio').textContent = 'Ⅱ Пауза';
-  };
-
-  player.onpause = () => {
-    $('playAudio').textContent = '▶ Слушать';
-  };
-
-  player.onended = () => {
-    $('playAudio').textContent = '▶ Слушать';
-  };
-
-  player.onerror = () => {
-    $('karaokeStatus').textContent =
-      'Не удалось воспроизвести аудио. Попробуй другой файл или фрагмент.';
-  };
-
-  $('analyzeAudio').onclick = async () => {
-    const f = fi.files?.[0];
-    if (!f) return;
-
-    $('analyzeAudio').disabled = true;
-    $('karaokeStatus').textContent = 'Анализирую аудио…';
-
-    let ctx = null;
-
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-
-      if (!AC) throw Error('Web Audio API недоступен.');
-
-      ctx = new AC();
-
-      const buf = await ctx.decodeAudioData(await f.arrayBuffer());
-      const ch = buf.getChannelData(0);
-
-      const win = 4096;
-      const hop = 2048;
-
-      points = [];
-
-      for (let s = 0; s + win < ch.length; s += hop) {
-        const frame = ch.slice(s, s + win);
-
-        let rms = 0;
-        for (let v of frame) rms += v * v;
-        rms = Math.sqrt(rms / frame.length);
-
-        const freq = rms > 0.015
-          ? autoCorrelate(frame, buf.sampleRate)
-          : -1;
-
-        points.push({
-          t: s / buf.sampleRate,
-          f: freq > 0 ? freq : 0
-        });
-      }
-
-      await ctx.close();
-      ctx = null;
-
-      drawK();
-
-      $('karaokeStatus').textContent =
-        'Готово. Точек анализа: ' + points.length +
-        '. Это высота звука всего микса.';
-
-    } catch (e) {
-      if (ctx) {
-        try { await ctx.close(); } catch (_) {}
-      }
-
-      $('karaokeStatus').textContent =
-        'Не удалось проанализировать файл: ' + e.message;
-
-    } finally {
-      $('analyzeAudio').disabled = false;
-    }
-  };
-
-  function drawK() {
-    const w = kc.width;
-    const h = kc.height;
-
-    kctx.clearRect(0, 0, w, h);
-    kctx.strokeStyle = '#30243c';
-
-    for (let y = 20; y < h; y += 30) {
-      kctx.beginPath();
-      kctx.moveTo(0, y);
-      kctx.lineTo(w, y);
-      kctx.stroke();
-    }
-
-    if (!points.length) return;
-
-    const lastPoint = points[points.length - 1];
-    const dur = player.duration || lastPoint.t || 1;
-
-    kctx.strokeStyle = '#b879ff';
-    kctx.lineWidth = 2.5;
-    kctx.beginPath();
-
-    let started = false;
-
-    points.forEach(p => {
-      if (p.f < 65 || p.f > 1000) {
-        started = false;
+      if(!tracks.length) {
+        songsBox.innerHTML=
+          '<div class="tiny" style="grid-column:1/-1;padding:18px">Ничего не найдено. Попробуй другое название.</div>';
         return;
       }
 
-      const x = p.t / dur * w;
-      const y = h - 10 - (p.f - 65) / 935 * (h - 20);
+      songsBox.innerHTML=tracks.map((track,index)=>{
+        const artwork=track.artworkUrl100||'';
+        const title=escapeSongText(track.trackName);
+        const artist=escapeSongText(track.artistName);
+        const album=escapeSongText(track.collectionName||'');
+        const preview=track.previewUrl||'';
 
-      if (!started) {
-        kctx.moveTo(x, y);
-        started = true;
-      } else {
-        kctx.lineTo(x, y);
-      }
-    });
+        return `
+          <article class="song" style="gap:12px;min-width:0">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              ${artwork
+                ? `<img src="${escapeSongText(artwork)}" alt=""
+                    style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
+                : ''}
+              <div style="min-width:0;overflow:hidden">
+                <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</b>
+                <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${artist}</span>
+                ${album
+                  ? `<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7">${album}</span>`
+                  : ''}
+              </div>
+            </div>
+            <button type="button" data-track-index="${index}"
+              ${preview?'':'disabled'}
+              aria-label="${preview?'Прослушать фрагмент':'Фрагмент недоступен'}"
+              title="${preview?'Прослушать фрагмент':'Фрагмент недоступен'}">▶</button>
+          </article>`;
+      }).join('');
 
+      tracks.forEach((track,index)=>{
+        const button=songsBox.querySelector(`[data-track-index="${index}"]`);
+
+        if(!button||!track.previewUrl) return;
+
+        button.onclick=async()=>{
+          player.pause();
+          player.src=track.previewUrl;
+          player.style.display='block';
+
+          $('fileName').textContent=
+            track.artistName+' — '+track.trackName+' (фрагмент Apple Music)';
+
+          $('playAudio').disabled=false;
+          $('playAudio').textContent='▶ Слушать';
+
+          $('karaokeStatus').textContent=
+            'Загружаю ознакомительный фрагмент Apple Music…';
+
+          show('karaoke');
+
+          try {
+            await player.play();
+
+            $('karaokeStatus').textContent=
+              'Воспроизводится короткий ознакомительный фрагмент. Полная песня через Apple Search API недоступна.';
+          } catch(error) {
+            $('karaokeStatus').textContent=
+              'Не удалось запустить аудио автоматически. Нажми «Слушать». Если ошибка повторится, возможно, аудиофайл недоступен.';
+          }
+        };
+      });
+
+    } catch(error) {
+      if(error.name==='AbortError') return;
+
+      songsBox.innerHTML=
+        '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить каталог: '+
+        escapeSongText(error.message)+
+        '. Проверь интернет и попробуй ещё раз.</div>';
+    }
+
+  },400);
+};
+
+fi.onchange=()=>{
+  const f=fi.files?.[0];
+  if(!f) return;
+
+  if(audioURL) URL.revokeObjectURL(audioURL);
+
+  audioURL=URL.createObjectURL(f);
+  player.src=audioURL;
+  player.style.display='block';
+
+  $('fileName').textContent=f.name;
+  $('analyzeAudio').disabled=false;
+  $('playAudio').disabled=false;
+
+  $('karaokeStatus').textContent=
+    'Файл загружен. Нажми «Проанализировать».';
+};
+
+$('playAudio').onclick=async()=>{
+  try {
+    if(player.paused) await player.play();
+    else player.pause();
+  } catch(error) {
+    $('karaokeStatus').textContent=
+      'Не удалось воспроизвести аудио: '+error.message;
+  }
+};
+
+player.onplay=()=>{
+  $('playAudio').textContent='Ⅱ Пауза';
+};
+
+player.onpause=()=>{
+  $('playAudio').textContent='▶ Слушать';
+};
+
+player.onerror=()=>{
+  $('karaokeStatus').textContent=
+    'Не удалось загрузить аудио. Возможно, этот фрагмент недоступен или соединение было прервано. Попробуй другую песню.';
+};
+
+$('analyzeAudio').onclick=async()=>{
+  const f=fi.files?.[0];
+  if(!f) return;
+
+  $('analyzeAudio').disabled=true;
+  $('karaokeStatus').textContent='Анализирую аудио…';
+
+  try {
+    const AC=window.AudioContext||window.webkitAudioContext;
+    const ctx=new AC();
+
+    const buf=await ctx.decodeAudioData(await f.arrayBuffer());
+    const ch=buf.getChannelData(0);
+
+    const win=4096;
+    const hop=2048;
+
+    points=[];
+
+    for(let s=0;s+win<ch.length;s+=hop) {
+      const frame=ch.slice(s,s+win);
+
+      let rms=0;
+      for(const v of frame) rms+=v*v;
+      rms=Math.sqrt(rms/frame.length);
+
+      const freq=rms>.015
+        ? autoCorrelate(frame,buf.sampleRate)
+        : -1;
+
+      points.push({
+        t:s/buf.sampleRate,
+        f:freq>0?freq:0
+      });
+    }
+
+    await ctx.close();
+
+    drawK();
+
+    $('karaokeStatus').textContent=
+      'Готово. Точек анализа: '+points.length+
+      '. Это высота звука всего микса, а не отдельно вокала.';
+
+  } catch(error) {
+    $('karaokeStatus').textContent=
+      'Не удалось проанализировать файл: '+error.message;
+  }
+
+  $('analyzeAudio').disabled=false;
+};
+
+function drawK() {
+  const w=kc.width;
+  const h=kc.height;
+
+  kctx.clearRect(0,0,w,h);
+  kctx.strokeStyle='#30243c';
+
+  for(let y=20;y<h;y+=30) {
+    kctx.beginPath();
+    kctx.moveTo(0,y);
+    kctx.lineTo(w,y);
     kctx.stroke();
   }
 
-  player.ontimeupdate = () => {
-    if (player.duration) {
-      $('playhead').style.left =
-        player.currentTime / player.duration * 100 + '%';
+  if(!points.length) return;
+
+  const dur=player.duration||points.at(-1).t||1;
+
+  kctx.strokeStyle='#b879ff';
+  kctx.lineWidth=2.5;
+  kctx.beginPath();
+
+  let started=false;
+
+  points.forEach(p=>{
+    if(p.f<65||p.f>1000) {
+      started=false;
+      return;
     }
-  };
 
-  drawPitch();
-  drawK();
+    const x=p.t/dur*w;
+    const y=h-10-(p.f-65)/935*(h-20);
 
-  window.addEventListener('pagehide', stopMic);
+    if(!started) {
+      kctx.moveTo(x,y);
+      started=true;
+    } else {
+      kctx.lineTo(x,y);
+    }
+  });
+
+  kctx.stroke();
+}
+
+player.ontimeupdate=()=>{
+  if(player.duration) {
+    $('playhead').style.left=
+      player.currentTime/player.duration*100+'%';
+  }
+};
+
+drawPitch();
+
+window.addEventListener('pagehide',()=>{
+  stopMic();
+  if(audioURL) URL.revokeObjectURL(audioURL);
+});
 
 })();
 </script>
