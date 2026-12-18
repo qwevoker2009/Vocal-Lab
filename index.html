@@ -1349,6 +1349,17 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   #karaoke .karaoke-live-controls button{flex:1;padding:11px 10px;font-size:12px}
 }
 
+/* KARAOKE CANVAS — one coordinate system, no stacked playhead element */
+#karaoke .karaoke-track{position:relative;isolation:isolate;height:clamp(240px,26vw,310px)!important;min-height:240px;padding:0!important;overflow:hidden;border:1px solid #443452;border-radius:14px;background:linear-gradient(180deg,#100d18,#09070e);box-shadow:inset 0 0 24px #0008}
+#karaoke .karaoke-track #karaokeCanvas,#karaoke .karaoke-track #singerOverlay{position:absolute!important;inset:0;display:block;width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+#karaoke .karaoke-track #karaokeCanvas{z-index:1}
+#karaoke .karaoke-track #singerOverlay{z-index:2;pointer-events:none}
+#karaoke .karaoke-track .playhead{display:none!important}
+#karaoke .karaoke-legend{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px}
+#karaoke .karaoke-legend:after{content:none!important;display:none!important}
+#karaoke .karaoke-legend .legend-singer{display:inline-block;width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#75e8c0;box-shadow:0 0 9px #75e8c088}
+@media(max-width:600px){#karaoke .karaoke-track{height:240px!important;min-height:240px}#karaoke .karaoke-legend{gap:9px 13px;font-size:10px}}
+
 </style>
 </head>
 
@@ -1559,13 +1570,13 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <div class="track karaoke-track">
       <canvas id="karaokeCanvas" width="700" height="180"></canvas>
-      <canvas id="singerOverlay" width="700" height="180" aria-label="Текущая высота твоего голоса"></canvas>
-      <div class="playhead" id="playhead"></div>
+      <canvas id="singerOverlay" width="700" height="180" aria-label="Текущая позиция и высота твоего голоса"></canvas>
     </div>
 
     <div class="karaoke-legend">
-      <span><i class="legend-line"></i> Мелодия трека</span>
+      <span><i class="legend-line"></i> Карта высоты трека</span>
       <span><i class="legend-head"></i> Позиция песни</span>
+      <span><i class="legend-singer"></i> Твой голос</span>
     </div>
 
     <div class="actions karaoke-live-controls">
