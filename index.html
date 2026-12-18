@@ -535,52 +535,69 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
 
       const buf = new Float32Array(analyser.fftSize);
 
-      const tick = () => {
-        if (!analyser) return;
+      
+let lastPitchAt = 0;
 
-        analyser.getFloatTimeDomainData(buf);
+const tick = () => {
+  if (!analyser) return;
 
-        let rms = 0;
-        for (let v of buf) rms += v * v;
-        rms = Math.sqrt(rms / buf.length);
+  analyser.getFloatTimeDomainData(buf);
 
-        const db = rms ? 20 * Math.log10(rms) : -90;
-        const level = Math.max(0, Math.min(100, Math.round((db + 60) * 2.2)));
+  let rms = 0;
+  for (const v of buf) rms += v * v;
+  rms = Math.sqrt(rms / buf.length);
 
-        $('levelBar').style.width = level + '%';
-        $('levelText').textContent = 'Уровень входящего звука: ' + level + '%';
+  const db = rms ? 20 * Math.log10(rms) : -90;
+  const level = Math.max(0, Math.min(100, Math.round((db + 60) * 2.2)));
 
-        const data = noteFromFreq(autoCorrelate(buf, ac.sampleRate));
+  $('levelBar').style.width = level + '%';
+  $('levelText').textContent = 'Уровень входящего звука: ' + level + '%';
 
-        if (data && level > 3) {
-          lastPitch = data.freq;
-          samples.push(data.freq);
+  const data = noteFromFreq(autoCorrelate(buf, ac.sampleRate));
 
-          if (samples.length > 100) samples.shift();
+  if (data && level > 3) {
+    lastPitch = data.freq;
+    lastPitchAt = performance.now();
 
-          minMidi = Math.min(minMidi, data.rounded);
-          maxMidi = Math.max(maxMidi, data.rounded);
+    samples.push(data.freq);
+    if (samples.length > 100) samples.shift();
 
-          $('note').textContent = data.name;
-          $('frequency').textContent = data.freq.toFixed(2) + ' Hz';
-          $('cents').textContent = (data.cents > 0 ? '+' : '') + data.cents + '¢';
-          $('nearest').textContent = data.name;
+    minMidi = Math.min(minMidi, data.rounded);
+    maxMidi = Math.max(maxMidi, data.rounded);
 
-          $('range').textContent =
-            names[(minMidi % 12 + 12) % 12] + '–' +
-            names[(maxMidi % 12 + 12) % 12];
+    $('note').textContent = data.name;
+    $('frequency').textContent = data.freq.toFixed(2) + ' Hz';
+    $('cents').textContent = (data.cents > 0 ? '+' : '') + data.cents + '¢';
+    $('nearest').textContent = data.name;
+    $('range').textContent =
+      names[(minMidi % 12 + 12) % 12] + '–' +
+      names[(maxMidi % 12 + 12) % 12];
 
-          updateTarget(data.freq);
-        } else {
-          $('note').textContent = '—';
-          $('frequency').textContent = '0.00 Hz';
-          $('cents').textContent = '—';
-          $('nearest').textContent = '—';
-        }
+    updateTarget(data.freq);
 
-        drawPitch();
-        raf = requestAnimationFrame(tick);
-      };
+  } else if (lastPitch && performance.now() - lastPitchAt < 180) {
+    const held = noteFromFreq(lastPitch);
+
+    $('note').textContent = held.name;
+    $('frequency').textContent = held.freq.toFixed(2) + ' Hz';
+    $('cents').textContent = (held.cents > 0 ? '+' : '') + held.cents + '¢';
+    $('nearest').textContent = held.name;
+
+    updateTarget(held.freq);
+
+  } else {
+    lastPitch = 0;
+
+    $('note').textContent = '—';
+    $('frequency').textContent = '0.00 Hz';
+    $('cents').textContent = '—';
+    $('nearest').textContent = '—';
+  }
+
+  drawPitch();
+  raf = requestAnimationFrame(tick);
+};
+
 
       tick();
 
