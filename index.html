@@ -520,7 +520,7 @@ select,
 <section id="karaoke" class="hidden">
   <div class="panel">
     <div class="paneltitle">
-      <b>MELODY MAP · НОТНАЯ ДОРОЖКА</b>
+      <b>KARAOKE · НОТНАЯ КАРТА</b>
       <span class="tiny">LOCAL AUDIO</span>
     </div>
 
@@ -551,7 +551,7 @@ select,
     </div>
 
     <p class="tiny" id="karaokeStatus">
-      После анализа появится нотная дорожка: каждая горизонтальная плашка — нота, её длина показывает длительность. Запусти трек и следи за красным указателем.
+      После анализа появится нотная карта: по вертикали — высота ноты, по горизонтали — время. Включи трек и пой, ориентируясь на последовательность нот.
     </p>
 
     <div class="notice">
@@ -742,59 +742,48 @@ function drawPitch() {
   const h = pc.height;
   const left = 48;
   const right = 10;
-
   const target = noteFromFreq(Number($('targetNote').value));
-  const center = target.rounded;
 
-  // Окно: 6 полутонов ниже и выше выбранной ноты
-  const low = center - 6;
-  const high = center + 6;
-
-  const yForMidi = midi =>
-    h - 12 - (midi - low) / (high - low) * (h - 24);
+  // Follow the singer's current register instead of clipping the trace
+  // to a fixed window around the training note.
+  const latest = samples.length ? samples[samples.length - 1] : target.midi;
+  const center = Math.round(latest);
+  const low = center - 7;
+  const high = center + 7;
+  const yForMidi = midi => h - 12 - (midi - low) / (high - low) * (h - 24);
 
   pctx.clearRect(0, 0, w, h);
 
-  // Нотная сетка
   for (let midi = low; midi <= high; midi++) {
     const y = yForMidi(midi);
-    const isTarget = midi === center;
-
+    const isTarget = midi === target.rounded;
     pctx.beginPath();
     pctx.moveTo(left, y);
     pctx.lineTo(w - right, y);
-
     pctx.strokeStyle = isTarget ? '#36dfa0' : '#30243c';
     pctx.lineWidth = isTarget ? 2 : 0.7;
     pctx.stroke();
 
-    const note = noteFromFreq(
-      440 * Math.pow(2, (midi - 69) / 12)
-    );
-
+    const note = noteFromFreq(440 * Math.pow(2, (midi - 69) / 12));
     pctx.fillStyle = isTarget ? '#36dfa0' : '#aaa0c5';
     pctx.font = isTarget ? 'bold 11px sans-serif' : '10px sans-serif';
     pctx.fillText(note.name, 5, y + 3);
   }
 
-  // Подпись целевой ноты
-  pctx.fillStyle = '#36dfa0';
-  pctx.font = 'bold 11px sans-serif';
-  pctx.fillText('ЦЕЛЬ', w - 47, yForMidi(center) - 5);
+  if (target.rounded >= low && target.rounded <= high) {
+    pctx.fillStyle = '#36dfa0';
+    pctx.font = 'bold 10px sans-serif';
+    pctx.fillText('ЦЕЛЬ', w - 47, yForMidi(target.rounded) - 5);
+  }
 
   if (samples.length < 2) return;
 
-  // Smooth voice trace using quadratic curves between captured pitch points.
+  // Fractional MIDI values preserve small pitch changes and vibrato.
   const visible = samples.slice(-110);
-  const coords = [];
-  visible.forEach((freq, i) => {
-    const note = noteFromFreq(freq);
-    if (!note || note.midi < low || note.midi > high) {
-      coords.push(null);
-      return;
-    }
+  const coords = visible.map((midi, i) => {
+    if (!Number.isFinite(midi) || midi < low - 0.8 || midi > high + 0.8) return null;
     const x = left + i / Math.max(1, visible.length - 1) * (w - left - right);
-    coords.push({ x, y: yForMidi(note.midi), midi: note.midi });
+    return { x, y: yForMidi(Math.max(low, Math.min(high, midi))), midi };
   });
 
   pctx.lineWidth = 3.2;
@@ -814,8 +803,8 @@ function drawPitch() {
       const midX = (previous.x + current.x) / 2;
       const midY = (previous.y + current.y) / 2;
       pctx.quadraticCurveTo(previous.x, previous.y, midX, midY);
-      const deviation = current.midi - center;
-      pctx.strokeStyle = Math.abs(deviation) < 0.25
+      const deviation = current.midi - target.midi;
+      pctx.strokeStyle = Math.abs(deviation) < 0.1
         ? '#73e0ad'
         : deviation < 0 ? '#ff7897' : '#ffc45c';
     }
@@ -834,9 +823,7 @@ function drawPitch() {
   });
   drawSegment(segment);
   pctx.shadowBlur = 0;
-}
-
-  async function startMic() {
+}async function startMic() {
     $('micButton').disabled = true;
     $('micState').textContent = 'CONNECTING';
     $('micHelp').textContent = 'Ожидаю разрешение Safari на микрофон…';
@@ -901,7 +888,7 @@ const tick = () => {
       ? smoothedPitch * 0.72 + data.freq * 0.28
       : data.freq;
 
-    samples.push(smoothedPitch);
+    samples.push(69 + 12 * Math.log2(smoothedPitch / 440));
     if (samples.length > 100) samples.shift();
 
     minMidi = Math.min(minMidi, data.rounded);
@@ -1660,7 +1647,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       kctx.moveTo(left, y + rowH / 2);
       kctx.lineTo(w - right, y + rowH / 2);
       kctx.stroke();
-      if (isC || span < 17) {
+      if (isC || span < 25) {
         kctx.fillStyle = '#a99bb8';
         kctx.font = '10px Inter, sans-serif';
         kctx.textAlign = 'right';
@@ -1704,7 +1691,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       const x1 = xAt(item.start);
       const x2 = Math.max(x1 + 5, xAt(item.end + step));
       const y = yAt(item.midi);
-      const bh = Math.max(7, Math.min(15, rowH * 0.68));
+      const bh = Math.max(7, Math.min(18, rowH * 0.76));
       const pitchName = names[(item.midi % 12 + 12) % 12] + (Math.floor(item.midi / 12) - 1);
       kctx.fillStyle = '#a45cff';
       kctx.shadowColor = '#a45cff88';
