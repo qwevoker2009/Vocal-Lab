@@ -1453,9 +1453,14 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     </div>
 
     <div class="karaoke-legend">
-      <span><i class="legend-line"></i> Запись · ориентир</span>
-      <span><i class="legend-head"></i> Текущая позиция</span>
+      <span><i class="legend-line"></i> Мелодия трека · ориентир</span>
+      <span><i class="legend-head"></i> Текущая позиция воспроизведения</span>
     </div>
+    <div class="actions karaoke-live-controls">
+      <button id="karaokeMicButton" type="button">🎙 Слушать мой голос</button>
+      <button class="secondary" id="karaokeMicStop" type="button">Остановить микрофон</button>
+    </div>
+    <p class="tiny" id="karaokeLiveStatus">Включи микрофон во время песни: твоя нота появится отдельной точкой поверх карты.</p>
     <div class="karaoke-reading">
       <b>Как читать карту</b>
       <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
@@ -2027,6 +2032,7 @@ function drawPitch() {
       source.connect(analyser);
 
       $('micState').textContent = 'MICROPHONE ON';
+      $('karaokeLiveStatus').textContent = 'Микрофон включён. Пой вместе с треком — точка покажет высоту твоего голоса.';
       $('micHelp').textContent =
         'Пой или говори. Следи за нотой и отклонением в центах.';
       $('micButton').textContent = 'Микрофон включён';
@@ -2128,6 +2134,7 @@ const tick = () => {
 
     } catch (e) {
       $('micState').textContent = 'MICROPHONE OFF';
+    $('karaokeLiveStatus').textContent = 'Микрофон выключен. Включи его, чтобы видеть свою ноту на карте.';
 
       $('micHelp').textContent =
         e.name === 'NotAllowedError'
@@ -2180,6 +2187,8 @@ const tick = () => {
 
   $('micButton').onclick = startMic;
   $('stopButton').onclick = stopMic;
+  $('karaokeMicButton').onclick = startMic;
+  $('karaokeMicStop').onclick = stopMic;
 
   $('targetNote').onchange = () => {
     $('targetReadout').textContent =
