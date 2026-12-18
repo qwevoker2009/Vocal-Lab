@@ -19,6 +19,23 @@
     .list{display:grid;gap:10px}.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#ffffff03}.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item a{color:#c6b5ff;text-decoration:none}.item a:hover{text-decoration:underline}
     .notice{border:1px solid #6f5a9c66;background:#a78bfa0d;padding:16px;border-radius:14px;color:#d9d0eb}.notice strong{color:#fff}.login{max-width:560px;margin:56px auto;text-align:center;padding:32px}.login .mark{margin:0 auto 20px}.login h2{font-size:27px;margin:0 0 10px}.login p{color:var(--muted)}.hidden{display:none!important}.footer{margin-top:24px;color:#777184;font-size:11px;text-align:center}
     @media(max-width:760px){.shell{padding:18px 14px 40px}.top{align-items:flex-start}.private{font-size:10px}.span8,.span4,.span6{grid-column:span 12}.hero{padding:32px 0 18px}.card{padding:16px}}
+  /* PRIVATE AI DEVELOPER CHAT */
+.ai-workspace{display:grid;gap:12px}
+.ai-shortcuts{display:flex;flex-wrap:wrap;gap:8px}
+.ai-shortcuts .btn{font-size:12px;padding:9px 12px}
+.ai-messages{height:min(48vh,440px);min-height:260px;overflow:auto;display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:#090810}
+.ai-bubble{max-width:min(900px,94%);padding:12px 14px;border:1px solid var(--line);border-radius:13px;font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-bubble.user{align-self:flex-end;background:#33264a;border-color:#68518b}
+.ai-bubble.assistant{align-self:flex-start;background:#171522}
+.ai-bubble.system{align-self:center;max-width:100%;border-style:dashed;color:var(--muted);background:transparent;font-size:12px}
+.ai-compose{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.ai-compose textarea{width:100%;min-height:52px;max-height:160px;resize:vertical;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:#0b0a12;color:var(--text);font:inherit;line-height:1.45;outline:none}
+.ai-compose textarea:focus{border-color:#9c80d5;box-shadow:0 0 0 3px #a78bfa18}
+.ai-compose button{min-height:48px;min-width:112px}
+.ai-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ai-foot .small{margin:0}
+.ai-empty{color:var(--muted);font-size:13px;line-height:1.7;padding:8px}
+@media(max-width:600px){.ai-messages{height:48vh;min-height:230px;padding:10px}.ai-bubble{max-width:100%;font-size:12px}.ai-compose{grid-template-columns:1fr}.ai-compose button{width:100%}}
   </style>
 </head>
 <body>
@@ -49,6 +66,32 @@
         <button id="logout" class="btn">Выйти</button>
       </div>
       <div id="message" class="notice hidden" role="status"></div>
+      <section class="card span12" id="aiChatPanel">
+        <div class="cardhead">
+          <h3>BOYBAND AI · РАБОЧИЙ ЧАТ</h3>
+          <span class="tag" id="chatModelTag">ПРОВЕРКА ПОДКЛЮЧЕНИЯ</span>
+        </div>
+        <p class="small" style="margin:-6px 0 15px">AI читает актуальные исходники Vocal Lab, отвечает по коду и помогает планировать исправления. Самостоятельная публикация отключена.</p>
+        <div class="ai-workspace">
+          <div class="ai-shortcuts">
+            <button type="button" class="btn primary" id="fullAudit">⌕ Полный аудит проекта</button>
+            <button type="button" class="btn" id="karaokeAudit">Проверить караоке</button>
+            <button type="button" class="btn" id="performanceAudit">Найти проблемы скорости</button>
+            <button type="button" class="btn" id="newChat">Новый диалог</button>
+          </div>
+          <div class="ai-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions">
+            <div class="ai-empty">Привет. Я BOYBAND AI. Могу изучить исходники, найти конкретные ошибки, разобрать логику анализатора и предложить изменения. Нажми «Полный аудит проекта» или напиши задачу ниже.</div>
+          </div>
+          <form id="assistantForm" class="ai-compose">
+            <textarea id="assistantInput" maxlength="4000" rows="2" placeholder="Напиши, что нужно проверить или улучшить…" aria-label="Сообщение BOYBAND AI"></textarea>
+            <button type="submit" class="btn primary" id="assistantSend">Отправить ↗</button>
+          </form>
+          <div class="ai-foot">
+            <p class="small" id="assistantStatus">Чат доступен после настройки серверного API-ключа.</p>
+            <p class="small">Ключ хранится только на сервере · Изменения не публикуются автоматически</p>
+          </div>
+        </div>
+      </section>
       <div class="grid">
         <section class="card span8">
           <div class="cardhead"><h3>Последнее изменение сайта</h3><span class="tag">ОСНОВНАЯ ВЕРСИЯ</span></div>
@@ -86,6 +129,12 @@
   const loginView = $("loginView");
   const dashboard = $("dashboard");
   const message = $("message");
+  const chatMessages = $("chatMessages");
+  const assistantInput = $("assistantInput");
+  const assistantStatus = $("assistantStatus");
+  const assistantSend = $("assistantSend");
+  const aiHistory = [];
+  let assistantBusy = false;
   const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const date = value => value ? new Date(value).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"}) : "дата не указана";
   const statusText = run => {
@@ -97,6 +146,91 @@
   };
   function showMessage(text) { message.textContent=text; message.classList.remove("hidden"); }
   function hideMessage() { message.classList.add("hidden"); }
+  function addChatMessage(role, content) {
+    const node = document.createElement("div");
+    node.className = "ai-bubble " + role;
+    node.textContent = content;
+    chatMessages.append(node);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return node;
+  }
+
+  async function sendAssistantMessage(content, mode = "chat") {
+    const text = String(content || "").trim();
+    if (!text || assistantBusy) return;
+    assistantBusy = true;
+    aiHistory.push({ role: "user", content: text });
+    addChatMessage("user", text);
+    assistantInput.value = "";
+    assistantSend.disabled = true;
+    $("fullAudit").disabled = true;
+    $("karaokeAudit").disabled = true;
+    $("performanceAudit").disabled = true;
+    assistantStatus.textContent = mode === "audit" ? "Изучаю исходники и проверяю проект…" : "Читаю проект и готовлю ответ…";
+    const pending = addChatMessage("system", "BOYBAND AI анализирует код…");
+
+    try {
+      const response = await fetch("/api/admin/assistant", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: aiHistory.slice(-10), mode })
+      });
+      const data = await response.json().catch(() => ({}));
+      pending.remove();
+      if (response.status === 401) {
+        dashboard.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        throw new Error("Сессия закончилась. Войди через GitHub снова.");
+      }
+      if (!response.ok) throw new Error(data.error || "Не удалось получить ответ от AI.");
+      aiHistory.push({ role: "assistant", content: data.answer });
+      addChatMessage("assistant", data.answer);
+      const usage = data.usage ? " · " + (data.usage.inputTokens || 0) + " входных / " + (data.usage.outputTokens || 0) + " выходных токенов" : "";
+      assistantStatus.textContent = "Ответ готов · " + (data.model || "AI") + usage;
+      $("chatModelTag").textContent = data.model || "AI ПОДКЛЮЧЁН";
+    } catch (error) {
+      pending.remove();
+      addChatMessage("system", error.message || "Ошибка соединения с AI.");
+      assistantStatus.textContent = "Не удалось получить ответ.";
+    } finally {
+      assistantBusy = false;
+      assistantSend.disabled = false;
+      $("fullAudit").disabled = false;
+      $("karaokeAudit").disabled = false;
+      $("performanceAudit").disabled = false;
+      assistantInput.focus();
+    }
+  }
+
+  $("assistantForm").addEventListener("submit", event => {
+    event.preventDefault();
+    sendAssistantMessage(assistantInput.value);
+  });
+  assistantInput.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      $("assistantForm").requestSubmit();
+    }
+  });
+  $("fullAudit").addEventListener("click", () => sendAssistantMessage(
+    "Проведи полный технический аудит Vocal Lab. Найди реальные ошибки в коде, проблемы производительности, адаптивности, аудиоанализа и безопасности. Раздели подтверждённые баги и предположения. Для каждого укажи файл, точное место, причину, приоритет и конкретный способ исправления.",
+    "audit"
+  ));
+  $("karaokeAudit").addEventListener("click", () => sendAssistantMessage(
+    "Подробно проверь текущую реализацию Song Lab / караоке: отрисовку Canvas, позицию проигрывания, live pitch overlay, определение нот из микса, синхронизацию, размеры на разных экранах. Найди конкретные ошибки и предложи минимальные безопасные исправления."
+  ));
+  $("performanceAudit").addEventListener("click", () => sendAssistantMessage(
+    "Проведи аудит производительности Vocal Lab на мобильных и настольных устройствах. Найди тяжёлые циклы, лишнюю перерисовку, блокировки main thread, проблемы памяти и адаптивного Canvas. Предложи приоритетный план оптимизации с указанием конкретных функций."
+  ));
+  $("newChat").addEventListener("click", () => {
+    aiHistory.length = 0;
+    chatMessages.replaceChildren();
+    addChatMessage("system", "Новый диалог. Контекст исходного проекта будет загружен при следующем сообщении.");
+    assistantStatus.textContent = "История очищена.";
+  });
+
   async function load() {
     $("refresh").disabled = true;
     hideMessage();
@@ -154,6 +288,7 @@
     $("logout").disabled=true;
     try {
       await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin"});
+      aiHistory.length = 0;
       location.reload();
     } catch (_) { showMessage("Не удалось выйти. Обнови страницу."); }
     finally { $("logout").disabled=false; }
