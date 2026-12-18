@@ -1372,7 +1372,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
           button.onclick = () => {
             learnArtist(track.artistName);
-            playQueueTrack(index, tracks);
+            const playableTracks = tracks.filter(item => item && item.previewUrl);
+            playQueueTrack(playableTracks.indexOf(track), playableTracks);
           };
         });
 
