@@ -1123,6 +1123,14 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .song.recommendation-card{min-height:150px}
 @media(max-width:600px){.song-card-actions{gap:6px}.song-card-actions .song-action{padding:8px 6px;font-size:11px}.song-card-actions .song-action span{font-size:10px}}
 
+
+.chord-panel{margin-top:16px;padding:18px;border:1px solid #393047;border-radius:16px;background:linear-gradient(145deg,#151020,#0c0a12)}
+.chord-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.chord-grid{display:flex;flex-wrap:wrap;gap:8px}
+.chord-chip{min-width:76px;padding:10px 12px;border:1px solid #49365f;border-radius:11px;background:#21182d;text-align:center}
+.chord-chip b{display:block;font-size:16px;color:#e8d8ff}
+.chord-chip small{display:block;margin-top:4px;color:#a99bb8;font-size:10px}
+.chord-empty{color:#a99bb8;font-size:12px;line-height:1.5}
 </style>
 </head>
 
@@ -1324,6 +1332,12 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
       <b>Как читать карту</b>
       <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
     </div>
+
+<div class="chord-panel" id="chordPanel">
+  <div class="chord-head"><b>АККОРДЫ · CHROMA ANALYSIS</b><span class="tiny" id="chordConfidence">ОЖИДАНИЕ</span></div>
+  <div class="chord-grid" id="chordGrid"><div class="chord-empty">После анализа здесь появится предполагаемая последовательность аккордов.</div></div>
+  <p class="tiny" style="margin:12px 0 0">Аккорды оцениваются по спектру всей записи. Это автоматическая оценка гармонии, а не гарантированно точная партитура.</p>
+</div>
     <p class="tiny" id="karaokeStatus" aria-live="polite">
       Пока карты нет. Выбери аудиофайл или нажми ♫ рядом с кнопкой воспроизведения песни.
     </p>
@@ -2553,6 +2567,96 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   let analysisRunId = 0;
   let analyzedDuration = 0;
 
+  let chordSegments = [];
+
+  function fft(real, imag) {
+    const n = real.length;
+    for (let i=1,j=0;i<n;i++) {
+      let bit=n>>1;
+      for (;j&bit;bit>>=1) j^=bit;
+      j^=bit;
+      if(i<j){let t=real[i];real[i]=real[j];real[j]=t;t=imag[i];imag[i]=imag[j];imag[j]=t;}
+    }
+    for(let len=2;len<=n;len<<=1){
+      const angle=-2*Math.PI/len, wr0=Math.cos(angle), wi0=Math.sin(angle);
+      for(let i=0;i<n;i+=len){
+        let wr=1,wi=0;
+        for(let j=0;j<len/2;j++){
+          const a=i+j,b=a+len/2;
+          const vr=real[b]*wr-imag[b]*wi, vi=real[b]*wi+imag[b]*wr;
+          const ur=real[a],ui=imag[a];
+          real[a]=ur+vr;imag[a]=ui+vi;real[b]=ur-vr;imag[b]=ui-vi;
+          const next=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=next;
+        }
+      }
+    }
+  }
+
+  async function estimateChordProgression(buffer,runId){
+    const size=4096,hop=8192,sr=buffer.sampleRate;
+    const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+    const templates=[];
+    for(let root=0;root<12;root++){
+      templates.push({name:names[root],root,tones:[0,4,7]});
+      templates.push({name:names[root]+'m',root,tones:[0,3,7]});
+      templates.push({name:names[root]+'7',root,tones:[0,4,7,10]});
+      templates.push({name:names[root]+'maj7',root,tones:[0,4,7,11]});
+    }
+    const frames=[],total=Math.max(0,Math.floor((buffer.length-size)/hop)+1);
+    for(let start=0,index=0;start+size<=buffer.length;start+=hop,index++){
+      if(runId!==analysisRunId)return [];
+      const re=new Float64Array(size),im=new Float64Array(size);
+      for(let i=0;i<size;i++){
+        let sample=0;
+        for(const channel of channels)sample+=channel[start+i]||0;
+        re[i]=sample/Math.max(1,channels.length)*(.5-.5*Math.cos(2*Math.PI*i/(size-1)));
+      }
+      fft(re,im);
+      const chroma=new Float64Array(12);
+      for(let bin=2;bin<size/2;bin++){
+        const hz=bin*sr/size;
+        if(hz<65||hz>1100)continue;
+        const midi=69+12*Math.log2(hz/440),pc=((Math.round(midi)%12)+12)%12;
+        chroma[pc]+=Math.hypot(re[bin],im[bin])/(1+Math.sqrt(hz/220));
+      }
+      const norm=Math.sqrt(chroma.reduce((sum,v)=>sum+v*v,0));
+      let best='—',bestScore=0;
+      if(norm>1e-8)for(const chord of templates){
+        let dot=0,tn=0;
+        for(let pc=0;pc<12;pc++){
+          const weight=chord.tones.includes((pc-chord.root+12)%12)?1:.12;
+          dot+=chroma[pc]*weight;tn+=weight*weight;
+        }
+        const score=dot/(norm*Math.sqrt(tn));
+        if(score>bestScore){bestScore=score;best=chord.name;}
+      }
+      frames.push({t:start/sr,name:bestScore>.48?best:'—',confidence:bestScore});
+      if(index%8===7){
+        $('karaokeStatus').textContent='Определяю гармонию… '+Math.min(99,Math.round((index+1)/Math.max(1,total)*100))+'%';
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+      }
+    }
+    const result=[],frameSeconds=hop/sr;
+    for(const frame of frames){
+      const last=result[result.length-1];
+      if(last&&last.name===frame.name&&frame.t-last.end<=frameSeconds*1.6){
+        last.end=frame.t;last.confidence=(last.confidence+frame.confidence)/2;
+      }else result.push({name:frame.name,start:frame.t,end:frame.t,confidence:frame.confidence});
+    }
+    return result.filter(item=>item.name!=='—'&&item.end-item.start>=.18);
+  }
+
+  function renderChordProgression(){
+    const grid=$('chordGrid'),label=$('chordConfidence');
+    if(!chordSegments.length){
+      grid.innerHTML='<div class="chord-empty">Не удалось уверенно определить последовательность. Попробуй более чистую запись или полный аудиофайл.</div>';
+      label.textContent='НЕТ УВЕРЕННОЙ ОЦЕНКИ';return;
+    }
+    grid.innerHTML=chordSegments.map(item=>'<div class="chord-chip"><b>'+item.name+'</b><small>'+formatTime(item.start)+' · '+Math.round(item.confidence*100)+'%</small></div>').join('');
+    const avg=chordSegments.reduce((sum,item)=>sum+item.confidence,0)/chordSegments.length;
+    label.textContent='ОЦЕНКА '+Math.round(avg*100)+'%';
+  }
+
   async function analyzeAudioBuffer(audioBuffer, runId) {
     const targetRate = 16000;
     const ratio = audioBuffer.sampleRate / targetRate;
@@ -2589,6 +2693,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       }
     }
     if (runId !== analysisRunId) return null;
+    chordSegments = await estimateChordProgression(audioBuffer, runId);
+    if (runId !== analysisRunId) return null;
+    renderChordProgression();
     analyzedDuration = audioBuffer.duration;
     return result;
   }
@@ -2598,6 +2705,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const runId = ++analysisRunId;
     currentPreviewTrack = track;
     points = [];
+    chordSegments = [];
+    renderChordProgression();
     analyzedDuration = 0;
     $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
     show('karaoke');
@@ -2630,7 +2739,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       $('playAudio').textContent = '▶ Слушать превью';
       drawK();
       $('karaokeStatus').textContent =
-        'Готово: приблизительная карта высоты общего микса за ' +
+        'Готово: карта высоты общего микса и оценка аккордов за ' +
         Math.round(analyzedDuration) + ' сек. Это не выделенная вокальная партия и не точная нотная транскрипция.';
       player.play().catch(() => {
         $('karaokeStatus').textContent += ' Нажми «Слушать превью», чтобы начать воспроизведение.';
@@ -2695,6 +2804,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     if (!f) return;
     const runId = ++analysisRunId;
     points = [];
+    chordSegments = [];
+    renderChordProgression();
     analyzedDuration = 0;
     musicPlayer.pause();
     player.pause();
@@ -2711,7 +2822,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       $('karaokeStatus').textContent =
         'Готово: приблизительная карта высоты общего микса (' + points.length +
         ' точек, ' + Math.round(analyzedDuration) +
-        ' сек.). Это не выделенная вокальная партия и не точная нотная транскрипция.';
+        ' сек.). Мелодия пока не отделена от инструментов; аккорды — спектральная оценка.';
     } catch (e) {
       if (runId === analysisRunId) {
         $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
