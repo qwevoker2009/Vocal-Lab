@@ -716,8 +716,7 @@ select,
   let pitchTrackerMidi = 0;
   let pitchTrackerAt = 0;
 
-  // Multi-candidate YIN tracker: keep several plausible periods and use
-  // temporal continuity to avoid octave flips during sustained/gliding notes.
+  // YIN pitch candidates with confidence and temporal continuity.
   function autoCorrelate(buf, sr) {
     const factor = 2;
     const size = Math.floor(buf.length / factor);
@@ -728,67 +727,60 @@ select,
       mean += x[i];
     }
     mean /= size;
-
     let energy = 0;
     for (let i = 0; i < size; i++) {
       x[i] -= mean;
       energy += x[i] * x[i];
     }
-    const rms = Math.sqrt(energy / size);
-    if (rms < 0.0022) return -1;
+    if (Math.sqrt(energy / size) < 0.0028) return -1;
 
     const effectiveRate = sr / factor;
     const minLag = Math.max(2, Math.floor(effectiveRate / 1000));
     const maxLag = Math.min(Math.floor(effectiveRate / 65), Math.floor(size * 0.45));
-    const diff = new Float32Array(maxLag + 1);
     const cmnd = new Float32Array(maxLag + 1);
     let running = 0;
 
     for (let lag = 1; lag <= maxLag; lag++) {
       let sum = 0;
-      const limit = size - lag;
-      for (let i = 0; i < limit; i++) {
+      for (let i = 0, limit = size - lag; i < limit; i++) {
         const d = x[i] - x[i + lag];
         sum += d * d;
       }
-      diff[lag] = sum;
       running += sum;
       cmnd[lag] = running > 0 ? sum * lag / running : 1;
     }
 
     const now = performance.now();
-    const previous = now - pitchTrackerAt < 260 ? pitchTrackerMidi : 0;
-    let chosen = -1;
-    let chosenScore = Infinity;
+    const previous = now - pitchTrackerAt < 220 ? pitchTrackerMidi : 0;
+    const candidates = [];
+    let bestConfidence = Infinity;
 
     for (let lag = minLag + 1; lag < maxLag; lag++) {
-      if (cmnd[lag] > 0.42 || cmnd[lag] > cmnd[lag - 1] || cmnd[lag] > cmnd[lag + 1]) continue;
-
-      const a = cmnd[lag - 1], b = cmnd[lag], c = cmnd[lag + 1];
-      const denom = a - 2 * b + c;
-      const offset = Math.abs(denom) > 1e-9 ? 0.5 * (a - c) / denom : 0;
+      const confidence = cmnd[lag];
+      if (confidence > 0.30 || confidence > cmnd[lag - 1] || confidence > cmnd[lag + 1]) continue;
+      const left = cmnd[lag - 1], right = cmnd[lag + 1];
+      const denom = left - 2 * confidence + right;
+      const offset = Math.abs(denom) > 1e-9 ? 0.5 * (left - right) / denom : 0;
       const refinedLag = lag + Math.max(-0.5, Math.min(0.5, offset));
       const freq = effectiveRate / refinedLag;
       if (freq < 65 || freq > 1000) continue;
-
       const midi = 69 + 12 * Math.log2(freq / 440);
-      const continuity = previous ? Math.min(1800, Math.abs(midi - previous) * 100) * 0.00055 : 0;
-      const score = b + continuity;
-
-      if (score < chosenScore) {
-        chosenScore = score;
-        chosen = refinedLag;
-      }
+      candidates.push({ lag: refinedLag, midi, confidence });
+      bestConfidence = Math.min(bestConfidence, confidence);
     }
 
-    if (chosen < 0 || chosenScore > 0.48) return -1;
-    const freq = effectiveRate / chosen;
-    const midi = 69 + 12 * Math.log2(freq / 440);
-    pitchTrackerMidi = midi;
-    pitchTrackerAt = now;
-    return freq;
-  }
+    if (!candidates.length) return -1;
+    const nearBest = candidates.filter(c => c.confidence <= bestConfidence + 0.065);
+    nearBest.sort((a, b) => previous
+      ? Math.abs(a.midi - previous) - Math.abs(b.midi - previous)
+      : a.confidence - b.confidence);
+    const chosen = nearBest[0];
+    if (!chosen) return -1;
 
+    pitchTrackerMidi = chosen.midi;
+    pitchTrackerAt = now;
+    return effectiveRate / chosen.lag;
+  }
 
 function drawPitch() {
   const w = pc.width;
@@ -936,34 +928,37 @@ const tick = () => {
   $('levelBar').style.width = level + '%';
   $('levelText').textContent = 'Уровень входящего звука: ' + level + '%';
 
-  const data = noteFromFreq(autoCorrelate(buf, ac.sampleRate));
+  const detected = rms > 0.0028
+    ? noteFromFreq(autoCorrelate(buf, ac.sampleRate))
+    : null;
 
-  if (data && level > 3) {
-    lastPitch = data.freq;
+  if (detected && level > 3) {
     lastPitchAt = performance.now();
     smoothedPitch = smoothedPitch
-      ? smoothedPitch * 0.72 + data.freq * 0.28
-      : data.freq;
+      ? smoothedPitch * 0.68 + detected.freq * 0.32
+      : detected.freq;
     smoothedMidi = smoothedMidi
-      ? smoothedMidi * 0.72 + data.midi * 0.28
-      : data.midi;
+      ? smoothedMidi * 0.68 + detected.midi * 0.32
+      : detected.midi;
+    lastPitch = smoothedPitch;
 
+    const stable = noteFromFreq(smoothedPitch);
     samples.push(smoothedMidi);
     missedPitchFrames = 0;
     if (samples.length > 110) samples.shift();
-    if (karaokeMicEnabled && player && !player.paused && Number.isFinite(data.midi)) {
-      karaokeVoicePoints.push({ t: player.currentTime, midi: data.midi });
+    if (karaokeMicEnabled && player && !player.paused && Number.isFinite(smoothedMidi)) {
+      karaokeVoicePoints.push({ t: player.currentTime, midi: smoothedMidi });
       if (karaokeVoicePoints.length > 500) karaokeVoicePoints.shift();
       drawK();
     }
 
-    minMidi = Math.min(minMidi, data.rounded);
-    maxMidi = Math.max(maxMidi, data.rounded);
+    minMidi = Math.min(minMidi, stable.rounded);
+    maxMidi = Math.max(maxMidi, stable.rounded);
 
-    $('note').textContent = data.name;
-    $('frequency').textContent = data.freq.toFixed(2) + ' Hz';
-    $('cents').textContent = (data.cents > 0 ? '+' : '') + data.cents + '¢';
-    $('nearest').textContent = data.name;
+    $('note').textContent = stable.name;
+    $('frequency').textContent = smoothedPitch.toFixed(2) + ' Hz';
+    $('cents').textContent = (stable.cents > 0 ? '+' : '') + stable.cents + '¢';
+    $('nearest').textContent = stable.name;
     $('range').textContent =
       names[(minMidi % 12 + 12) % 12] + '–' +
       names[(maxMidi % 12 + 12) % 12];
