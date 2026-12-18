@@ -716,7 +716,7 @@ searchInput.oninput=()=>{
 
     try {
       const endpoint=
-        'https://itunes.apple.com/search?media=music&entity=song&limit=20&term='+
+        ''/api/search?q='+
         encodeURIComponent(query);
 
       const response=await fetch(endpoint,{
