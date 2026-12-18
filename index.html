@@ -1089,8 +1089,6 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 }
 
 /* Clear two-source karaoke guide */
-.karaoke-mic-tip{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:#ffb45c0c;border:1px solid #6b4a2d;color:#d9c4a8;line-height:1.55}
-.legend-user{background:#ffbd72;box-shadow:0 0 9px #ffbd7288}
 #karaoke .actions{display:flex;flex-wrap:wrap;gap:9px}
 #karaoke .actions button{min-height:48px}
 
@@ -1281,9 +1279,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <div class="actions">
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
-      <button class="secondary" id="karaokeMicButton">＋ Моя линия</button>
     </div>
-    <p class="tiny karaoke-mic-tip">Надень наушники, нажми «Моя линия», разреши микрофон и пой вместе с воспроизведением — твоя партия появится поверх карты.</p>
 
     <audio id="audioPlayer" controls style="display:none"></audio>
 
@@ -1294,7 +1290,6 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <div class="karaoke-legend">
       <span><i class="legend-line"></i> Запись · ориентир</span>
-      <span><i class="legend-user"></i> Твой голос · микрофон</span>
       <span><i class="legend-head"></i> Текущая позиция</span>
     </div>
     <div class="karaoke-reading">
@@ -1892,8 +1887,6 @@ const tick = () => {
   if (detected && level > 3) {
     lastPitchAt = performance.now();
     if (!player.paused && Number.isFinite(player.currentTime)) {
-      livePoints.push({ t: player.currentTime, midi: detected.midi });
-      if (livePoints.length > 12000) livePoints.shift();
     }
     smoothedPitch = smoothedPitch
       ? smoothedPitch * 0.68 + detected.freq * 0.32
@@ -1953,7 +1946,6 @@ const tick = () => {
   }
 
   drawPitch();
-  if (!player.paused && livePoints.length) drawK();
   raf = requestAnimationFrame(tick);
 };
 
@@ -2012,19 +2004,6 @@ const tick = () => {
 
   $('micButton').onclick = startMic;
   $('stopButton').onclick = stopMic;
-  $('karaokeMicButton').onclick = async () => {
-    if (stream) {
-      stopMic();
-      $('karaokeMicButton').textContent = '＋ Моя линия';
-      $('karaokeStatus').textContent = 'Микрофон выключен.';
-    } else {
-      livePoints = [];
-      $('karaokeMicButton').textContent = 'Выключить микрофон';
-      await startMic();
-      if (!stream) $('karaokeMicButton').textContent = '＋ Моя линия';
-      else $('karaokeStatus').textContent = 'Микрофон включён. Надень наушники, включи воспроизведение и пой — твоя линия появится на карте.';
-    }
-  };
 
   $('targetNote').onchange = () => {
     $('targetReadout').textContent =
@@ -2533,7 +2512,6 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   let url = null;
   let points = [];
-  let livePoints = [];
 
   async function analyzePreviewTrack(track) {
     if (!track || !track.previewUrl) return;
@@ -2713,7 +2691,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const valid = points
       .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
       .filter(p => Number.isFinite(p.t));
-    const notes = valid.filter(p => p.note).map(p => p.note.rounded).concat(livePoints.map(p => Math.round(p.midi)));
+    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
     if (!notes.length) {
       kctx.fillStyle = '#a99bb8';
       kctx.font = '12px Inter, sans-serif';
@@ -2823,29 +2801,6 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
     if (drawing) { kctx.strokeStyle = '#76e8c0'; kctx.lineWidth = 3.2; kctx.shadowColor = '#55e6bd'; kctx.shadowBlur = 12; kctx.stroke(); }
     kctx.restore();
-
-    // Live microphone contour aligned with playback time.
-    if (livePoints.length > 1) {
-      kctx.save();
-      kctx.beginPath();
-      let liveDrawing = false;
-      let previousTime = -1;
-      for (const point of livePoints) {
-        if (point.t < 0 || point.t > dur || point.midi < low || point.midi > high ||
-            (previousTime >= 0 && point.t - previousTime > 0.35)) {
-          if (liveDrawing) { kctx.strokeStyle = '#ffbd72'; kctx.lineWidth = 3.5; kctx.shadowColor = '#ffad55'; kctx.shadowBlur = 12; kctx.stroke(); kctx.beginPath(); liveDrawing = false; }
-          previousTime = point.t;
-          continue;
-        }
-        const x = xAt(point.t);
-        const y = yAt(point.midi);
-        if (!liveDrawing) { kctx.moveTo(x, y); liveDrawing = true; }
-        else kctx.lineTo(x, y);
-        previousTime = point.t;
-      }
-      if (liveDrawing) { kctx.strokeStyle = '#ffbd72'; kctx.lineWidth = 3.5; kctx.shadowColor = '#ffad55'; kctx.shadowBlur = 12; kctx.stroke(); }
-      kctx.restore();
-    }
 
     // Time grid.
     kctx.strokeStyle = '#ffffff12';
