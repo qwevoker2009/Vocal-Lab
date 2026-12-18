@@ -561,7 +561,6 @@ select,
     <div class="actions">
       <button id="analyzeAudio" disabled>Проанализировать</button>
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
-      <button class="secondary" id="karaokeMicButton" disabled>🎤 Петь по нотам</button>
     </div>
 
     <audio id="audioPlayer" controls style="display:none"></audio>
@@ -572,11 +571,11 @@ select,
     </div>
 
     <p class="tiny" id="karaokeStatus">
-      После анализа появится нотная карта: по вертикали — высота ноты, по горизонтали — время. Включи трек и пой, ориентируясь на последовательность нот.
+      После анализа появится ориентировочная карта высоты звука. Пока AI-разделение не подключено, карта может учитывать инструменты вместе с голосом.
     </p>
 
     <div class="notice">
-      Нотная дорожка строится по звучанию всего микса, поэтому иногда вместо вокала приложение может распознать инструмент. Это ориентир по высоте и длительности нот, а не официальная вокальная партитура.
+      Важно: пока это анализ общего микса, а не выделенного вокала. Для точной мелодии артиста сначала нужно отделить голос AI-моделью.
     </div>
   </div>
 </section>
@@ -622,7 +621,8 @@ select,
     musicPlayer.pause();
     if (queue) playerQueue = queue.filter(track => track && track.previewUrl);
     if (!playerQueue.length) return;
-    playerIndex = (index + playerQueue.length) % playerQueue.length;
+    if (index < 0 || index >= playerQueue.length) return;
+    playerIndex = index;
     const track = playerQueue[playerIndex];
     currentPreviewTrack = track;
     if ($('analyzeAudio')) $('analyzeAudio').disabled = false;
@@ -663,18 +663,21 @@ select,
       musicPlayer.pause();
     }
   };
+  async function advanceQueue() {
+    const nextIndex = playerIndex + 1;
+    if (nextIndex < playerQueue.length) {
+      await playQueueTrack(nextIndex);
+      return;
+    }
+    await loadMoreQueueTracks();
+  }
   $('playerPrev').onclick = () => {
-    if (playerQueue.length) playQueueTrack(playerIndex - 1);
+    if (playerIndex > 0) playQueueTrack(playerIndex - 1);
   };
-  $('playerNext').onclick = () => {
-    if (playerQueue.length) playQueueTrack(playerIndex + 1);
-  };
+  $('playerNext').onclick = () => { advanceQueue(); };
   musicPlayer.onplay = () => { $('playerToggle').textContent = 'Ⅱ'; };
   musicPlayer.onpause = () => { $('playerToggle').textContent = '▶'; };
-  musicPlayer.onended = () => {
-    if (playerQueue.length > 1) playQueueTrack(playerIndex + 1);
-    else $('playerToggle').textContent = '▶';
-  };
+  musicPlayer.onended = () => { advanceQueue(); };
   musicPlayer.ontimeupdate = updatePlayerProgress;
   musicPlayer.onloadedmetadata = updatePlayerProgress;
   $('playerSeek').oninput = () => {
@@ -946,11 +949,6 @@ const tick = () => {
     samples.push(smoothedMidi);
     missedPitchFrames = 0;
     if (samples.length > 110) samples.shift();
-    if (karaokeMicEnabled && player && !player.paused && Number.isFinite(smoothedMidi)) {
-      karaokeVoicePoints.push({ t: player.currentTime, midi: smoothedMidi });
-      if (karaokeVoicePoints.length > 500) karaokeVoicePoints.shift();
-      drawK();
-    }
 
     minMidi = Math.min(minMidi, stable.rounded);
     maxMidi = Math.max(maxMidi, stable.rounded);
@@ -1013,10 +1011,6 @@ const tick = () => {
 
       $('micButton').disabled = false;
       $('micButton').textContent = 'Попробовать снова';
-      if (karaokeMicEnabled) {
-        karaokeMicEnabled = false;
-        $('karaokeMicButton').textContent = '🎤 Петь по нотам';
-      }
     }
   }
 
@@ -1174,8 +1168,51 @@ const tick = () => {
         favorite.toLocaleLowerCase() === artist.toLocaleLowerCase()
       )
     );
+    const personal = [...favorites, ...learned].slice(0, maxRecommendationArtists);
+    // Start from the user's established listening direction until the profile learns more.
+    return personal.length ? personal : ['Juice WRLD', '2hollis', 'The Strokes'];
+  }
 
-    return [...favorites, ...learned].slice(0, maxRecommendationArtists);
+  async function loadMoreQueueTracks() {
+    const artists = getRecommendationArtists();
+    const seen = new Set();
+    for (const track of playerQueue) if (track && track.trackId) seen.add(String(track.trackId));
+    const startIndex = playerQueue.length;
+    $('playerArtist').textContent = 'Ищу продолжение по твоему вкусу…';
+    $('playerToggle').textContent = '…';
+
+    try {
+      const results = await Promise.all(artists.map(async artist => {
+        const response = await fetch('/api/search?q=' + encodeURIComponent(artist));
+        if (!response.ok) return [];
+        const data = await response.json();
+        return (data.results || []).filter(track =>
+          track && track.previewUrl && track.trackName && track.artistName
+        );
+      }));
+      const fresh = results.flat().filter(track => {
+        const id = String(track.trackId || track.previewUrl || '');
+        if (!id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+      for (let i = fresh.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+      }
+      const nextBatch = fresh.slice(0, 8);
+      if (!nextBatch.length) {
+        $('playerArtist').textContent = 'Новых фрагментов пока нет — попробуй обновить подборку';
+        $('playerToggle').textContent = '▶';
+        return;
+      }
+      playerQueue.push(...nextBatch);
+      window.vocalLabRecommendationQueue = playerQueue;
+      await playQueueTrack(startIndex);
+    } catch (error) {
+      $('playerArtist').textContent = 'Не удалось загрузить продолжение. Нажми Next ещё раз.';
+      $('playerToggle').textContent = '▶';
+    }
   }
 
   function learnArtist(artist) {
@@ -1290,7 +1327,8 @@ const tick = () => {
 
     for (const artist of artists) {
       const tracks = tracksByArtist[artist] || [];
-      const picks = pickRecommendations(tracks, previous[artist] || []).slice(0, 2);
+      const remaining = Math.max(0, 4 - recommendationQueue.length);
+      const picks = pickRecommendations(tracks, previous[artist] || []).slice(0, Math.min(2, remaining));
       selected[artist] = picks.map(track => track.trackId);
 
       for (const track of picks) {
@@ -1334,7 +1372,7 @@ const tick = () => {
 
   async function loadRecommendations() {
     const requestId = ++recommendationRequest;
-    const artists = ['alternative hip hop', 'indie rock'];
+    const artists = getRecommendationArtists();
 
     originalSongsHTML =
       '<div class="tiny" style="grid-column:1/-1;padding:18px">Подбираю свежую музыку…</div>';
@@ -1522,8 +1560,6 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   let url = null;
   let points = [];
-  let karaokeVoicePoints = [];
-  let karaokeMicEnabled = false;
 
   async function analyzePreviewTrack(track) {
     if (!track || !track.previewUrl) return;
@@ -1533,7 +1569,6 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     musicPlayer.pause();
     player.pause();
     player.currentTime = 0;
-    karaokeVoicePoints = [];
 
     let ctx = null;
     try {
@@ -1573,11 +1608,10 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       player.style.display = 'block';
       $('fileName').textContent = track.trackName + ' — ' + track.artistName;
       $('playAudio').disabled = false;
-      $('karaokeMicButton').disabled = false;
       $('playAudio').textContent = '▶ Слушать превью';
       drawK();
       $('karaokeStatus').textContent =
-        'Готово. Это приблизительная высота звука всего микса, а не отдельно выделенный вокал. Включи микрофон в «Анализ голоса» и пой вместе с треком.';
+        'Готово. Пока показана высота общего микса. AI-разделение вокала ещё не подключено, поэтому отдельную мелодию артиста эта карта пока не гарантирует.';
       player.load();
       player.play().catch(() => {
         $('karaokeStatus').textContent += ' Нажми «Слушать превью», чтобы начать воспроизведение.';
@@ -1606,38 +1640,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     $('fileName').textContent = f.name;
     $('analyzeAudio').disabled = false;
     $('playAudio').disabled = false;
-    $('karaokeMicButton').disabled = false;
     $('karaokeStatus').textContent =
       'Файл загружен. Нажми «Проанализировать».';
-  };
-
-  $('karaokeMicButton').onclick = async () => {
-    musicPlayer.pause();
-    if (karaokeMicEnabled) {
-      karaokeMicEnabled = false;
-      stopMic();
-      $('karaokeMicButton').textContent = '🎤 Петь по нотам';
-      $('karaokeStatus').textContent = 'Запись голоса остановлена. Можно включить её снова.';
-      return;
-    }
-    if (!points.length) {
-      $('karaokeStatus').textContent = 'Сначала проанализируй трек, чтобы появилась нотная карта.';
-      return;
-    }
-    karaokeVoicePoints = [];
-    karaokeMicEnabled = true;
-    $('karaokeMicButton').textContent = '■ Остановить пение';
-    $('karaokeStatus').textContent = 'Разреши доступ к микрофону и пой вместе с треком. Твоя линия появится поверх нотной карты.';
-    if (player.paused) {
-      try { await player.play(); }
-      catch (_) {
-        karaokeMicEnabled = false;
-        $('karaokeMicButton').textContent = '🎤 Петь по нотам';
-        $('karaokeStatus').textContent = 'Сначала нажми «Слушать», чтобы запустить трек.';
-        return;
-      }
-    }
-    await startMic();
   };
 
   $('playAudio').onclick = () => {
@@ -1829,28 +1833,6 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
         kctx.textAlign = 'left';
         kctx.fillText(pitchName, x1 + 5, y + 3);
       }
-    }
-
-    // Live singer pitch overlay, synchronized to the audio player's timeline.
-    if (karaokeVoicePoints.length > 1) {
-      kctx.save();
-      kctx.beginPath();
-      let started = false;
-      for (const voice of karaokeVoicePoints) {
-        if (voice.midi < low || voice.midi > high) { started = false; continue; }
-        const x = xAt(voice.t);
-        const y = yAt(voice.midi);
-        if (!started) { kctx.moveTo(x, y); started = true; }
-        else kctx.lineTo(x, y);
-      }
-      kctx.strokeStyle = '#55e6d1';
-      kctx.lineWidth = 3;
-      kctx.lineCap = 'round';
-      kctx.lineJoin = 'round';
-      kctx.shadowColor = '#55e6d1aa';
-      kctx.shadowBlur = 9;
-      kctx.stroke();
-      kctx.restore();
     }
 
     // Time grid.
