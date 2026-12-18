@@ -55,6 +55,24 @@ button{cursor:pointer;border:0}
   border-color:#8850c4;
   box-shadow:0 0 0 3px #8b45d522
 }
+.taste-settings{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin:0 2px 8px
+}
+.taste-input{
+  flex:1;min-width:220px;background:#100d16;
+  border:1px solid var(--line);border-radius:12px;
+  padding:12px 15px;color:var(--text);outline:none
+}
+.taste-input:focus{
+  border-color:#8850c4;
+  box-shadow:0 0 0 3px #8b45d522
+}
+.taste-settings button{
+  background:linear-gradient(110deg,#a45cff,#7132b8);
+  color:#fff;border-radius:12px;padding:12px 16px;font-weight:750
+}
+.taste-hint{margin:0 2px 12px}
 .hero{
   position:relative;overflow:hidden;min-height:300px;
   border:1px solid #35243f;border-radius:25px;
@@ -337,12 +355,26 @@ select,
 
 <div class="sectionhead">
   <h2>Подобрано для тебя</h2>
-  <small>2HOLLIS · PLAYBOI CARTI · НОВАЯ ПОДБОРКА КАЖДЫЙ ЗАХОД</small>
+  <small>ПЕРСОНАЛЬНЫЕ РЕКОМЕНДАЦИИ</small>
 </div>
 
+<div class="taste-settings">
+  <input
+    class="taste-input"
+    id="favoriteArtists"
+    placeholder="До 3 любимых исполнителей — через запятую"
+    aria-label="Любимые исполнители"
+  >
+  <button type="button" id="saveTaste">Сохранить вкусы</button>
+  <button type="button" class="secondary" id="resetLearning">Сбросить историю</button>
+</div>
+<p class="tiny taste-hint" id="tasteStatus">
+  Укажи до 3 любимых исполнителей. Поиск по артисту и прослушивание песен помогут подборке учиться.
+  Профиль хранится только в этом браузере.
+</p>
 
 <div class="songs" id="songs">
-  <div class="tiny" style="grid-column:1/-1;padding:18px">Загружаю рекомендации…</div>
+  <div class="tiny" style="grid-column:1/-1;padding:18px">Добавь любимых исполнителей или найди музыку, чтобы начать подборку.</div>
 </div>
 <div id="previewBox" class="panel hidden" style="margin-top:14px">
   <div class="paneltitle">
@@ -848,10 +880,17 @@ const tick = () => {
 
   const searchInput = $('songSearch');
   const songsBox = $('songs');
-  const tasteArtists = ['2hollis', 'Playboi Carti'];
+  const favoriteArtistsInput = $('favoriteArtists');
+  const tasteStatus = $('tasteStatus');
+  const tasteProfileKey = 'vocalLabTasteProfile';
+  const maxFavoriteArtists = 3;
+  const maxRecommendationArtists = 4;
 
   let searchTimer = null;
   let searchController = null;
+  let recommendationRequest = 0;
+  let profileStorageAvailable = true;
+  let tasteProfile = loadTasteProfile();
   let originalSongsHTML = songsBox.innerHTML;
 
   function escapeSongText(value) {
@@ -863,6 +902,124 @@ const tick = () => {
       "'": '&#39;'
     })[ch]);
   }
+
+  function normalizeArtistNames(values) {
+    const artists = [];
+    const seen = new Set();
+
+    for (const value of values) {
+      const artist = String(value || '').trim();
+      const key = artist.toLocaleLowerCase();
+      if (artist && !seen.has(key)) {
+        seen.add(key);
+        artists.push(artist);
+      }
+    }
+
+    return artists;
+  }
+
+  function loadTasteProfile() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(tasteProfileKey) || '{}');
+      return {
+        favorites: Array.isArray(saved.favorites)
+          ? normalizeArtistNames(saved.favorites).slice(0, maxFavoriteArtists)
+          : [],
+        learned: Array.isArray(saved.learned)
+          ? normalizeArtistNames(saved.learned).slice(0, 10)
+          : []
+      };
+    } catch (error) {
+      profileStorageAvailable = false;
+      return { favorites: [], learned: [] };
+    }
+  }
+
+  function saveTasteProfile() {
+    try {
+      localStorage.setItem(tasteProfileKey, JSON.stringify(tasteProfile));
+      profileStorageAvailable = true;
+      return true;
+    } catch (error) {
+      profileStorageAvailable = false;
+      return false;
+    }
+  }
+
+  function getRecommendationArtists() {
+    const favorites = tasteProfile.favorites;
+    const learned = tasteProfile.learned.filter(artist =>
+      !favorites.some(favorite =>
+        favorite.toLocaleLowerCase() === artist.toLocaleLowerCase()
+      )
+    );
+
+    return [...favorites, ...learned].slice(0, maxRecommendationArtists);
+  }
+
+  function learnArtist(artist) {
+    const name = String(artist || '').trim();
+    if (!name || tasteProfile.favorites.some(favorite =>
+      favorite.toLocaleLowerCase() === name.toLocaleLowerCase()
+    )) {
+      return;
+    }
+
+    tasteProfile.learned = normalizeArtistNames([
+      name,
+      ...tasteProfile.learned.filter(existing =>
+        existing.toLocaleLowerCase() !== name.toLocaleLowerCase()
+      )
+    ]).slice(0, 10);
+
+    const saved = saveTasteProfile();
+    tasteStatus.textContent = saved
+      ? `Добавил «${name}» в музыкальные предпочтения.`
+      : `Учту «${name}» до закрытия страницы, но браузер не разрешил сохранить профиль.`;
+    loadRecommendations();
+  }
+
+  favoriteArtistsInput.value = tasteProfile.favorites.join(', ');
+  if (!profileStorageAvailable) {
+    tasteStatus.textContent =
+      'Браузер не разрешил прочитать профиль. Предпочтения будут действовать только до закрытия страницы.';
+  } else if (tasteProfile.learned.length) {
+    tasteStatus.textContent =
+      `Также учитываю исполнителей из твоих поисков и прослушиваний: ${tasteProfile.learned.join(', ')}.`;
+  }
+
+  $('saveTaste').onclick = () => {
+    const enteredArtists = normalizeArtistNames(
+      favoriteArtistsInput.value.split(',')
+    );
+    tasteProfile.favorites = enteredArtists.slice(0, maxFavoriteArtists);
+    favoriteArtistsInput.value = tasteProfile.favorites.join(', ');
+    tasteProfile.learned = tasteProfile.learned.filter(artist =>
+      !tasteProfile.favorites.some(favorite =>
+        favorite.toLocaleLowerCase() === artist.toLocaleLowerCase()
+      )
+    );
+
+    const saved = saveTasteProfile();
+    tasteStatus.textContent = saved
+      ? enteredArtists.length > maxFavoriteArtists
+        ? `Сохранены первые ${maxFavoriteArtists} исполнителя. Поиск и прослушивание песен будут уточнять подборку.`
+        : tasteProfile.favorites.length
+          ? 'Сохранено. Поиск и прослушивание песен будут уточнять подборку.'
+          : 'Любимые исполнители очищены. Подборка будет учиться по твоим поискам и прослушиваниям.'
+      : 'Не удалось сохранить профиль в браузере. Введённые вкусы будут работать до закрытия страницы.';
+    loadRecommendations();
+  };
+
+  $('resetLearning').onclick = () => {
+    tasteProfile.learned = [];
+    const saved = saveTasteProfile();
+    tasteStatus.textContent = saved
+      ? 'История обучения очищена. Любимые исполнители сохранены.'
+      : 'История очищена до закрытия страницы, но браузер не разрешил сохранить изменения.';
+    loadRecommendations();
+  };
 
   function getPreviousRecommendations() {
     let previous = [];
@@ -905,12 +1062,12 @@ const tick = () => {
     return shuffled.slice(0, 2);
   }
 
-  function renderRecommendations(tracksByArtist) {
+  function renderRecommendations(tracksByArtist, artists) {
     const previous = getPreviousRecommendations();
     const selected = {};
     const cards = [];
 
-    for (const artist of tasteArtists) {
+    for (const artist of artists) {
       const tracks = tracksByArtist[artist] || [];
       const picks = pickRecommendations(tracks, previous[artist] || []);
       selected[artist] = picks.map(track => track.trackId);
@@ -953,8 +1110,22 @@ const tick = () => {
   }
 
   async function loadRecommendations() {
+    const requestId = ++recommendationRequest;
+    const artists = getRecommendationArtists();
+
+    if (!artists.length) {
+      originalSongsHTML =
+        '<div class="tiny" style="grid-column:1/-1;padding:18px">Добавь любимых исполнителей или найди и выбери песню — рекомендации подстроятся под твой вкус.</div>';
+      if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
+      return;
+    }
+
+    originalSongsHTML =
+      '<div class="tiny" style="grid-column:1/-1;padding:18px">Подбираю песни по твоим вкусам…</div>';
+    if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
+
     try {
-      const results = await Promise.all(tasteArtists.map(async artist => {
+      const results = await Promise.all(artists.map(async artist => {
         const response = await fetch(
           '/api/search?q=' + encodeURIComponent(artist)
         );
@@ -971,8 +1142,10 @@ const tick = () => {
         return [artist, artistMatches];
       }));
 
-      renderRecommendations(Object.fromEntries(results));
+      if (requestId !== recommendationRequest) return;
+      renderRecommendations(Object.fromEntries(results), artists);
     } catch (error) {
+      if (requestId !== recommendationRequest) return;
       originalSongsHTML =
         '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить рекомендации. Попробуй позже.</div>';
       if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
@@ -1039,6 +1212,10 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
         if (searchInput.value.trim() !== query) return;
 
         const tracks = (data.results || []).filter(track => track.trackName);
+        const exactArtist = tracks.find(track =>
+          track.artistName?.toLocaleLowerCase() === query.toLocaleLowerCase()
+        )?.artistName;
+        if (exactArtist) learnArtist(exactArtist);
 
         if (!tracks.length) {
           songsBox.innerHTML =
@@ -1088,6 +1265,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
           if (!button || !track.previewUrl) return;
 
           button.onclick = async () => {
+  learnArtist(track.artistName);
   const player = $('previewPlayer');
 
   $('previewTitle').textContent =
