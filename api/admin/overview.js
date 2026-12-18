@@ -44,8 +44,10 @@ module.exports = async function handler(req, res) {
       checks: runs,
       openChanges,
       ai: {
-        connected: false,
-        message: "AI-движок ещё не подключён. Кабинет уже умеет показывать состояние GitHub, но не делает вид, что автоматически анализирует или исправляет код."
+        connected: Boolean(process.env.OPENAI_API_KEY),
+        message: process.env.OPENAI_API_KEY
+          ? "AI API-ключ найден на сервере. Рабочий чат и аудит проекта доступны после входа."
+          : "Добавь OPENAI_API_KEY в переменные окружения Vercel, чтобы включить чат и анализ исходников."
       }
     });
   } catch (error) {
