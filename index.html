@@ -1237,6 +1237,19 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 #karaoke .karaoke-reading span{color:#a99bb8;line-height:1.7}
 @media(max-width:760px){.bb-sidebar{position:sticky;top:0;left:auto;bottom:auto;width:auto;height:auto;margin:8px 10px 0;padding:9px 10px;border-radius:15px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.bb-side-brand{grid-column:1/-1;padding:2px 4px 6px}.bb-side-caption,.bb-side-note,.bb-side-footer{display:none}.bb-side-link{padding:9px 8px;justify-content:center}.shell{margin:0 auto;padding:12px 12px 30px}#karaoke>.panel{padding:15px 13px}#karaoke .karaoke-intro{grid-template-columns:1fr;gap:7px}#karaoke .track{height:285px;margin-top:16px}}
 
+
+/* Artist reference melody + live singer cursor */
+#karaoke .track{position:relative}
+#karaoke #karaokeCanvas{position:relative;z-index:1;display:block}
+#karaoke #singerOverlay{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;background:transparent}
+#karaoke .track .playhead{display:none!important}
+#karaoke .karaoke-legend{flex-wrap:wrap}
+#karaoke .karaoke-legend .legend-line{background:#b879ff}
+#karaoke .karaoke-legend:after{content:"● Твой голос · LIVE";color:#77e6bd;font-size:12px}
+#karaoke .karaoke-reading{border-color:#4a3564}
+#karaoke .karaoke-reading b{color:#d9b8ff}
+@media(max-width:760px){#karaoke .track{height:300px}}
+
 </style>
 </head>
 
@@ -1435,6 +1448,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <div class="track">
       <canvas id="karaokeCanvas" width="1000" height="340"></canvas>
+      <canvas id="singerOverlay" width="1000" height="340" aria-label="Текущая высота твоего голоса" ></canvas>
       <div class="playhead" id="playhead"></div>
     </div>
 
@@ -2052,6 +2066,7 @@ const tick = () => {
     smoothedMidi = smoothedMidi
       ? smoothedMidi * 0.68 + detected.midi * 0.32
       : detected.midi;
+    singerMidi = smoothedMidi;
     lastPitch = smoothedPitch;
 
     const stable = noteFromFreq(smoothedPitch);
@@ -2087,6 +2102,7 @@ const tick = () => {
     updateTarget(smoothedPitch || held.freq);
 
   } else {
+    singerMidi = null;
     samples.push(null);
     if (samples.length > 110) samples.shift();
     missedPitchFrames = 0;
@@ -2138,6 +2154,8 @@ const tick = () => {
     }
 
     analyser = null;
+    singerMidi = null;
+    if (singerCtx) singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
 
     $('micState').textContent = 'MICROPHONE OFF';
     $('micButton').disabled = false;
@@ -2674,7 +2692,13 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   const fi = $('audioFile');
   const player = $('audioPlayer');
   const kc = $('karaokeCanvas');
+
   const kctx = kc.getContext('2d');
+  const singerCanvas = $('singerOverlay');
+  const singerCtx = singerCanvas.getContext('2d');
+  let singerMidi = null;
+  let singerMap = null;
+
 
   let url = null;
   let points = [];
@@ -2918,6 +2942,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const rowH = usableH / span;
     const xAt = t => left + Math.max(0, Math.min(1, t / dur)) * (w - left - right);
     const yAt = midi => top + (high - midi - 0.5) * rowH;
+    singerMap = { low, high, dur, left, right, top, bottom, w, h };
 
     // Piano-roll style semitone lanes.
     for (let midi = low; midi <= high; midi++) {
@@ -3029,11 +3054,33 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
   }
 
+
+  function drawSingerDot() {
+    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    if (!singerMap || !Number.isFinite(singerMidi) || !player.duration) return;
+    const m = singerMap;
+    const t = Math.max(0, Math.min(m.dur, player.currentTime));
+    const x = m.left + (t / m.dur) * (m.w - m.left - m.right);
+    if (singerMidi < m.low || singerMidi > m.high) return;
+    const y = m.top + (m.high - singerMidi - 0.5) / (m.high - m.low + 1) * (m.h - m.top - m.bottom);
+    singerCtx.save();
+    singerCtx.strokeStyle = '#78edc4';
+    singerCtx.lineWidth = 1.5;
+    singerCtx.setLineDash([4,5]);
+    singerCtx.beginPath(); singerCtx.moveTo(x,m.top); singerCtx.lineTo(x,m.h-m.bottom); singerCtx.stroke();
+    singerCtx.setLineDash([]);
+    singerCtx.shadowColor = '#72f0c5'; singerCtx.shadowBlur = 20;
+    singerCtx.fillStyle = '#f3fff9';
+    singerCtx.beginPath(); singerCtx.arc(x,y,7,0,Math.PI*2); singerCtx.fill();
+    singerCtx.lineWidth = 3; singerCtx.strokeStyle = '#68e6b9'; singerCtx.stroke();
+    singerCtx.restore();
+  }
+
   player.ontimeupdate = () => {
     if (player.duration) {
-      $('playhead').style.left =
-        player.currentTime / player.duration * 100 + '%';
+      $('playhead').style.left = player.currentTime / player.duration * 100 + '%';
     }
+    drawSingerDot();
   };
 
   drawPitch();
