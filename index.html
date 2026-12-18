@@ -391,6 +391,209 @@ select,
 #karaoke .notice{margin-top:14px}
 @media(max-width:600px){.track{height:235px;padding:5px}}
 
+
+
+/* =========================================================
+   VOCAL LAB / DARK SONIC — VISUAL SYSTEM v1
+   Premium dark studio · medium visual intensity
+   ========================================================= */
+:root{
+  --bg:#08070d;
+  --panel:#100e18;
+  --panel2:#171321;
+  --line:#292438;
+  --muted:#a49db4;
+  --text:#f6f3fb;
+  --purple:#a879ff;
+  --purple2:#7444bd;
+  --green:#6ee7b7;
+  --red:#ff779f;
+  --sonic-glow:rgba(154,105,255,.22);
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 82% 0%,rgba(99,49,150,.22),transparent 36%),
+    radial-gradient(ellipse at 0% 42%,rgba(74,49,112,.12),transparent 36%),
+    linear-gradient(180deg,#09080f 0%,#08070d 55%,#0b0911 100%);
+  letter-spacing:.01em;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  opacity:.16;
+  background-image:linear-gradient(rgba(185,157,226,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(185,157,226,.045) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.shell{max-width:1240px;padding:26px 28px 54px}
+.top{margin-bottom:26px}
+.brand{font-size:17px;letter-spacing:3.2px;font-weight:850}
+.brand span{color:#b48aff;text-shadow:0 0 24px #a879ff55}
+.status{
+  border-color:#4b3b64;background:#171222;color:#cbb6ef;
+  padding:8px 13px;font-size:9px;letter-spacing:1.8px
+}
+.hero{
+  min-height:340px;padding:54px 52px;border-radius:26px;
+  border:1px solid #3b3150;
+  background:
+    linear-gradient(100deg,rgba(13,11,20,.98) 0%,rgba(13,11,20,.92) 42%,rgba(13,11,20,.35) 100%),
+    radial-gradient(ellipse at 80% 48%,rgba(126,77,190,.48),transparent 44%),
+    #0d0b14;
+  box-shadow:0 30px 90px #0008,inset 0 1px rgba(255,255,255,.045);
+  isolation:isolate;
+}
+.hero:before{
+  content:"";position:absolute;z-index:-1;right:4%;top:50%;
+  width:42%;height:118px;transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(188,151,255,.8) 7px 9px,transparent 9px 16px);
+  opacity:.24;
+  mask-image:radial-gradient(ellipse,black 0%,rgba(0,0,0,.7) 42%,transparent 76%);
+  filter:drop-shadow(0 0 12px #9d68ff);
+}
+.hero:after{
+  right:8%;top:50%;width:310px;height:310px;transform:translateY(-50%);
+  border-color:#b38aff24;
+  box-shadow:0 0 100px #9b64ff20,inset 0 0 85px #9b64ff13;
+}
+.hero>*{position:relative;z-index:1}
+.eyebrow{font-size:10px;letter-spacing:3.4px;color:#c3a6ef}
+.hero h1{
+  max-width:620px;margin:21px 0 15px;
+  font:750 clamp(48px,7vw,82px)/.94 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:-.065em;
+}
+.hero h1 em{color:#bd9aff;text-shadow:0 0 42px #9c62ff38}
+.hero p{font-size:14px;color:#b9b1c8;letter-spacing:.025em;margin-bottom:28px}
+.studio-cta{
+  min-width:220px;padding:14px 16px 14px 21px;border-radius:11px;
+  border:1px solid #c3a1ff72;
+  background:linear-gradient(110deg,#c5a5ff 0%,#9a69e8 52%,#7145b4 100%);
+  color:#100b18;box-shadow:0 12px 34px #8f5bdb38,inset 0 1px #fff8;
+  letter-spacing:1.8px;
+}
+.studio-arrow{background:#ffffff35;border-color:#39234d44}
+.primary,.actions button:not(.secondary),.filelabel{
+  background:linear-gradient(115deg,#c0a0ff,#8756d0 58%,#6940a8);
+  color:#100b18;box-shadow:0 8px 26px #8c5bd633,inset 0 1px #ffffff45;
+}
+.sectionhead{margin:38px 2px 16px;align-items:end}
+.sectionhead h2{font:700 23px/1.1 Inter,-apple-system,sans-serif;letter-spacing:-.04em}
+.sectionhead small,.search-caption,.player-label{color:#b99ae9;letter-spacing:1.8px}
+.songs{gap:14px}
+.song{
+  position:relative;min-height:112px;padding:16px;border-radius:17px;
+  background:linear-gradient(145deg,#171321,#0e0c15 82%);
+  border:1px solid #302a40;
+  box-shadow:0 10px 28px #0003,inset 0 1px rgba(255,255,255,.025);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.song:hover{
+  transform:translateY(-3px);border-color:#8060ae;
+  box-shadow:0 15px 34px #0005,0 0 24px #9b70e411;
+}
+.song button{
+  background:#241c32;border:1px solid #594476;color:#e3d3ff;
+  box-shadow:0 4px 16px #0004;transition:background .2s ease,transform .2s ease;
+}
+.song button:hover{background:#493267;transform:scale(1.05)}
+.search-row{margin:25px 2px 14px;gap:15px}
+.search{
+  background:rgba(18,15,27,.88);border:1px solid #393149;
+  border-radius:12px;padding:14px 17px;
+  box-shadow:inset 0 1px rgba(255,255,255,.025);
+}
+.search:focus,.taste-input:focus,select:focus{
+  border-color:#9870cb;box-shadow:0 0 0 3px #a879ff1b,0 0 24px #a879ff10;
+}
+#previewBox{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.home-player{
+  border:1px solid #39304b;border-radius:18px;
+  background:linear-gradient(115deg,#1b1726,#100e18 72%);
+  box-shadow:0 16px 42px #0006,inset 0 1px #ffffff08;
+}
+.player-art{border-radius:11px}
+.player-controls button{background:#282136;border-color:#4c3c62}
+.player-controls .player-play{background:linear-gradient(135deg,#c2a0ff,#8051c5);color:#110c19}
+.tabs{
+  gap:8px;margin:34px 0 18px;padding:5px;width:max-content;max-width:100%;
+  border:1px solid #2c2638;border-radius:14px;background:#0e0c15;
+}
+.tab{
+  border:1px solid transparent;border-radius:10px;padding:11px 17px;
+  background:transparent;color:#a9a1b7;font-size:13px;
+  transition:background .2s ease,color .2s ease,border-color .2s ease;
+}
+.tab.active{
+  background:linear-gradient(120deg,#302341,#21192e);
+  border-color:#514067;color:#f5edff;
+  box-shadow:inset 0 1px #ffffff0a,0 4px 16px #0003;
+}
+.panel{
+  border:1px solid #302a3d;border-radius:19px;
+  background:linear-gradient(145deg,rgba(23,20,33,.96),rgba(13,11,19,.98));
+  box-shadow:0 18px 48px #0005,inset 0 1px rgba(255,255,255,.025);
+}
+.analyzer-panel{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(123,76,176,.16),transparent 52%),
+    linear-gradient(145deg,#191522,#0d0b13);
+  border-color:#493b5e;
+}
+.paneltitle b{font-size:13px;letter-spacing:.08em}
+.note{text-shadow:0 0 38px #ad82ff55}
+.pitch-meter-track{box-shadow:0 0 22px #a879ff25}
+.stat{
+  background:rgba(10,9,15,.72);border-color:#302a3d;border-radius:12px;
+}
+.stat b{font-variant-numeric:tabular-nums}
+.meter{background:#292334}
+.meter div{background:linear-gradient(90deg,#8052c4,#bd9aff,#70e0b5)}
+.notice{background:#171321;border-color:#40334f;color:#cfc2df;border-radius:12px}
+.secondary{
+  background:#1b1724!important;border:1px solid #393146!important;color:#e9e2f2!important;
+}
+canvas{background:#0b0911;border-color:#302a3d}
+#pitchCanvas{background:linear-gradient(180deg,#100d18,#09080e)}
+.track{background:linear-gradient(145deg,#12101a,#0b0911);border-color:#393047}
+select,.taste-input{
+  background:#100e18;border:1px solid #393146;color:#f6f3fb;border-radius:11px;
+}
+footer{color:#756d82}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid #b998f3;outline-offset:3px;
+}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media(hover:hover){
+  .studio-cta:hover{transform:translateY(-2px);filter:brightness(1.05)}
+  .tab:hover:not(.active){background:#171321;color:#e6d9f5}
+}
+@media(max-width:700px){
+  .shell{padding:15px 13px 34px}
+  .hero{min-height:300px;padding:34px 25px;border-radius:21px}
+  .hero h1{font-size:clamp(43px,12vw,58px);letter-spacing:-.06em}
+  .hero:before{right:-10%;width:68%;height:90px;opacity:.17}
+  .hero:after{right:-190px;top:48%;width:285px;height:285px}
+  .sectionhead{margin-top:30px;align-items:start;gap:8px}
+  .sectionhead small{font-size:8px;text-align:right;line-height:1.5}
+  .songs{gap:10px}
+  .song{padding:12px;border-radius:14px}
+  .tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .tab{padding:12px 8px}
+  .panel{border-radius:17px}
+  .home-player{border-radius:15px}
+}
+@media(max-width:380px){
+  .hero{padding:30px 20px}
+  .hero h1{font-size:42px}
+  .sectionhead h2{font-size:20px}
+  .songs{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 
