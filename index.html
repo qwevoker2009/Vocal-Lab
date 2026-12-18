@@ -576,74 +576,93 @@ select,
   }
 
 
+
 function drawPitch() {
   const w = pc.width;
   const h = pc.height;
   const left = 48;
   const right = 10;
-  const low = 36;
-  const high = 84;
+
+  const target = noteFromFreq(Number($('targetNote').value));
+  const center = target.rounded;
+
+  // Окно: 6 полутонов ниже и выше выбранной ноты
+  const low = center - 6;
+  const high = center + 6;
+
+  const yForMidi = midi =>
+    h - 12 - (midi - low) / (high - low) * (h - 24);
 
   pctx.clearRect(0, 0, w, h);
 
   // Нотная сетка
   for (let midi = low; midi <= high; midi++) {
-    const y = h - 12 -
-      (midi - low) / (high - low) * (h - 24);
-
-    const isOctave = midi % 12 === 0;
-
-    pctx.strokeStyle = isOctave ? '#59436b' : '#241c2c';
-    pctx.lineWidth = isOctave ? 1.4 : 0.7;
+    const y = yForMidi(midi);
+    const isTarget = midi === center;
 
     pctx.beginPath();
     pctx.moveTo(left, y);
     pctx.lineTo(w - right, y);
+
+    pctx.strokeStyle = isTarget ? '#36dfa0' : '#30243c';
+    pctx.lineWidth = isTarget ? 2 : 0.7;
     pctx.stroke();
 
-    if (isOctave) {
-      const note = noteFromFreq(
-        440 * Math.pow(2, (midi - 69) / 12)
-      );
+    const note = noteFromFreq(
+      440 * Math.pow(2, (midi - 69) / 12)
+    );
 
-      pctx.fillStyle = '#bda6ce';
-      pctx.font = '12px sans-serif';
-      pctx.fillText(note.name, 5, y + 4);
-    }
+    pctx.fillStyle = isTarget ? '#36dfa0' : '#aaa0c5';
+    pctx.font = isTarget ? 'bold 11px sans-serif' : '10px sans-serif';
+    pctx.fillText(note.name, 5, y + 3);
   }
+
+  // Подпись целевой ноты
+  pctx.fillStyle = '#36dfa0';
+  pctx.font = 'bold 11px sans-serif';
+  pctx.fillText('ЦЕЛЬ', w - 47, yForMidi(center) - 5);
 
   if (samples.length < 2) return;
 
   // Линия голоса
-  pctx.strokeStyle = '#b879ff';
-  pctx.lineWidth = 3;
-  pctx.lineJoin = 'round';
-  pctx.lineCap = 'round';
-  pctx.beginPath();
+  const visible = samples.slice(-100);
 
-  let started = false;
+  for (let i = 1; i < visible.length; i++) {
+    const prev = noteFromFreq(visible[i - 1]);
+    const curr = noteFromFreq(visible[i]);
 
-  samples.slice(-100).forEach((freq, i, arr) => {
-    const note = noteFromFreq(freq);
+    if (
+      !prev || !curr ||
+      prev.midi < low || prev.midi > high ||
+      curr.midi < low || curr.midi > high
+    ) continue;
 
-    if (!note || note.midi < low || note.midi > high) {
-      started = false;
-      return;
-    }
-
-    const x = left + i / Math.max(1, arr.length - 1) *
+    const x1 = left + (i - 1) / (visible.length - 1) *
       (w - left - right);
 
-    const y = h - 12 -
-      (note.midi - low) / (high - low) * (h - 24);
+    const x2 = left + i / (visible.length - 1) *
+      (w - left - right);
 
-    if (!started) {
-      pctx.moveTo(x, y);
-      started = true;
-    } else {
-      pctx.lineTo(x, y);
-    }
-  });
+    const y1 = yForMidi(prev.midi);
+    const y2 = yForMidi(curr.midi);
+
+    const difference = curr.midi - center;
+
+    pctx.beginPath();
+    pctx.moveTo(x1, y1);
+    pctx.lineTo(x2, y2);
+
+    pctx.strokeStyle = Math.abs(difference) < 0.25
+      ? '#36dfa0'
+      : difference < 0
+        ? '#ff5ca8'
+        : '#ffc45c';
+
+    pctx.lineWidth = 3;
+    pctx.lineCap = 'round';
+    pctx.stroke();
+  }
+}
 
   pctx.stroke();
 }
