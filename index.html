@@ -1318,7 +1318,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
 <div class="ai-stems-panel">
   <div class="ai-stems-title"><b>AI SOURCE SEPARATION</b><span class="tiny">4 STEMS</span></div>
-  <p class="ai-stems-copy">Отделить вокал, ударные, бас и остальные инструменты. Файл отправится в StemConsole только после твоего подтверждения. Бесплатный тариф: 5 разделений в месяц; для скачивания и сохранения нужен аккаунт.</p>
+  <p class="ai-stems-copy">Отделить вокал, ударные, бас и остальные инструменты из своего файла или 30-секундного превью. Отправка в StemConsole — только после подтверждения. Бесплатный тариф: 5 разделений в месяц; для скачивания и сохранения нужен аккаунт.</p>
   <button class="ai-stems-button" id="aiSplitButton" disabled>✦ Разделить песню на дорожки</button>
   <div class="ai-stems-status" id="aiStemsStatus" aria-live="polite">Сначала выбери аудиофайл.</div>
   <div class="ai-stems-list" id="aiStemsList"></div>
@@ -1395,6 +1395,9 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     playerIndex = index;
     const track = playerQueue[playerIndex];
     currentPreviewTrack = track;
+    selectedAudioFile = null;
+    $('aiSplitButton').disabled = false;
+    $('aiStemsStatus').textContent = 'Доступно превью песни. AI получит только короткий фрагмент.';
     
     $('previewBox').classList.remove('hidden');
     $('playerTitle').textContent = track.trackName || 'Без названия';
@@ -2617,6 +2620,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     if (!track || !track.previewUrl) return;
     const runId = ++analysisRunId;
     currentPreviewTrack = track;
+    selectedAudioFile = null;
+    $('aiSplitButton').disabled = false;
     points = [];
     analyzedDuration = 0;
     $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
@@ -2688,12 +2693,33 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
 
+
+  async function analyzeSeparatedVocal(src) {
+    const status = $('aiStemsStatus');
+    status.textContent = 'Загружаю выделенный вокал для анализа нот…';
+    try {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error('Не удалось получить вокальную дорожку.');
+      const blob = await response.blob();
+      const vocalFile = new File([blob], 'isolated-vocals.mp3', { type: blob.type || 'audio/mpeg' });
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(vocalFile);
+      player.src = url;
+      player.style.display = 'block';
+      $('fileName').textContent = 'Выделенный вокал';
+      await analyzeLocalFile(vocalFile);
+      status.textContent = 'Вокал выделен AI. Карта высоты строится отдельно для вокальной дорожки.';
+    } catch (error) {
+      status.textContent = (error.message || 'Не удалось загрузить вокал.') + ' Возможно, сервис не разрешает чтение дорожки из браузера.';
+    }
+  }
+
   function getUploadParts(payload) {
     const list = payload.parts || payload.upload_parts || payload.upload_urls || payload.urls;
     if (!Array.isArray(list)) return [];
     return list.map((part, index) => ({
       n: Number(part.n || part.part_number || part.partNumber || index + 1),
-      url: part.upload_url || part.url || part.signed_url || part.presigned_url
+      url: typeof part === 'string' ? part : (part.upload_url || part.url || part.signed_url || part.presigned_url)
     })).filter(part => Number.isInteger(part.n) && part.n > 0 && typeof part.url === 'string');
   }
 
@@ -2721,6 +2747,15 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       audio.preload = 'none';
       audio.src = src;
       card.append(title, audio);
+      if (name === 'vocals' || name === 'vocal') {
+        const notesButton = document.createElement('button');
+        notesButton.className = 'secondary';
+        notesButton.type = 'button';
+        notesButton.textContent = 'Разобрать ноты вокала';
+        notesButton.style.marginTop = '9px';
+        notesButton.onclick = () => analyzeSeparatedVocal(src);
+        card.append(notesButton);
+      }
       list.append(card);
       count++;
     }
@@ -2733,7 +2768,19 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   }
 
   async function splitSelectedAudioWithAI() {
-    const file = selectedAudioFile;
+    let file = selectedAudioFile;
+    if (!file && currentPreviewTrack && currentPreviewTrack.previewUrl) {
+      $('aiStemsStatus').textContent = 'Загружаю короткое превью песни…';
+      try {
+        const previewResponse = await fetch('/api/preview?url=' + encodeURIComponent(currentPreviewTrack.previewUrl));
+        if (!previewResponse.ok) throw new Error('Не удалось получить превью песни.');
+        const previewBlob = await previewResponse.blob();
+        file = new File([previewBlob], (currentPreviewTrack.trackName || 'song-preview') + '.m4a', { type: previewBlob.type || 'audio/mp4' });
+      } catch (error) {
+        $('aiStemsStatus').textContent = error.message || 'Не удалось загрузить превью.';
+        return;
+      }
+    }
     if (!file) return;
     const consent = window.confirm('Отправить файл «' + file.name + '» в StemConsole для AI-разделения? Аудио будет обработано на внешних серверах. Бесплатный тариф ограничен 5 разделениями в месяц; файлы аккаунта могут храниться до 30 дней. Продолжить?');
     if (!consent) return;
