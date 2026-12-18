@@ -831,6 +831,45 @@ body{background:#07050d}
   .ambient-audio-landscape{opacity:.82}
 }
 
+
+/* TRANSLUCENT GLASS CONTROLS + DEEPER CYBER TERRAIN */
+.ambient-audio-landscape{opacity:1;filter:contrast(1.16) saturate(1.32)}
+.song{
+  background:linear-gradient(145deg,rgba(28,21,43,.48),rgba(8,8,17,.42))!important;
+  border-color:rgba(191,157,255,.22)!important;
+  backdrop-filter:blur(8px);
+}
+.song button,.player-controls button{
+  background:rgba(33,25,51,.34)!important;
+  border-color:rgba(199,166,255,.26)!important;
+  backdrop-filter:blur(7px);
+}
+.tabs{
+  background:rgba(12,10,20,.36)!important;
+  border-color:rgba(190,158,240,.2)!important;
+  backdrop-filter:blur(12px);
+}
+.tab{background:rgba(20,15,31,.18)!important}
+.tab.active{background:rgba(116,76,166,.34)!important}
+.panel,.home-player{
+  background:linear-gradient(145deg,rgba(24,18,37,.62),rgba(8,8,15,.58))!important;
+  border-color:rgba(184,151,232,.23)!important;
+  backdrop-filter:blur(15px);
+}
+.stat,.notice,.search,select,.taste-input{
+  background:rgba(12,10,20,.38)!important;
+  border-color:rgba(182,151,230,.2)!important;
+  backdrop-filter:blur(10px);
+}
+.secondary{
+  background:rgba(35,27,48,.38)!important;
+  border-color:rgba(190,160,235,.25)!important;
+}
+@media(max-width:700px){
+  .ambient-audio-landscape{opacity:.96;filter:contrast(1.1) saturate(1.25)}
+  .song,.panel,.home-player{backdrop-filter:blur(10px)}
+}
+
 </style>
 </head>
 
@@ -1215,7 +1254,7 @@ body{background:#07050d}
     const t = now * .00022;
     const mobile = w < 700;
     const baseY = h * (mobile ? .66 : .69);
-    const span = w * (mobile ? .012 : .008);
+    const span = h * (mobile ? .22 : .27);
 
     // Distant low-frequency ridges.
     const drawRidge = (layer, color, glow, offset, scale, phase) => {
@@ -1291,9 +1330,64 @@ body{background:#07050d}
     ctx.fillStyle = haze;
     ctx.fillRect(0, baseY - span * 4, w, h - baseY + span * 4);
 
-    drawRidge(2, 'rgba(72,49,160,.12)', '#5745ff', -span * .15, 1.05, 1.2);
-    drawRidge(1, 'rgba(110,52,194,.18)', '#963cff', span * .12, 1.35, 2.8);
-    drawRidge(0, 'rgba(180,82,255,.24)', '#bb65ff', span * .42, 1.65, 4.1);
+    drawRidge(2, 'rgba(72,49,160,.30)', '#5745ff', -span * .18, 1.05, 1.2);
+    drawRidge(1, 'rgba(110,52,194,.38)', '#963cff', span * .14, 1.35, 2.8);
+    drawRidge(0, 'rgba(180,82,255,.48)', '#bb65ff', span * .48, 1.65, 4.1);
+
+
+    // Volumetric wireframe facets: layered contours and diagonal light planes.
+    for (let layer = 0; layer < 3; layer++) {
+      const depth = layer / 2;
+      const ridgeBase = baseY + span * (.16 + depth * .23);
+      const amplitude = span * (1.05 - depth * .18);
+      const cols = Math.max(34, Math.floor(w / (mobile ? 11 : 15)));
+      for (let row = 0; row < 5; row++) {
+        const yDepth = row / 4;
+        ctx.beginPath();
+        for (let col = 0; col <= cols; col++) {
+          const p = col / cols;
+          const x = p * w;
+          const spectral = analyser && ambientSpectrum
+            ? ambientSpectrum[Math.min(ambientSpectrum.length - 1,
+                Math.floor(Math.pow(p, 1.4) * ambientSpectrum.length * .72))] / 255 : 0;
+          const ridge = Math.max(0,
+            Math.sin(p * 17 + t * (1.25 + layer * .2) + layer) * .48 +
+            Math.sin(p * 34 - t * .8 + row * .4) * .28 +
+            Math.cos(p * 7 + t * .5) * .24 + .18);
+          const live = analyser ? (ambientBass * .8 + ambientMid * .9 + spectral * .5) : .1;
+          const y = ridgeBase + yDepth * span * .32
+            - ridge * amplitude * (1 - yDepth * .56)
+            - live * span * (.42 + (1 - yDepth) * .48);
+          if (!col) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = layer === 0
+          ? 'rgba(220,169,255,' + (.18 + ambientEnergy * .32) + ')'
+          : layer === 1
+            ? 'rgba(112,111,255,' + (.14 + ambientEnergy * .25) + ')'
+            : 'rgba(72,210,255,' + (.10 + ambientEnergy * .22) + ')';
+        ctx.lineWidth = row === 0 ? 1.25 : .65;
+        ctx.shadowColor = layer === 2 ? '#51caff' : '#b56aff';
+        ctx.shadowBlur = 7 + ambientEnergy * 18;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      // Diagonal facets create a triangulated 3D terrain surface.
+      ctx.lineWidth = .55;
+      for (let col = 0; col < cols; col += 3) {
+        const p = col / cols;
+        const x = p * w;
+        const nextX = (col + 3) / cols * w;
+        const peak = Math.max(0, Math.sin(p * 17 + t * 1.25 + layer) * .5 +
+          Math.sin(p * 34 - t * .8) * .3 + .2);
+        const y1 = ridgeBase - peak * amplitude;
+        const y2 = ridgeBase + span * .25 - peak * amplitude * .62;
+        ctx.strokeStyle = 'rgba(171,129,255,' + (.08 + ambientEnergy * .2) + ')';
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(nextX, y2);
+        ctx.stroke();
+      }
+    }
 
     // Fine spectrum skyline: peaks react directly to frequency energy.
     if (analyser && ambientSpectrum) {
