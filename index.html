@@ -778,48 +778,56 @@ function drawPitch() {
 
   if (samples.length < 2) return;
 
-  // Линия голоса
-  const visible = samples.slice(-100);
+  // Smooth voice trace using quadratic curves between captured pitch points.
+  const visible = samples.slice(-110);
+  const coords = [];
+  visible.forEach((freq, i) => {
+    const note = noteFromFreq(freq);
+    if (!note || note.midi < low || note.midi > high) {
+      coords.push(null);
+      return;
+    }
+    const x = left + i / Math.max(1, visible.length - 1) * (w - left - right);
+    coords.push({ x, y: yForMidi(note.midi), midi: note.midi });
+  });
 
-  for (let i = 1; i < visible.length; i++) {
-    const prev = noteFromFreq(visible[i - 1]);
-    const curr = noteFromFreq(visible[i]);
+  pctx.lineWidth = 3.2;
+  pctx.lineCap = 'round';
+  pctx.lineJoin = 'round';
+  pctx.shadowColor = '#b879ff88';
+  pctx.shadowBlur = 10;
 
-    if (
-      !prev || !curr ||
-      prev.midi < low || prev.midi > high ||
-      curr.midi < low || curr.midi > high
-    ) continue;
-
-    const x1 = left + (i - 1) / (visible.length - 1) *
-      (w - left - right);
-
-    const x2 = left + i / (visible.length - 1) *
-      (w - left - right);
-
-    const y1 = yForMidi(prev.midi);
-    const y2 = yForMidi(curr.midi);
-
-    const difference = curr.midi - center;
-
+  let segment = [];
+  const drawSegment = points => {
+    if (points.length < 2) return;
     pctx.beginPath();
-    pctx.moveTo(x1, y1);
-    pctx.lineTo(x2, y2);
-
-    pctx.strokeStyle = Math.abs(difference) < 0.25
-      ? '#36dfa0'
-      : difference < 0
-        ? '#ff5ca8'
-        : '#ffc45c';
-
-    pctx.lineWidth = 3.2;
-    pctx.lineCap = 'round';
-    pctx.lineJoin = 'round';
-    pctx.shadowColor = '#b879ff88';
-    pctx.shadowBlur = 10;
+    pctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+      const previous = points[i - 1];
+      const current = points[i];
+      const midX = (previous.x + current.x) / 2;
+      const midY = (previous.y + current.y) / 2;
+      pctx.quadraticCurveTo(previous.x, previous.y, midX, midY);
+      const deviation = current.midi - center;
+      pctx.strokeStyle = Math.abs(deviation) < 0.25
+        ? '#73e0ad'
+        : deviation < 0 ? '#ff7897' : '#ffc45c';
+    }
+    const last = points[points.length - 1];
+    pctx.lineTo(last.x, last.y);
     pctx.stroke();
-    pctx.shadowBlur = 0;
-  }
+  };
+
+  coords.forEach(point => {
+    if (!point) {
+      drawSegment(segment);
+      segment = [];
+    } else {
+      segment.push(point);
+    }
+  });
+  drawSegment(segment);
+  pctx.shadowBlur = 0;
 }
 
   async function startMic() {
