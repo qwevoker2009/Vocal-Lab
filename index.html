@@ -870,6 +870,195 @@ body{background:#07050d}
   .song,.panel,.home-player{backdrop-filter:blur(10px)}
 }
 
+
+/* VOCAL LAB 2.0 — IMMERSIVE CYBERPUNK COMPOSITION */
+:root{
+  --vl-violet:#bd78ff;--vl-blue:#65cfff;--vl-pink:#ff6acb;
+}
+html{scroll-behavior:smooth;background:#05050c}
+body{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(54,27,103,.35),transparent 52%),
+    #05050c;
+}
+.ambient-scene{
+  position:fixed;inset:0;z-index:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 53%,rgba(34,20,77,.36),transparent 55%),
+    linear-gradient(180deg,#090716 0%,#080817 48%,#03040b 100%);
+}
+.ambient-audio-landscape{
+  opacity:1!important;mix-blend-mode:screen;
+  filter:contrast(1.3) saturate(1.48) brightness(1.16);
+}
+.ambient-scene:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(5,5,13,.12),transparent 35%,rgba(3,4,12,.18) 70%,rgba(3,4,10,.78)),
+    radial-gradient(ellipse at 50% 45%,transparent 25%,rgba(2,3,10,.42) 100%);
+}
+.shell{
+  width:min(1500px,100%);max-width:1500px;
+  padding:26px clamp(16px,4vw,58px) 90px;
+  z-index:2;
+}
+.top{
+  position:relative;z-index:4;margin:0 0 22px;
+  padding:11px 15px 11px 19px;
+  border:1px solid rgba(185,151,255,.17);
+  border-radius:18px;
+  background:rgba(8,8,19,.34);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  box-shadow:0 12px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.06);
+}
+.brand{font-size:17px;letter-spacing:5px;text-shadow:0 0 24px rgba(173,112,255,.35)}
+.brand span{color:#c48bff}
+.status{
+  border-color:rgba(129,191,255,.22);color:#c9c4ff;
+  background:rgba(81,93,164,.10);font-size:9px;letter-spacing:1.8px;
+}
+.hero.hero-stage{
+  min-height:min(690px,76vh);height:min(690px,76vh);
+  display:flex;align-items:center;position:relative;isolation:isolate;
+  overflow:hidden;padding:clamp(35px,6vw,88px);
+  border:1px solid rgba(177,145,255,.22);border-radius:34px;
+  background:
+    linear-gradient(90deg,rgba(7,7,18,.90) 0%,rgba(8,7,20,.72) 42%,rgba(8,7,20,.12) 100%),
+    radial-gradient(ellipse at 72% 54%,rgba(117,67,255,.16),transparent 48%),
+    rgba(8,7,18,.20);
+  box-shadow:0 36px 110px rgba(0,0,0,.42),0 0 100px rgba(116,73,255,.10),inset 0 1px rgba(255,255,255,.10);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.hero.hero-stage:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  opacity:.44;
+  background:
+    linear-gradient(90deg,transparent 0 49.9%,rgba(154,116,255,.14) 50%,transparent 50.1%),
+    linear-gradient(0deg,transparent 0 49.9%,rgba(154,116,255,.11) 50%,transparent 50.1%);
+  background-size:72px 72px;
+  mask-image:linear-gradient(90deg,transparent,black 70%);
+}
+.hero.hero-stage:after{
+  content:"";position:absolute;z-index:-1;right:9%;top:12%;
+  width:min(42vw,520px);aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(172,139,255,.17);
+  box-shadow:0 0 0 26px rgba(157,122,255,.025),0 0 0 64px rgba(157,122,255,.018),inset 0 0 85px rgba(136,91,255,.10),0 0 90px rgba(124,79,255,.16);
+  animation:vl-orbit 36s linear infinite;
+}
+.hero-copy{position:relative;z-index:2;max-width:790px}
+.hero .eyebrow{
+  display:flex;align-items:center;gap:10px;
+  color:#b8a7ed;font-size:10px;letter-spacing:2.5px;font-weight:800;
+}
+.live-dot{
+  width:7px;height:7px;border-radius:50%;background:#79eaff;
+  box-shadow:0 0 9px #79eaff,0 0 20px #7b65ff;
+  animation:vl-pulse 1.8s ease-in-out infinite;
+}
+.hero h1{
+  max-width:900px;margin:27px 0 17px;
+  font-size:clamp(52px,8.2vw,116px);line-height:.92;
+  letter-spacing:-.075em;font-weight:900;
+  text-shadow:0 10px 50px rgba(0,0,0,.45);
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(100deg,#fff 0%,#d7c0ff 36%,#9c8cff 65%,#7bdcff 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(152,105,255,.22));
+}
+.hero p{font-size:clamp(14px,1.3vw,17px);color:#c6bdd9;letter-spacing:.025em;margin:0 0 30px}
+.hero .studio-cta{
+  min-width:190px;padding:16px 21px;border-radius:13px;
+  background:linear-gradient(105deg,rgba(151,82,255,.95),rgba(83,111,255,.92));
+  border:1px solid rgba(224,205,255,.4);
+  box-shadow:0 12px 34px rgba(119,74,255,.28),inset 0 1px rgba(255,255,255,.25);
+}
+.hero-orbit{
+  position:absolute;right:clamp(30px,9vw,140px);top:50%;
+  width:clamp(190px,27vw,380px);aspect-ratio:1;transform:translateY(-50%);
+  border:1px solid rgba(156,142,255,.22);border-radius:50%;
+  box-shadow:0 0 60px rgba(123,88,255,.12),inset 0 0 70px rgba(107,90,255,.08);
+  background:radial-gradient(circle,rgba(110,74,255,.12),transparent 67%);
+  animation:vl-float 8s ease-in-out infinite;
+}
+.hero-orbit:before,.hero-orbit:after{
+  content:"";position:absolute;inset:11%;border:1px solid rgba(112,201,255,.24);
+  border-radius:50%;transform:rotateX(68deg) rotate(-22deg);
+}
+.hero-orbit:after{inset:-9%;border-color:rgba(190,116,255,.17);transform:rotateX(70deg) rotate(34deg)}
+.hero-orbit i,.hero-orbit b{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  background:#8be8ff;box-shadow:0 0 13px #72dcff,0 0 30px #8d78ff;
+}
+.hero-orbit i{top:12%;left:28%}.hero-orbit b{bottom:18%;right:9%;background:#dc8cff}
+.hero-orbit-core{
+  position:absolute;inset:31%;display:grid;place-items:center;
+  border-radius:50%;font-size:clamp(23px,3vw,40px);font-weight:900;letter-spacing:-3px;
+  color:#f5edff;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.24),rgba(91,58,180,.14) 42%,rgba(10,9,25,.35));
+  border:1px solid rgba(219,192,255,.32);box-shadow:0 0 50px rgba(145,103,255,.26),inset 0 0 28px rgba(154,117,255,.22);
+  backdrop-filter:blur(12px);
+}
+.hero-orbit-core span{font-size:10px;color:#7ce6ff;margin-left:4px;text-shadow:0 0 12px #7ce6ff}
+.hero-footer{
+  position:absolute;left:clamp(35px,6vw,88px);right:clamp(35px,6vw,88px);bottom:24px;
+  display:flex;justify-content:space-between;gap:12px;
+  color:rgba(192,180,224,.55);font:800 9px/1.3 ui-monospace,monospace;letter-spacing:1.7px;
+}
+.sectionhead{margin:54px 2px 18px;display:flex;align-items:end;justify-content:space-between;gap:15px}
+.sectionhead h2{font-size:clamp(22px,2.4vw,31px);letter-spacing:-.04em}
+.sectionhead small,.search-caption{color:#9e8dd3;letter-spacing:2px;font-size:9px}
+.songs{gap:15px}
+.song{
+  position:relative;min-height:132px;padding:17px;border-radius:17px;
+  background:linear-gradient(140deg,rgba(31,25,55,.52),rgba(7,9,20,.38))!important;
+  border:1px solid rgba(157,143,224,.19)!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:transform .28s ease,border-color .28s ease,background .28s ease;
+}
+.song:hover{transform:translateY(-4px);border-color:rgba(171,145,255,.5)!important;background:rgba(30,22,53,.62)!important}
+.song button,.player-controls button,.tab,.secondary{
+  background:rgba(107,91,159,.13)!important;
+  border:1px solid rgba(190,169,255,.19)!important;
+  color:#eee8ff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+.song button{opacity:.76;transition:opacity .2s,transform .2s}
+.song button:hover{opacity:1;transform:scale(1.05)}
+.panel,.home-player,.tabs,.search,.stat,.notice,select,.taste-input{
+  background:rgba(9,9,22,.34)!important;
+  border-color:rgba(173,154,229,.18)!important;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+.panel{box-shadow:0 20px 60px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.05)}
+.tabs{padding:7px;border-radius:16px}
+.tab{opacity:.68;border-radius:11px}
+.tab.active{opacity:1;background:linear-gradient(110deg,rgba(132,77,226,.5),rgba(73,107,204,.35))!important;box-shadow:0 0 24px rgba(142,95,255,.13)}
+.player-controls button{opacity:.72}
+.player-controls button:hover{opacity:1}
+button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
+.search:focus,.taste-input:focus{border-color:rgba(171,137,255,.58)!important;box-shadow:0 0 0 3px rgba(145,103,255,.12)}
+@keyframes vl-orbit{to{transform:rotate(360deg)}}
+@keyframes vl-float{0%,100%{margin-top:-4px}50%{margin-top:8px}}
+@keyframes vl-pulse{0%,100%{opacity:.7;transform:scale(.88)}50%{opacity:1;transform:scale(1.18)}}
+@media(max-width:760px){
+  .shell{padding:12px 13px 52px}
+  .top{padding:9px 12px;margin-bottom:12px}
+  .hero.hero-stage{height:auto;min-height:610px;padding:37px 24px 70px;border-radius:24px;align-items:flex-start}
+  .hero-copy{max-width:100%}
+  .hero h1{font-size:clamp(49px,13vw,78px);margin-top:22px;letter-spacing:-.07em}
+  .hero p{max-width:250px;line-height:1.6}
+  .hero-orbit{width:clamp(170px,54vw,260px);right:50%;top:auto;bottom:40px;transform:translateX(50%);opacity:.82}
+  .hero-footer{left:23px;right:23px;bottom:15px;font-size:7px;letter-spacing:1px}
+  .hero-footer span:nth-child(2){display:none}
+  .sectionhead{margin-top:38px;align-items:start;flex-direction:column;gap:6px}
+  .song{min-height:112px;padding:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-orbit,.live-dot{animation:none!important}
+  .song{transition:none!important}
+}
+
 </style>
 </head>
 
@@ -892,11 +1081,15 @@ body{background:#07050d}
   </div>
 </header>
 
-<section class="hero">
-  <div class="eyebrow">Vocal Lab · Sing · Analyze · Improve</div>
-  <h1>Your voice.<br><em>Our stage.</em></h1>
-  <p>Твоя музыка. Твой голос. Твоя сцена.</p>
-  <button class="primary studio-cta" id="heroStart"><span>ENTER STUDIO</span><span class="studio-arrow">↗</span></button>
+<section class="hero hero-stage">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="live-dot"></span> VOCAL LAB / REAL-TIME AUDIO INTELLIGENCE</div>
+    <h1>YOUR VOICE.<br><em>YOUR UNIVERSE.</em></h1>
+    <p>Цифровая студия, которая слышит каждую ноту.</p>
+    <button class="primary studio-cta" id="heroStart"><span>ENTER STUDIO</span><span class="studio-arrow">↗</span></button>
+  </div>
+  <div class="hero-orbit" aria-hidden="true"><div class="hero-orbit-core">VL<span>●</span></div><i></i><b></b></div>
+  <div class="hero-footer"><span>LIVE SOUND ENVIRONMENT</span><span>VOICE · PITCH · FREQUENCY</span><span>01 / STUDIO</span></div>
 </section>
 
 <div class="sectionhead">
@@ -1215,210 +1408,192 @@ body{background:#07050d}
   function drawAmbientLandscape(now) {
     if (!ambientCtx) return;
     const ctx = ambientCtx;
-    const w = ambientWidth;
-    const h = ambientHeight;
+    const w = ambientWidth, h = ambientHeight;
     if (!w || !h) {
       ambientRaf = requestAnimationFrame(drawAmbientLandscape);
       return;
     }
 
-    let bass = 0, mid = 0, high = 0, total = 0;
+    let bass = 0, mid = 0, high = 0;
     if (analyser) {
       if (!ambientSpectrum || ambientSpectrum.length !== analyser.frequencyBinCount) {
         ambientSpectrum = new Uint8Array(analyser.frequencyBinCount);
       }
       analyser.getByteFrequencyData(ambientSpectrum);
-      const sampleBand = (from, to) => {
-        let sum = 0, count = 0;
-        const start = Math.max(1, Math.floor(from * ambientSpectrum.length));
-        const end = Math.max(start + 1, Math.floor(to * ambientSpectrum.length));
-        for (let i = start; i < Math.min(end, ambientSpectrum.length); i++) {
-          sum += ambientSpectrum[i] / 255;
-          count++;
-        }
-        return count ? sum / count : 0;
+      const band = (lo, hi) => {
+        const a = Math.max(1, Math.floor(lo * ambientSpectrum.length));
+        const b = Math.min(ambientSpectrum.length, Math.max(a + 1, Math.floor(hi * ambientSpectrum.length)));
+        let sum = 0;
+        for (let i = a; i < b; i++) sum += ambientSpectrum[i] / 255;
+        return sum / Math.max(1, b - a);
       };
-      bass = sampleBand(.005, .075);
-      mid = sampleBand(.075, .34);
-      high = sampleBand(.34, .9);
-      total = bass * .42 + mid * .38 + high * .2;
+      bass = band(.002, .055);
+      mid = band(.055, .34);
+      high = band(.34, .92);
     }
 
-    const smoothing = analyser ? .22 : .035;
-    ambientBass += (bass - ambientBass) * smoothing;
-    ambientMid += (mid - ambientMid) * smoothing;
-    ambientHigh += (high - ambientHigh) * smoothing;
-    ambientEnergy += ((analyser ? total : .055) - ambientEnergy) * (analyser ? .24 : .025);
+    const follow = analyser ? .19 : .025;
+    ambientBass += (bass - ambientBass) * follow;
+    ambientMid += (mid - ambientMid) * follow;
+    ambientHigh += (high - ambientHigh) * follow;
+    const energy = ambientBass * .42 + ambientMid * .38 + ambientHigh * .20;
+    ambientEnergy += ((analyser ? energy : .075) - ambientEnergy) * (analyser ? .2 : .018);
 
     ctx.clearRect(0, 0, w, h);
-    const t = now * .00022;
     const mobile = w < 700;
-    const baseY = h * (mobile ? .66 : .69);
-    const span = h * (mobile ? .22 : .27);
+    const t = now * .00016;
+    const horizon = h * (mobile ? .62 : .59);
+    const terrainHeight = h * (mobile ? .37 : .49);
+    const count = mobile ? 150 : 230;
 
-    // Distant low-frequency ridges.
-    const drawRidge = (layer, color, glow, offset, scale, phase) => {
-      ctx.beginPath();
-      const points = Math.max(100, Math.floor(w / (mobile ? 4 : 5)));
-      for (let i = 0; i <= points; i++) {
-        const x = w * i / points;
-        const p = i / points;
-        const bin = Math.min(ambientSpectrum ? ambientSpectrum.length - 1 : 0,
-          Math.floor(Math.pow(p, 1.35) * ((ambientSpectrum && ambientSpectrum.length) || 1) * .78));
-        const spectral = analyser && ambientSpectrum
-          ? ambientSpectrum[bin] / 255 : 0;
-        const broad = Math.sin(p * 18 + t * (1.1 + layer * .13) + phase) * .5
-          + Math.sin(p * 39 - t * .72 + phase * 1.7) * .25
-          + Math.sin(p * 8 + t * .46) * .25;
-        const detail = Math.sin(p * 76 + t * 1.9 + phase) * .08;
-        const audioLift = analyser
-          ? (ambientBass * .65 + ambientMid * .9 + ambientHigh * .45 + spectral * .42)
-          : .12;
-        const mountain = Math.max(0, broad + detail + .22);
-        const y = baseY + offset
-          - (mountain * span * scale)
-          - (audioLift * span * scale * 2.7)
-          + Math.sin(p * 12 + t + phase) * span * .13;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    // Deep atmospheric glow behind the terrain.
+    const atmosphere = ctx.createRadialGradient(w * .5, horizon, 0, w * .5, horizon, w * .78);
+    atmosphere.addColorStop(0, `rgba(123,72,255,${.12 + ambientEnergy * .25})`);
+    atmosphere.addColorStop(.38, `rgba(51,105,255,${.055 + ambientMid * .12})`);
+    atmosphere.addColorStop(1, "rgba(4,4,12,0)");
+    ctx.fillStyle = atmosphere;
+    ctx.fillRect(0, 0, w, h);
+
+    const layers = [
+      {depth:0, base:horizon + terrainHeight*.02, amp:terrainHeight*.55, colorA:"rgba(45,65,155,.10)",colorB:"rgba(34,37,96,.68)",line:"rgba(107,145,255,.62)",glow:"#627dff",phase:.4},
+      {depth:1, base:horizon + terrainHeight*.20, amp:terrainHeight*.76, colorA:"rgba(69,55,177,.20)",colorB:"rgba(31,20,78,.88)",line:"rgba(137,113,255,.82)",glow:"#896cff",phase:1.9},
+      {depth:2, base:horizon + terrainHeight*.43, amp:terrainHeight*.92, colorA:"rgba(120,51,207,.32)",colorB:"rgba(25,11,54,.96)",line:"rgba(202,120,255,.96)",glow:"#c06cff",phase:3.4},
+      {depth:3, base:horizon + terrainHeight*.73, amp:terrainHeight*1.03, colorA:"rgba(62,115,220,.25)",colorB:"rgba(11,10,31,.99)",line:"rgba(93,211,255,.78)",glow:"#5bd7ff",phase:5.1}
+    ];
+
+    function terrainY(p, layer, row) {
+      const ridge =
+        Math.sin(p * 8.8 + layer.phase + t * .58) * .28 +
+        Math.sin(p * 19.5 - t * .83 + layer.phase * 1.7) * .22 +
+        Math.sin(p * 36 + t * .46 + layer.phase * .7) * .105 +
+        Math.sin(p * 4.1 + layer.phase * 2.2) * .20 +
+        Math.sin(p * 67 - t * 1.1 + layer.phase) * .035;
+      const peak = Math.max(0, ridge + .16);
+      const spectralIndex = ambientSpectrum
+        ? Math.min(ambientSpectrum.length - 1, Math.floor(Math.pow(p, 1.25) * ambientSpectrum.length * .72))
+        : 0;
+      const spectral = analyser && ambientSpectrum ? ambientSpectrum[spectralIndex] / 255 : 0;
+      const bassLift = ambientBass * .52;
+      const voiceLift = ambientMid * .72 + ambientHigh * .22;
+      const live = analyser ? (bassLift + voiceLift + spectral * .42) : .035;
+      const parallax = Math.sin(p * 11 + t * .35 + layer.phase) * layer.amp * .025;
+      const rowDrop = row * terrainHeight * (.075 + layer.depth * .008);
+      return layer.base + rowDrop - peak * layer.amp - live * layer.amp * (layer.depth === 3 ? 1.08 : .7) + parallax;
+    }
+
+    // Render distant to near: filled mountain silhouettes, lit ridgelines and a triangulated surface.
+    layers.forEach((layer, layerIndex) => {
+      const points = [];
+      for (let i = 0; i <= count; i++) {
+        const p = i / count;
+        points.push({x:p*w, y:terrainY(p, layer, 0), p});
       }
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      points.forEach(pt => ctx.lineTo(pt.x, pt.y));
       ctx.lineTo(w, h);
-      ctx.lineTo(0, h);
       ctx.closePath();
-      const fill = ctx.createLinearGradient(0, baseY - span * 4, 0, h);
-      fill.addColorStop(0, color);
-      fill.addColorStop(1, 'rgba(7,5,16,0)');
+      const fill = ctx.createLinearGradient(0, horizon - layer.amp, 0, h);
+      fill.addColorStop(0, layer.colorA);
+      fill.addColorStop(.42, layer.colorB);
+      fill.addColorStop(1, "rgba(5,5,14,.98)");
       ctx.fillStyle = fill;
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = 18 + ambientEnergy * 42;
+      ctx.shadowColor = layer.glow;
+      ctx.shadowBlur = 18 + ambientEnergy * 34;
       ctx.fill();
       ctx.shadowBlur = 0;
+
+      // Edge illumination creates a crisp, dimensional silhouette.
       ctx.beginPath();
-      for (let i = 0; i <= points; i++) {
-        const x = w * i / points;
-        const p = i / points;
-        const bin = Math.min(ambientSpectrum ? ambientSpectrum.length - 1 : 0,
-          Math.floor(Math.pow(p, 1.35) * ((ambientSpectrum && ambientSpectrum.length) || 1) * .78));
-        const spectral = analyser && ambientSpectrum ? ambientSpectrum[bin] / 255 : 0;
-        const broad = Math.sin(p * 18 + t * (1.1 + layer * .13) + phase) * .5
-          + Math.sin(p * 39 - t * .72 + phase * 1.7) * .25
-          + Math.sin(p * 8 + t * .46) * .25;
-        const detail = Math.sin(p * 76 + t * 1.9 + phase) * .08;
-        const audioLift = analyser
-          ? (ambientBass * .65 + ambientMid * .9 + ambientHigh * .45 + spectral * .42)
-          : .12;
-        const mountain = Math.max(0, broad + detail + .22);
-        const y = baseY + offset
-          - (mountain * span * scale)
-          - (audioLift * span * scale * 2.7)
-          + Math.sin(p * 12 + t + phase) * span * .13;
-        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = .72;
-      ctx.lineWidth = layer === 0 ? 1.7 : 1;
-      ctx.shadowColor = glow;
-      ctx.shadowBlur = 12 + ambientEnergy * 34;
+      points.forEach((pt,i) => i ? ctx.lineTo(pt.x,pt.y) : ctx.moveTo(pt.x,pt.y));
+      ctx.strokeStyle = layer.line;
+      ctx.globalAlpha = .46 + layerIndex * .12;
+      ctx.lineWidth = layerIndex === 3 ? 1.8 : 1.05;
+      ctx.shadowColor = layer.glow;
+      ctx.shadowBlur = 10 + ambientEnergy * 23;
       ctx.stroke();
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
-    };
 
-    // Atmospheric horizon glow.
-    const haze = ctx.createRadialGradient(w * .5, baseY, 2, w * .5, baseY, w * .68);
-    haze.addColorStop(0, 'rgba(133,75,255,' + (.07 + ambientEnergy * .22) + ')');
-    haze.addColorStop(1, 'rgba(133,75,255,0)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(0, baseY - span * 4, w, h - baseY + span * 4);
-
-    drawRidge(2, 'rgba(72,49,160,.30)', '#5745ff', -span * .18, 1.05, 1.2);
-    drawRidge(1, 'rgba(110,52,194,.38)', '#963cff', span * .14, 1.35, 2.8);
-    drawRidge(0, 'rgba(180,82,255,.48)', '#bb65ff', span * .48, 1.65, 4.1);
-
-
-    // Volumetric wireframe facets: layered contours and diagonal light planes.
-    for (let layer = 0; layer < 3; layer++) {
-      const depth = layer / 2;
-      const ridgeBase = baseY + span * (.16 + depth * .23);
-      const amplitude = span * (1.05 - depth * .18);
-      const cols = Math.max(34, Math.floor(w / (mobile ? 11 : 15)));
-      for (let row = 0; row < 5; row++) {
-        const yDepth = row / 4;
+      // Curved contour bands follow the terrain depth.
+      for (let row = 1; row <= 5; row++) {
         ctx.beginPath();
-        for (let col = 0; col <= cols; col++) {
-          const p = col / cols;
+        for (let i = 0; i <= count; i++) {
+          const p = i / count;
           const x = p * w;
-          const spectral = analyser && ambientSpectrum
-            ? ambientSpectrum[Math.min(ambientSpectrum.length - 1,
-                Math.floor(Math.pow(p, 1.4) * ambientSpectrum.length * .72))] / 255 : 0;
-          const ridge = Math.max(0,
-            Math.sin(p * 17 + t * (1.25 + layer * .2) + layer) * .48 +
-            Math.sin(p * 34 - t * .8 + row * .4) * .28 +
-            Math.cos(p * 7 + t * .5) * .24 + .18);
-          const live = analyser ? (ambientBass * .8 + ambientMid * .9 + spectral * .5) : .1;
-          const y = ridgeBase + yDepth * span * .32
-            - ridge * amplitude * (1 - yDepth * .56)
-            - live * span * (.42 + (1 - yDepth) * .48);
-          if (!col) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          const y = terrainY(p, layer, row);
+          if (!i) ctx.moveTo(x,y); else ctx.lineTo(x,y);
         }
-        ctx.strokeStyle = layer === 0
-          ? 'rgba(220,169,255,' + (.18 + ambientEnergy * .32) + ')'
-          : layer === 1
-            ? 'rgba(112,111,255,' + (.14 + ambientEnergy * .25) + ')'
-            : 'rgba(72,210,255,' + (.10 + ambientEnergy * .22) + ')';
-        ctx.lineWidth = row === 0 ? 1.25 : .65;
-        ctx.shadowColor = layer === 2 ? '#51caff' : '#b56aff';
-        ctx.shadowBlur = 7 + ambientEnergy * 18;
-        ctx.stroke();
-        ctx.shadowBlur = 0;
-      }
-      // Diagonal facets create a triangulated 3D terrain surface.
-      ctx.lineWidth = .55;
-      for (let col = 0; col < cols; col += 3) {
-        const p = col / cols;
-        const x = p * w;
-        const nextX = (col + 3) / cols * w;
-        const peak = Math.max(0, Math.sin(p * 17 + t * 1.25 + layer) * .5 +
-          Math.sin(p * 34 - t * .8) * .3 + .2);
-        const y1 = ridgeBase - peak * amplitude;
-        const y2 = ridgeBase + span * .25 - peak * amplitude * .62;
-        ctx.strokeStyle = 'rgba(171,129,255,' + (.08 + ambientEnergy * .2) + ')';
-        ctx.beginPath();
-        ctx.moveTo(x, y1);
-        ctx.lineTo(nextX, y2);
+        ctx.strokeStyle = layerIndex === 3
+          ? `rgba(111,207,255,${.075 + row*.012 + ambientEnergy*.1})`
+          : `rgba(190,151,255,${.055 + row*.012 + ambientEnergy*.09})`;
+        ctx.lineWidth = row === 1 ? 1 : .65;
         ctx.stroke();
       }
-    }
 
-    // Fine spectrum skyline: peaks react directly to frequency energy.
+      // Perspective ribs connect contour bands into a visible 3D mesh.
+      const stride = mobile ? 9 : 7;
+      for (let i = 0; i <= count; i += stride) {
+        const p = i / count;
+        ctx.beginPath();
+        ctx.moveTo(p*w, terrainY(p,layer,0));
+        ctx.lineTo(p*w, terrainY(p,layer,5));
+        ctx.strokeStyle = layerIndex === 3
+          ? "rgba(92,207,255,.13)"
+          : "rgba(180,137,255,.11)";
+        ctx.lineWidth = .55;
+        ctx.stroke();
+      }
+
+      // Fine glints on high peaks make the ridges feel metallic and illuminated.
+      if (layerIndex >= 2) {
+        ctx.fillStyle = layerIndex === 3 ? "rgba(126,224,255,.68)" : "rgba(225,177,255,.72)";
+        for (let i = 5; i < count; i += 13) {
+          const pt = points[i];
+          if (pt.y < layer.base - layer.amp * .38) {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, layerIndex === 3 ? 1.25 : 1.05, 0, Math.PI*2);
+            ctx.fill();
+          }
+        }
+      }
+    });
+
+    // Frequency skyline rises with actual mic spectrum; ambient idle mode remains subtle.
     if (analyser && ambientSpectrum) {
-      const bars = Math.floor(w / (mobile ? 8 : 10));
-      const barW = Math.max(1, w / bars * .18);
-      ctx.lineWidth = barW;
+      const bars = Math.floor(w / (mobile ? 11 : 13));
       for (let i = 0; i < bars; i++) {
         const p = i / bars;
         const bin = Math.min(ambientSpectrum.length - 1,
           Math.floor(Math.pow(p, 1.55) * ambientSpectrum.length * .72));
         const value = ambientSpectrum[bin] / 255;
-        const x = p * w;
-        const height = value * h * .12 * (0.35 + ambientMid * 1.5);
-        if (height < 1) continue;
-        ctx.strokeStyle = i % 3 === 0 ? 'rgba(93,220,255,.55)' : 'rgba(188,119,255,.52)';
-        ctx.shadowColor = i % 3 === 0 ? '#55cfff' : '#a45cff';
-        ctx.shadowBlur = 7;
+        const barHeight = value * h * .16;
+        if (barHeight < 2) continue;
+        const x = p*w;
         ctx.beginPath();
-        ctx.moveTo(x, baseY - height);
-        ctx.lineTo(x, baseY + 2);
+        ctx.moveTo(x, horizon - barHeight);
+        ctx.lineTo(x, horizon + 3);
+        ctx.strokeStyle = i % 4 === 0 ? "rgba(100,222,255,.7)" : "rgba(208,126,255,.64)";
+        ctx.lineWidth = Math.max(1, w / bars * .16);
+        ctx.shadowColor = i % 4 === 0 ? "#62ddff" : "#c77aff";
+        ctx.shadowBlur = 8;
         ctx.stroke();
       }
       ctx.shadowBlur = 0;
     }
 
-    // Subtle scanline horizon gives the scene a digital-lab depth.
-    ctx.strokeStyle = 'rgba(168,126,255,' + (.08 + ambientEnergy * .2) + ')';
+    // A soft atmospheric floor and horizon line anchor the 3D landscape.
+    const floor = ctx.createLinearGradient(0,horizon,0,h);
+    floor.addColorStop(0,"rgba(35,21,75,.05)");
+    floor.addColorStop(1,"rgba(3,4,13,.72)");
+    ctx.fillStyle = floor;
+    ctx.fillRect(0,horizon,w,h-horizon);
+    ctx.strokeStyle = `rgba(153,137,255,${.15 + ambientEnergy*.25})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(0, baseY + 2);
-    ctx.lineTo(w, baseY + 2);
+    ctx.moveTo(0,horizon);
+    ctx.lineTo(w,horizon);
     ctx.stroke();
 
     ambientRaf = requestAnimationFrame(drawAmbientLandscape);
