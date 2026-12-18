@@ -2714,7 +2714,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const valid = points
       .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
       .filter(p => Number.isFinite(p.t));
-    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
+    const notes = valid.filter(p => p.note).map(p => p.note.rounded).concat(livePoints.map(p => Math.round(p.midi)));
     if (!notes.length) {
       kctx.fillStyle = '#a99bb8';
       kctx.font = '12px Inter, sans-serif';
