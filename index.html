@@ -1105,6 +1105,23 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .tabs .tab.active{background:linear-gradient(120deg,#38204e,#21152f);border-color:#9c65d5;box-shadow:0 0 24px #a879ff16}
 @media(max-width:600px){.tabs .tab{min-height:72px;padding:10px 11px}.tabs .tab strong{font-size:13px}.tabs .tab small{font-size:9px}}
 
+ 
+/* SONG CATALOG — clear actions, consistent card hierarchy */
+.song-card-main{display:flex;align-items:center;gap:12px;min-width:0}
+.song-card-main img{width:58px;height:58px;object-fit:cover;border-radius:11px;flex:0 0 58px;box-shadow:0 5px 16px #0005}
+.song-card-copy{display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden}
+.song-card-copy b,.song-card-copy span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song-card-copy b{font-size:13px;letter-spacing:-.015em}
+.song-card-copy span{font-size:12px;color:#b5abc4}
+.song-card-copy .song-album{font-size:10px;color:#81778f}
+.song-card-actions{display:flex;gap:8px;width:100%;margin-top:auto}
+.song-card-actions .song-action{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;min-width:0;min-height:38px;padding:8px 10px;border-radius:10px;background:linear-gradient(130deg,#b997ef,#8055bd);color:#100b18;font-size:12px;font-weight:800;box-shadow:inset 0 1px #ffffff55}
+.song-card-actions .song-action-secondary{background:#211a2d;border:1px solid #55436d;color:#e7d8ff;box-shadow:none}
+.song-card-actions .song-action span{font-size:11px}
+.song-card-actions .song-action:disabled{opacity:.35}
+.song.recommendation-card{min-height:150px}
+@media(max-width:600px){.song-card-actions{gap:6px}.song-card-actions .song-action{padding:8px 6px;font-size:11px}.song-card-actions .song-action span{font-size:10px}}
+
 </style>
 </head>
 
@@ -2302,19 +2319,21 @@ const tick = () => {
           ? `<img src="${escapeSongText(track.artworkUrl100)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
           : '';
 
+        const queueIndex = track.previewUrl ? recommendationQueue.length - 1 : -1;
         cards.push(`
-          <article class="song" style="gap:12px;min-width:0">
-            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+          <article class="song recommendation-card" style="gap:12px;min-width:0">
+            <div class="song-card-main">
               ${artwork}
-              <div style="min-width:0;overflow:hidden">
-                <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</b>
-                <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${artistName}</span>
-                ${album
-                  ? `<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7">${album}</span>`
-                  : ''}
+              <div class="song-card-copy">
+                <b>${title}</b>
+                <span>${artistName}</span>
+                ${album ? `<span class="song-album">${album}</span>` : ''}
               </div>
             </div>
-            <button type="button" data-rec-index="${recommendationQueue.length - 1}" aria-label="Слушать фрагмент" ${track.previewUrl ? '' : 'disabled'}>▶</button>
+            <div class="song-card-actions">
+              <button type="button" class="song-action" data-rec-index="${queueIndex}" aria-label="Слушать фрагмент" ${track.previewUrl ? '' : 'disabled'}>▶ <span>Слушать</span></button>
+              <button type="button" class="song-action song-action-secondary" data-rec-analyze="${queueIndex}" ${track.previewUrl ? '' : 'disabled'}>♫ <span>Разобрать</span></button>
+            </div>
           </article>
         `);
       }
@@ -2363,29 +2382,24 @@ const tick = () => {
     }
   }
 
-  let lastSongCardTap = { key: '', at: 0 };
-
-  function handleSongCardTap(track, queue, index) {
-    const key = track.previewUrl || track.trackId || track.trackName;
-    const now = Date.now();
-    if (lastSongCardTap.key === key && now - lastSongCardTap.at < 520) {
-      lastSongCardTap = { key: '', at: 0 };
-      analyzePreviewTrack(track);
-      return;
-    }
-    lastSongCardTap = { key, at: now };
-    playQueueTrack(index, queue);
-  }
-
   function bindStarterSongs() {
+    const queue = window.vocalLabRecommendationQueue || [];
     songsBox.querySelectorAll('[data-rec-index]').forEach(button => {
       button.onclick = () => {
-        const queue = window.vocalLabRecommendationQueue || [];
         const index = Number(button.dataset.recIndex);
-        const track = queue[index];
-        if (track) handleSongCardTap(track, queue, index);
+        if (Number.isInteger(index) && index >= 0 && queue[index]) {
+          playQueueTrack(index, queue);
+        }
       };
-      button.title = 'Нажми дважды, чтобы перейти к анализу';
+      button.title = 'Слушать фрагмент';
+    });
+    songsBox.querySelectorAll('[data-rec-analyze]').forEach(button => {
+      button.onclick = () => {
+        const index = Number(button.dataset.recAnalyze);
+        const track = Number.isInteger(index) && index >= 0 ? queue[index] : null;
+        if (track) analyzePreviewTrack(track);
+      };
+      button.title = 'Открыть разбор этой песни';
     });
   }
 
@@ -2473,33 +2487,42 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
                 </div>
               </div>
 
-              <button
-                type="button"
-                data-track-index="${index}"
-                ${preview ? '' : 'disabled'}
-                aria-label="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
-                title="${preview ? 'Прослушать фрагмент' : 'Фрагмент недоступен'}"
-                style="${preview ? '' : 'opacity:.4;cursor:not-allowed'}"
-              >▶</button>
+              <div class="song-card-actions">
+                <button type="button" class="song-action" data-track-index="${index}" ${preview ? '' : 'disabled'}>▶ <span>Слушать</span></button>
+                <button type="button" class="song-action song-action-secondary" data-track-analyze="${index}" ${preview ? '' : 'disabled'}>♫ <span>Разобрать</span></button>
+              </div>
             </article>
           `;
         }).join('');
 
+        const playableTracks = tracks.filter(item => item && item.previewUrl);
         tracks.forEach((track, index) => {
-          const button = songsBox.querySelector(
-            `[data-track-index="${index}"]`
-          );
-
-          if (!button || !track.previewUrl) return;
-
+          if (!track.previewUrl) return;
+          const playableIndex = playableTracks.indexOf(track);
           const card = songsBox.querySelector('[data-search-card="' + index + '"]');
-          if (card) {
-            card.title = 'Нажми один раз, чтобы слушать. Дважды — чтобы анализировать.';
-            card.onclick = () => {
+          const playButton = songsBox.querySelector('[data-track-index="' + index + '"]');
+          const analyzeButton = songsBox.querySelector('[data-track-analyze="' + index + '"]');
+
+          if (playButton) {
+            playButton.onclick = event => {
+              event.stopPropagation();
               learnArtist(track.artistName);
-              const playableTracks = tracks.filter(item => item && item.previewUrl);
-              const playableIndex = playableTracks.indexOf(track);
-              if (playableIndex >= 0) handleSongCardTap(track, playableTracks, playableIndex);
+              playQueueTrack(playableIndex, playableTracks);
+            };
+          }
+          if (analyzeButton) {
+            analyzeButton.onclick = event => {
+              event.stopPropagation();
+              learnArtist(track.artistName);
+              analyzePreviewTrack(track);
+            };
+          }
+          if (card) {
+            card.title = 'Выбери действие: слушать или разобрать';
+            card.onclick = event => {
+              if (event.target.closest('button')) return;
+              learnArtist(track.artistName);
+              playQueueTrack(playableIndex, playableTracks);
             };
           }
         });
@@ -2544,7 +2567,13 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       const channel = audioBuffer.getChannelData(0);
       const factor = 4;
       const reduced = new Float32Array(Math.floor(channel.length / factor));
-      for (let i = 0; i < reduced.length; i++) reduced[i] = channel[i * factor];
+      for (let i = 0; i < reduced.length; i++) {
+        const offset = i * factor;
+        reduced[i] = (
+          channel[offset] + channel[offset + 1] +
+          channel[offset + 2] + channel[offset + 3]
+        ) * 0.25;
+      }
       const reducedRate = audioBuffer.sampleRate / factor;
       const win = 4096;
       const hop = 512;
