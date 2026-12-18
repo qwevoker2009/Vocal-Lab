@@ -753,8 +753,10 @@ select,
     }
 
     let chosen = -1;
+    // A slightly more forgiving YIN threshold keeps softer voices and
+    // imperfect phone-mic signals from being discarded.
     for (let lag = minLag; lag <= maxLag; lag++) {
-      if (cmnd[lag] < 0.14) {
+      if (cmnd[lag] < 0.22) {
         while (lag + 1 <= maxLag && cmnd[lag + 1] < cmnd[lag]) lag++;
         chosen = lag;
         break;
@@ -765,7 +767,7 @@ select,
       for (let lag = minLag; lag <= maxLag; lag++) {
         if (cmnd[lag] < best) { best = cmnd[lag]; chosen = lag; }
       }
-      if (chosen < 0 || best > 0.28) return -1;
+      if (chosen < 0 || best > 0.42) return -1;
     }
 
     const left = cmnd[Math.max(minLag, chosen - 1)];
