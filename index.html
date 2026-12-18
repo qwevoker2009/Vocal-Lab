@@ -108,6 +108,26 @@ button{cursor:pointer;border:0}
   color:#100817;border-radius:30px;padding:14px 23px;
   font-weight:800;box-shadow:0 8px 30px #913fe94a
 }
+.studio-cta{
+  display:inline-flex;align-items:center;gap:24px;
+  min-width:208px;justify-content:space-between;
+  padding:15px 19px 15px 23px;border:1px solid #d6b0ff66;
+  border-radius:12px;background:linear-gradient(110deg,#c18aff,#8b4bd0 58%,#66329a);
+  color:#100817;font-size:11px;font-weight:850;letter-spacing:2px;
+  box-shadow:0 10px 34px #913fe94a, inset 0 1px #ffffff55;
+  transition:transform .22s ease,box-shadow .22s ease,filter .22s ease
+}
+.studio-cta:hover{
+  transform:translateY(-2px);filter:brightness(1.08);
+  box-shadow:0 14px 40px #913fe977,0 0 0 4px #a45cff18
+}
+.studio-arrow{
+  display:grid;place-items:center;width:29px;height:29px;
+  border:1px solid #32164f55;border-radius:50%;
+  font-size:17px;letter-spacing:0;background:#ffffff28
+}
+@media(max-width:600px){.studio-cta{min-width:198px}}
+
 .primary:active{transform:translateY(1px)}
 .sectionhead{
   display:flex;align-items:center;justify-content:space-between;
@@ -388,7 +408,7 @@ select,
   <div class="eyebrow">Vocal Lab · Sing · Analyze · Improve</div>
   <h1>Your voice.<br><em>Our stage.</em></h1>
   <p>Твоя музыка. Твой голос. Твоя сцена.</p>
-  <button class="primary" id="heroStart">▶ &nbsp; Начать петь</button>
+  <button class="primary studio-cta" id="heroStart"><span>ENTER STUDIO</span><span class="studio-arrow">↗</span></button>
 </section>
 
 <div class="sectionhead">
