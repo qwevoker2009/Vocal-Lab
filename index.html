@@ -590,7 +590,16 @@ select,
     $('playerSeek').value = duration ? current / duration * 100 : 0;
   }
 
+  let queuePlaybackToken = 0;
   async function playQueueTrack(index, queue) {
+    const token = ++queuePlaybackToken;
+    // The app has two audio elements (home preview and karaoke). Never let
+    // both run at the same time.
+    if (typeof player !== 'undefined' && player) {
+      player.pause();
+      player.currentTime = 0;
+    }
+    musicPlayer.pause();
     if (queue) playerQueue = queue.filter(track => track && track.previewUrl);
     if (!playerQueue.length) return;
     playerIndex = (index + playerQueue.length) % playerQueue.length;
@@ -603,17 +612,24 @@ select,
     $('playerArtwork').src = track.artworkUrl100 || track.artworkUrl60 || '';
     $('playerArtwork').alt = (track.trackName || 'Обложка') + ' — ' + (track.artistName || '');
     musicPlayer.src = track.previewUrl;
+    musicPlayer.load();
     updatePlayerProgress();
     try {
       await musicPlayer.play();
+      if (token !== queuePlaybackToken) return;
       $('playerToggle').textContent = 'Ⅱ';
     } catch (error) {
+      if (token !== queuePlaybackToken) return;
       $('playerToggle').textContent = '▶';
       $('playerArtist').textContent = 'Нажми Play, чтобы запустить фрагмент';
     }
   }
 
   $('playerToggle').onclick = async () => {
+    if (typeof player !== 'undefined' && player) {
+      player.pause();
+      player.currentTime = 0;
+    }
     if (!musicPlayer.src) {
       if (playerQueue.length) await playQueueTrack(Math.max(0, playerIndex), playerQueue);
       return;
@@ -1466,6 +1482,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     $('karaokeStatus').textContent = 'Загружаю фрагмент и анализирую высоту звука…';
     show('karaoke');
     musicPlayer.pause();
+    player.pause();
+    player.currentTime = 0;
+    karaokeVoicePoints = [];
 
     let ctx = null;
     try {
@@ -1495,7 +1514,10 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
         points.push({ t: start / reducedRate, f: freq > 0 ? freq : 0 });
       }
 
+      musicPlayer.pause();
+      player.pause();
       player.src = proxyUrl;
+      player.load();
       player.style.display = 'block';
       $('fileName').textContent = track.trackName + ' — ' + track.artistName;
       $('playAudio').disabled = false;
@@ -1538,6 +1560,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   $('karaokeMicButton').onclick = async () => {
+    musicPlayer.pause();
     if (karaokeMicEnabled) {
       karaokeMicEnabled = false;
       stopMic();
@@ -1566,6 +1589,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   $('playAudio').onclick = () => {
+    musicPlayer.pause();
     if (player.paused) {
       player.play().catch(() => {
         $('karaokeStatus').textContent =
@@ -1594,6 +1618,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   $('analyzeAudio').onclick = async () => {
+    musicPlayer.pause();
     if (currentPreviewTrack && currentPreviewTrack.previewUrl) {
       await analyzePreviewTrack(currentPreviewTrack);
       return;
