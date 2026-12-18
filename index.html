@@ -873,7 +873,14 @@ const tick = () => {
   }
 
   $('tabAnalyzer').onclick = () => show('analyzer');
-  $('tabKaraoke').onclick = () => show('karaoke');
+  $('tabKaraoke').onclick = () => $('previewBox').classList.remove('hidden');
+
+$('previewTitle').textContent =
+  track.artistName + ' — ' + track.trackName;
+
+const player = $('previewPlayer');
+player.src = track.previewUrl;
+await player.play();
 
   $('heroStart').onclick = () => {
     show('analyzer');
