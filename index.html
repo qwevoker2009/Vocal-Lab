@@ -2154,10 +2154,12 @@ const tick = () => {
 
     updateTarget(smoothedPitch);
 
-  } else if (lastPitch && performance.now() - lastPitchAt < 180) {
+  } else if (lastPitch && performance.now() - lastPitchAt < (level > 3 ? 650 : 180)) {
+    // Brief detector dropouts are normal during a sustained vowel.
+    // Keep the last stable pitch while the microphone still receives voice,
+    // but release it quickly when the input becomes quiet.
     missedPitchFrames++;
-    if (missedPitchFrames <= 3) samples.push(smoothedMidi);
-    else samples.push(null);
+    samples.push(smoothedMidi);
     if (samples.length > 110) samples.shift();
     const held = noteFromFreq(lastPitch);
 
