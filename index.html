@@ -1123,6 +1123,441 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .song.recommendation-card{min-height:150px}
 @media(max-width:600px){.song-card-actions{gap:6px}.song-card-actions .song-action{padding:8px 6px;font-size:11px}.song-card-actions .song-action span{font-size:10px}}
 
+
+.chord-panel{margin-top:16px;padding:18px;border:1px solid #393047;border-radius:16px;background:linear-gradient(145deg,#151020,#0c0a12)}
+.chord-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.chord-grid{display:flex;flex-wrap:wrap;gap:8px}
+.chord-chip{min-width:76px;padding:10px 12px;border:1px solid #49365f;border-radius:11px;background:#21182d;text-align:center}
+.chord-chip b{display:block;font-size:16px;color:#e8d8ff}
+.chord-chip small{display:block;margin-top:4px;color:#a99bb8;font-size:10px}
+.chord-empty{color:#a99bb8;font-size:12px;line-height:1.5}
+
+.ai-stems-panel{margin-top:16px;padding:18px;border:1px solid #49365f;border-radius:18px;background:linear-gradient(145deg,#171222,#0d0b13)}
+.ai-stems-panel .ai-stems-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ai-stems-panel .ai-stems-copy{font-size:12px;color:#b9aec8;line-height:1.55;margin:8px 0 14px}
+.ai-stems-button{background:linear-gradient(115deg,#c0a0ff,#8756d0 58%,#6940a8)!important;color:#100b18!important;border:0!important}
+.ai-stems-button:disabled{opacity:.42}
+.ai-stems-status{font-size:12px;color:#bba9d4;line-height:1.5;margin-top:10px;min-height:18px}
+.stem-mixer{margin-top:16px;border:1px solid #34283f;border-radius:14px;background:#0c0a11;overflow:hidden}
+.stem-mixer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #2b2234}
+.stem-mixer-head strong{font-size:11px;letter-spacing:1.2px}
+.stem-master{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#15101d;border-bottom:1px solid #2b2234}
+.stem-master button,.stem-mute,.stem-vocal-action{border:1px solid #59416e;border-radius:9px;background:#21182d;color:#eee3fa;padding:8px 11px;font-size:12px}
+.stem-master button:disabled{opacity:.4}
+.stem-master input{flex:1;min-width:50px;accent-color:#b47aff}
+.stem-time{font-size:10px;color:#a99bb8;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.ai-stems-list{display:flex;flex-direction:column;gap:0;margin:0}
+.ai-stem{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,1.3fr) auto;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid #292130;border-radius:0;background:transparent;min-width:0}
+.ai-stem:last-child{border-bottom:0}
+.ai-stem-name{display:flex;align-items:center;gap:9px;min-width:0}
+.ai-stem-dot{width:9px;height:9px;border-radius:50%;background:#a879dc;box-shadow:0 0 12px #a879dc55;flex:none}
+.ai-stem b{display:block;color:#e8dcf5;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-stem audio{display:none}
+.stem-volume{display:flex;align-items:center;gap:8px;color:#a99bb8;font-size:10px}
+.stem-volume input{width:100%;min-width:50px;accent-color:#b47aff}
+.stem-actions{display:flex;align-items:center;gap:7px}
+.stem-mute{min-width:54px}
+.stem-mute[aria-pressed="true"]{color:#c8a9ff;border-color:#9468c3}
+.stem-vocal-action{font-size:10px;padding:7px 8px}
+@media(max-width:520px){.ai-stem{grid-template-columns:1fr auto;gap:8px}.stem-volume{grid-column:1/-1;grid-row:2}.stem-actions{grid-column:2;grid-row:1}.stem-master{gap:7px}.stem-master button{padding:8px}.stem-time{min-width:60px}}
+
+/* Song Lab: clearer, touch-friendly analysis workspace */
+.ai-stems-panel{padding:20px;border-radius:20px;background:linear-gradient(150deg,#171222 0%,#0b0911 72%);border-color:#49365f}
+.ai-stems-panel .ai-stems-title{margin-bottom:5px}
+.ai-stems-panel .ai-stems-title b{font-size:13px;letter-spacing:1.4px}
+.ai-stems-panel .ai-stems-copy{max-width:620px;font-size:13px;line-height:1.65;color:#c5b8d2}
+.stem-mixer{border-radius:18px;border-color:#463653;background:#100d17}
+.stem-mixer-head{padding:15px 16px;background:#171220}
+.stem-mixer-head strong{font-size:12px;letter-spacing:1px}
+.stem-mixer-head .tiny{font-size:9px;letter-spacing:.7px}
+.stem-master{padding:14px 16px;gap:12px}
+.stem-master button{min-width:126px;padding:10px 13px;font-weight:700}
+.stem-master input{accent-color:#c49aff}
+.ai-stems-list{padding:4px 12px}
+.ai-stem{grid-template-columns:minmax(120px,1fr) minmax(110px,1.3fr) auto;gap:14px;padding:16px 8px;min-height:70px}
+.ai-stem-name{gap:11px}
+.ai-stem-dot{width:11px;height:11px;box-shadow:0 0 0 5px #a879dc18,0 0 14px #a879dc66}
+.ai-stem b{font-size:13px;letter-spacing:.1px}
+.stem-volume{font-size:9px;letter-spacing:.7px;gap:10px}
+.stem-volume input{accent-color:#c49aff;cursor:pointer}
+.stem-mute{min-width:76px;padding:9px 10px;font-weight:600}
+.stem-mute[aria-pressed="true"]{background:#342344;color:#e5cfff}
+.stem-vocal-action{padding:9px 10px;font-weight:600}
+.chord-panel{padding:20px;border-radius:18px}
+.chord-head b{font-size:12px;letter-spacing:1px}
+.chord-grid{gap:9px}
+.chord-chip{min-width:86px;padding:12px 14px;border-radius:12px}
+.chord-chip b{font-size:17px}
+.track{border-radius:14px;overflow:hidden;border:1px solid #34283f;background:#0b0913}
+.karaoke-reading{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid #30253b;border-radius:14px;background:#120e1a}
+.karaoke-reading b{font-size:12px;letter-spacing:.5px}
+.karaoke-reading span{font-size:12px;line-height:1.6;color:#b9aec8}
+@media(max-width:600px){
+ .ai-stems-panel{padding:15px}
+ .stem-mixer-head{align-items:flex-start;flex-direction:column;gap:5px}
+ .stem-master{display:grid;grid-template-columns:1fr auto;padding:12px}
+ .stem-master button{min-width:0;grid-column:1/-1;width:100%}
+ .stem-master input{width:100%;grid-column:1}
+ .stem-time{grid-column:2;grid-row:2}
+ .ai-stems-list{padding:4px 8px}
+ .ai-stem{grid-template-columns:1fr auto;gap:9px;padding:14px 5px}
+ .stem-volume{grid-column:1/-1;grid-row:2;font-size:9px}
+ .stem-actions{grid-column:2;grid-row:1}
+ .stem-mute,.stem-vocal-action{padding:8px 9px;min-width:0}
+ .chord-panel{padding:15px}
+}
+
+
+.chord-timeline{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 10px;scrollbar-width:thin}
+.chord-timeline .chord-chip{flex-shrink:0;min-width:92px;text-align:left;background:linear-gradient(145deg,#2a1e39,#191322);border-color:#5b4372}
+.chord-timeline .chord-chip small{font-variant-numeric:tabular-nums;color:#c0b2d0}
+
+/* KARAOKE MAP — redesigned empty state and readable workspace */
+.karaoke-track{
+  height:330px;
+  min-height:260px;
+  position:relative;
+  isolation:isolate;
+  border:1px solid #443453;
+  border-radius:18px;
+  padding:0;
+  overflow:hidden;
+  background:
+    linear-gradient(rgba(180,150,220,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(180,150,220,.055) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 48%,rgba(116,73,165,.13),transparent 58%),
+    #0b0912;
+  background-size:34px 34px,34px 34px,auto,auto;
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 12px 32px #0004;
+}
+.karaoke-track canvas{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:100%;
+  margin:0;
+  border:0;
+  border-radius:0;
+  background:transparent!important;
+}
+.karaoke-empty{
+  position:absolute;
+  z-index:2;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  text-align:center;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(11,9,18,.2),rgba(11,9,18,.04) 68%);
+}
+.karaoke-empty-mark{
+  height:44px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin-bottom:18px;
+  opacity:.88;
+}
+.karaoke-empty-mark span{
+  display:block;
+  width:4px;
+  border-radius:8px;
+  background:linear-gradient(180deg,#d4b8ff,#8e5bd0);
+  box-shadow:0 0 14px #a879ff55;
+}
+.karaoke-empty-mark span:nth-child(1),.karaoke-empty-mark span:nth-child(7){height:13px;opacity:.5}
+.karaoke-empty-mark span:nth-child(2),.karaoke-empty-mark span:nth-child(6){height:25px;opacity:.7}
+.karaoke-empty-mark span:nth-child(3),.karaoke-empty-mark span:nth-child(5){height:36px}
+.karaoke-empty-mark span:nth-child(4){height:44px}
+.karaoke-empty-title{
+  color:#f1e9ff;
+  font-size:clamp(17px,2.2vw,21px);
+  font-weight:750;
+  letter-spacing:-.025em;
+}
+.karaoke-empty p{
+  max-width:370px;
+  margin:9px 0 18px;
+  color:#a99fb9;
+  font-size:12px;
+  line-height:1.6;
+}
+.karaoke-empty-cta{
+  pointer-events:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:40px;
+  padding:0 17px;
+  border:1px solid #a77cda88;
+  border-radius:10px;
+  color:#f3eaff;
+  background:linear-gradient(120deg,#5b3b7eaa,#352348dd);
+  box-shadow:0 6px 22px #8f5bd522,inset 0 1px #ffffff12;
+  font-size:12px;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.karaoke-empty-cta:hover{
+  transform:translateY(-1px);
+  border-color:#c3a0f4;
+  background:linear-gradient(120deg,#714b99,#49305f);
+}
+.karaoke-empty-hint{
+  margin-top:10px;
+  color:#71677f;
+  font-size:10px;
+  letter-spacing:.03em;
+}
+.karaoke-track .playhead{z-index:3;top:0;bottom:0}
+.karaoke-legend{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  flex-wrap:wrap;
+  margin:12px 3px 0;
+  color:#9f95ae;
+  font-size:11px;
+}
+@media(max-width:600px){
+  .karaoke-track{height:275px;min-height:245px;border-radius:15px}
+  .karaoke-empty{padding:18px}
+  .karaoke-empty p{max-width:290px;font-size:11px}
+}
+
+
+
+/* BOYBAND LAB — translucent reference-inspired interface.
+   Preserve the original ambient scene and background artwork. */
+:root{
+  --glass-bg:rgba(22,17,34,.58);
+  --glass-bg-strong:rgba(17,13,27,.78);
+  --glass-border:rgba(190,157,239,.22);
+  --glass-highlight:rgba(255,255,255,.075);
+  --glass-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px var(--glass-highlight);
+}
+body{background-color:transparent}
+.shell{position:relative;z-index:1}
+.panel,.home-player,.song,.tabs,.search,.ai-stems-panel,.chord-panel{
+  background:linear-gradient(145deg,rgba(37,27,53,.66),rgba(14,11,23,.70))!important;
+  border:1px solid var(--glass-border)!important;
+  box-shadow:var(--glass-shadow),0 12px 36px rgba(0,0,0,.18)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+.panel{border-radius:20px}
+.song{border-radius:17px}
+.song:hover,.panel:focus-within{
+  border-color:rgba(195,158,255,.48)!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 26px rgba(157,105,235,.10),inset 0 1px rgba(255,255,255,.09)!important;
+}
+.tabs{background:rgba(15,11,24,.46)!important;border-radius:16px}
+.tab{border-radius:11px}
+.tab.active{background:linear-gradient(135deg,rgba(167,125,231,.28),rgba(87,58,125,.34))!important;border-color:rgba(196,162,244,.32)!important}
+.search{background:rgba(17,13,27,.55)!important}
+.home-player{background:linear-gradient(115deg,rgba(42,30,61,.72),rgba(17,13,26,.76))!important}
+.hero{
+  background:
+    linear-gradient(100deg,rgba(13,11,20,.70) 0%,rgba(13,11,20,.48) 45%,rgba(13,11,20,.16) 100%),
+    radial-gradient(ellipse at 80% 48%,rgba(126,77,190,.30),transparent 44%),
+    rgba(13,11,20,.24)!important;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+.status,.tab,.song button,.player-controls button,.secondary{
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.primary,.studio-cta,.filelabel,.actions button:not(.secondary){
+  border:1px solid rgba(226,205,255,.35);
+  box-shadow:0 8px 26px rgba(140,91,213,.27),inset 0 1px rgba(255,255,255,.30);
+}
+.karaoke-track{
+  height:clamp(350px,48vw,510px)!important;
+  min-height:350px!important;
+  border:1px solid rgba(197,160,246,.34)!important;
+  border-radius:20px!important;
+  background:
+    linear-gradient(rgba(196,166,235,.065) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(196,166,235,.065) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 45%,rgba(133,86,188,.20),transparent 66%),
+    linear-gradient(145deg,rgba(22,16,34,.70),rgba(9,7,16,.76))!important;
+  background-size:36px 36px,36px 36px,auto,auto!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 18px 48px rgba(0,0,0,.22)!important;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.karaoke-track canvas{filter:drop-shadow(0 0 8px rgba(170,120,255,.12))}
+.karaoke-empty{background:radial-gradient(ellipse at center,rgba(18,12,29,.28),rgba(11,9,18,.04) 72%)}
+.karaoke-empty-cta{background:linear-gradient(120deg,rgba(111,75,151,.76),rgba(58,38,83,.78));border-color:rgba(204,171,250,.55)}
+.karaoke-legend,.karaoke-reading{color:#c0b4d2}
+.karaoke-reading{padding:14px 16px;border:1px solid rgba(190,157,239,.18);border-radius:14px;background:rgba(19,14,29,.42);backdrop-filter:blur(14px)}
+.ai-stems-panel{border-radius:17px;padding:18px}
+.ai-stems-button,.stem-master button{border-radius:10px}
+.chord-panel{border-radius:17px}
+input,select,textarea{
+  background-color:rgba(12,9,20,.62)!important;
+  border-color:rgba(190,157,239,.24)!important;
+}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px) scale(.99)}
+@media(max-width:600px){
+  .shell{padding-left:15px;padding-right:15px}
+  .panel{border-radius:16px}
+  .karaoke-track{height:390px!important;min-height:330px!important;border-radius:16px!important}
+  .karaoke-reading{font-size:11px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.song{transition:none!important}
+}
+
+
+
+/* BOYBAND LAB — VOCAL WORKSPACE REDESIGN */
+#karaoke > .panel{
+  padding:clamp(16px,2.4vw,30px);
+  background:linear-gradient(155deg,rgba(24,19,37,.96),rgba(10,9,16,.98));
+  border:1px solid rgba(177,143,225,.24);
+  box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035);
+}
+#karaoke .paneltitle{
+  margin-bottom:18px;
+  align-items:center;
+}
+#karaoke .paneltitle b{
+  font-size:12px;
+  letter-spacing:2px;
+}
+#karaoke .paneltitle .tiny{
+  padding:7px 10px;
+  border:1px solid #55436b;
+  border-radius:999px;
+  color:#c8afe9;
+  background:#1b1528;
+  letter-spacing:1.4px;
+  font-size:9px;
+}
+.karaoke-intro{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 16px;
+}
+.karaoke-step{
+  min-width:0;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  padding:13px;
+  border:1px solid #30283e;
+  border-radius:13px;
+  background:rgba(255,255,255,.025);
+}
+.karaoke-step>span{
+  flex:0 0 25px;
+  display:grid;
+  place-items:center;
+  height:25px;
+  border-radius:8px;
+  color:#d5b9ff;
+  background:#38264f;
+  font-size:10px;
+  font-weight:800;
+}
+.karaoke-step b{display:block;font-size:11px;line-height:1.35}
+.karaoke-step small{display:block;margin-top:5px;color:#a79bb8;font-size:10px;line-height:1.45}
+.karaoke-hint{
+  margin:0 0 18px;
+  padding:11px 13px;
+  border-left:2px solid #9870cb;
+  background:rgba(153,112,203,.07);
+  border-radius:0 9px 9px 0;
+  color:#bdb1cb;
+}
+#karaoke label.filelabel{
+  display:inline-flex!important;
+  align-items:center;
+  gap:9px;
+  margin:0 0 10px!important;
+  border-radius:11px;
+  padding:12px 17px;
+}
+#fileName{display:inline-block;margin-left:10px;color:#b9adc9}
+#karaoke .actions{margin:12px 0 18px}
+#karaoke .track.karaoke-track{
+  height:clamp(330px,43vw,460px);
+  margin:12px 0 13px;
+  padding:0;
+  border:1px solid #403451;
+  border-radius:17px;
+  background:
+    linear-gradient(rgba(177,143,225,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,143,225,.035) 1px,transparent 1px),
+    linear-gradient(145deg,#100d19,#09080f);
+  background-size:100% 34px,72px 100%,auto;
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 12px 34px #0005;
+}
+#karaoke .track.karaoke-track canvas{
+  height:100%;
+  border-radius:16px;
+}
+.karaoke-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  padding:0 3px;
+  color:#b9afc8;
+  font-size:10px;
+}
+.karaoke-reading{
+  display:grid;
+  grid-template-columns:130px minmax(0,1fr);
+  gap:12px;
+  margin-top:15px;
+  padding:13px 15px;
+  border:1px solid #30283e;
+  border-radius:12px;
+  background:#100e18;
+}
+.karaoke-reading b{
+  color:#d9c5f3;
+  font-size:11px;
+  letter-spacing:.5px;
+}
+.karaoke-reading span{
+  color:#a99fb6;
+  font-size:11px;
+  line-height:1.55;
+}
+#chordPanel{
+  margin-top:20px;
+  border-color:#342a43;
+  background:rgba(13,11,19,.72);
+}
+.ai-stems-panel{
+  margin:15px 0;
+  padding:15px;
+  border:1px solid #342a43;
+  border-radius:14px;
+  background:rgba(12,10,18,.62);
+}
+.ai-stems-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-stems-title b{font-size:10px;letter-spacing:1.5px}
+.ai-stems-copy{max-width:780px;color:#a99fb6;font-size:11px;line-height:1.55}
+@media(max-width:680px){
+  .karaoke-intro{grid-template-columns:1fr;gap:7px}
+  .karaoke-step{padding:10px}
+  #fileName{display:block;margin:0 0 4px}
+  #karaoke .track.karaoke-track{height:350px}
+  .karaoke-reading{grid-template-columns:1fr;gap:6px}
+}
+
 </style>
 </head>
 
@@ -1295,7 +1730,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
       <div class="karaoke-step"><span>02</span><div><b>Карта строится автоматически</b><small>Для песни — кнопка ♫ у плеера. Для файла — сразу после выбора</small></div></div>
       <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше оценённая нота, левее = раньше по времени</small></div></div>
     </div>
-    <p class="tiny karaoke-hint">Важно: сейчас анализируется общий звук записи. Инструменты могут влиять на линию — это ориентир, а не гарантированно чистая вокальная партия.</p>
+    <p class="tiny karaoke-hint">Важно: текущая карта показывает оценку высоты общего микса. Инструменты могут влиять на результат; точная мелодия отдельного вокала появится после подключения и проверки вокального разделения.</p>
 
     <label class="filelabel" for="audioFile" style="display:inline-block;margin:8px 0">
       Выбрать аудиофайл
@@ -1304,6 +1739,22 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     <input id="audioFile" type="file" accept="audio/*">
 
     <div id="fileName" class="tiny">Файл не выбран</div>
+<div class="ai-stems-panel">
+  <div class="ai-stems-title"><b>AI SOURCE SEPARATION</b><span class="tiny">4 STEMS</span></div>
+  <p class="ai-stems-copy">Отделить вокал, ударные, бас и остальные инструменты из своего файла или 30-секундного превью. Отправка в StemConsole — только после подтверждения. Бесплатный тариф: 5 разделений в месяц; для скачивания и сохранения нужен аккаунт.</p>
+  <button class="ai-stems-button" id="aiSplitButton" disabled>✦ Разделить песню на дорожки</button>
+  <div class="ai-stems-status" id="aiStemsStatus" aria-live="polite">Сначала выбери аудиофайл.</div>
+  <div class="stem-mixer hidden" id="stemMixer">
+    <div class="stem-mixer-head"><strong>МИКШЕР · 4 ОТДЕЛЬНЫЕ ЧАСТИ</strong><span class="tiny">Все дорожки идут синхронно. Меняй громкость или отключай ненужные.</span></div>
+    <div class="stem-master">
+      <button type="button" id="stemMasterPlay" disabled>▶ Слушать всё</button>
+      <input type="range" id="stemSeek" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
+      <span class="stem-time" id="stemTime">0:00 / 0:00</span>
+    </div>
+    <div class="ai-stems-list" id="aiStemsList"></div>
+  </div>
+  <div class="tiny" style="margin-top:10px">Обработка выполняется на серверах StemConsole. Сервис сообщает, что не использует аудио для обучения; файлы бесплатного аккаунта хранятся до 30 дней. <a href="https://stemconsole.ai/terms/" target="_blank" rel="noopener">Условия и хранение данных</a>.</div>
+</div>
 
     <div class="actions">
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
@@ -1311,19 +1762,32 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <audio id="audioPlayer" controls style="display:none"></audio>
 
-    <div class="track">
+    <div class="track karaoke-track">
       <canvas id="karaokeCanvas" width="1000" height="340"></canvas>
+      <div class="karaoke-empty" id="karaokeEmpty">
+        <div class="karaoke-empty-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <div class="karaoke-empty-title">Карта мелодии появится здесь</div>
+        <p>Выбери аудио, чтобы построить предварительную карту высоты звука.</p>
+        <label class="karaoke-empty-cta" for="audioFile">＋ Выбрать аудиофайл</label>
+        <span class="karaoke-empty-hint">Поддерживаются аудиофайлы с устройства</span>
+      </div>
       <div class="playhead" id="playhead"></div>
     </div>
 
     <div class="karaoke-legend">
-      <span><i class="legend-line"></i> Запись · ориентир</span>
+      <span><i class="legend-line"></i> Аудио · предварительный анализ</span>
       <span><i class="legend-head"></i> Текущая позиция</span>
     </div>
     <div class="karaoke-reading">
       <b>Как читать карту</b>
-      <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
+      <span>По вертикали расположена высота звука, по горизонтали — время. Полосы показывают участки, где алгоритм оценил одну высоту. Сейчас это анализ микса, а не подтверждённая партия вокалиста.</span>
     </div>
+
+<div class="chord-panel" id="chordPanel">
+  <div class="chord-head"><b>ПРЕДПОЛАГАЕМЫЕ АККОРДЫ</b><span class="tiny" id="chordConfidence">ОЖИДАНИЕ</span></div>
+  <div class="chord-grid" id="chordGrid"><div class="chord-empty">После анализа здесь появится предполагаемая последовательность аккордов.</div></div>
+  <p class="tiny" style="margin:12px 0 0">Аккорды оцениваются по спектру всей записи. Это автоматическая оценка гармонии, а не гарантированно точная партитура.</p>
+</div>
     <p class="tiny" id="karaokeStatus" aria-live="polite">
       Пока карты нет. Выбери аудиофайл или нажми ♫ рядом с кнопкой воспроизведения песни.
     </p>
@@ -1375,6 +1839,9 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     playerIndex = index;
     const track = playerQueue[playerIndex];
     currentPreviewTrack = track;
+    selectedAudioFile = null;
+    $('aiSplitButton').disabled = false;
+    $('aiStemsStatus').textContent = 'Доступно превью песни. AI получит только короткий фрагмент.';
     
     $('previewBox').classList.remove('hidden');
     $('playerTitle').textContent = track.trackName || 'Без названия';
@@ -2553,6 +3020,102 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   let analysisRunId = 0;
   let analyzedDuration = 0;
 
+  let chordSegments = [];
+
+  function fft(real, imag) {
+    const n = real.length;
+    for (let i=1,j=0;i<n;i++) {
+      let bit=n>>1;
+      for (;j&bit;bit>>=1) j^=bit;
+      j^=bit;
+      if(i<j){let t=real[i];real[i]=real[j];real[j]=t;t=imag[i];imag[i]=imag[j];imag[j]=t;}
+    }
+    for(let len=2;len<=n;len<<=1){
+      const angle=-2*Math.PI/len, wr0=Math.cos(angle), wi0=Math.sin(angle);
+      for(let i=0;i<n;i+=len){
+        let wr=1,wi=0;
+        for(let j=0;j<len/2;j++){
+          const a=i+j,b=a+len/2;
+          const vr=real[b]*wr-imag[b]*wi, vi=real[b]*wi+imag[b]*wr;
+          const ur=real[a],ui=imag[a];
+          real[a]=ur+vr;imag[a]=ui+vi;real[b]=ur-vr;imag[b]=ui-vi;
+          const next=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=next;
+        }
+      }
+    }
+  }
+
+  async function estimateChordProgression(buffer,runId){
+    const size=4096,hop=8192,sr=buffer.sampleRate;
+    const channels=Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+    const templates=[];
+    for(let root=0;root<12;root++){
+      templates.push({name:names[root],root,tones:[0,4,7]});
+      templates.push({name:names[root]+'m',root,tones:[0,3,7]});
+      templates.push({name:names[root]+'7',root,tones:[0,4,7,10]});
+      templates.push({name:names[root]+'maj7',root,tones:[0,4,7,11]});
+    }
+    const frames=[],total=Math.max(0,Math.floor((buffer.length-size)/hop)+1);
+    for(let start=0,index=0;start+size<=buffer.length;start+=hop,index++){
+      if(runId!==analysisRunId)return [];
+      const re=new Float64Array(size),im=new Float64Array(size);
+      for(let i=0;i<size;i++){
+        let sample=0;
+        for(const channel of channels)sample+=channel[start+i]||0;
+        re[i]=sample/Math.max(1,channels.length)*(.5-.5*Math.cos(2*Math.PI*i/(size-1)));
+      }
+      fft(re,im);
+      const chroma=new Float64Array(12);
+      for(let bin=2;bin<size/2;bin++){
+        const hz=bin*sr/size;
+        if(hz<65||hz>1100)continue;
+        const midi=69+12*Math.log2(hz/440),pc=((Math.round(midi)%12)+12)%12;
+        chroma[pc]+=Math.hypot(re[bin],im[bin])/(1+Math.sqrt(hz/220));
+      }
+      const norm=Math.sqrt(chroma.reduce((sum,v)=>sum+v*v,0));
+      let best='—',bestScore=0;
+      if(norm>1e-8)for(const chord of templates){
+        let dot=0,tn=0;
+        for(let pc=0;pc<12;pc++){
+          const weight=chord.tones.includes((pc-chord.root+12)%12)?1:.12;
+          dot+=chroma[pc]*weight;tn+=weight*weight;
+        }
+        const score=dot/(norm*Math.sqrt(tn));
+        if(score>bestScore){bestScore=score;best=chord.name;}
+      }
+      frames.push({t:start/sr,name:bestScore>.48?best:'—',confidence:bestScore});
+      if(index%8===7){
+        $('karaokeStatus').textContent='Определяю гармонию… '+Math.min(99,Math.round((index+1)/Math.max(1,total)*100))+'%';
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+      }
+    }
+    const result=[],frameSeconds=hop/sr;
+    for(const frame of frames){
+      const last=result[result.length-1];
+      if(last&&last.name===frame.name&&frame.t-last.end<=frameSeconds*1.6){
+        last.end=frame.t;last.confidence=(last.confidence+frame.confidence)/2;
+      }else result.push({name:frame.name,start:frame.t,end:frame.t,confidence:frame.confidence});
+    }
+    return result.filter(item=>item.name!=='—'&&item.end-item.start>=.18);
+  }
+
+  function renderChordProgression(){
+    const grid=$('chordGrid'),label=$('chordConfidence');
+    grid.classList.add('chord-timeline');
+    if(!chordSegments.length){
+      grid.innerHTML='<div class="chord-empty">Пока нет достаточно уверенной оценки. Попробуй полный файл или более чистую запись.</div>';
+      label.textContent='НЕТ УВЕРЕННОЙ ОЦЕНКИ';return;
+    }
+    const total=Math.max(.5,chordSegments[chordSegments.length-1].end);
+    grid.innerHTML=chordSegments.map(item=>{
+      const duration=Math.max(.2,item.end-item.start);
+      const width=Math.max(92,Math.min(260,92+duration*18));
+      return '<div class="chord-chip" style="flex:0 0 '+width+'px"><b>'+item.name+'</b><small>'+formatTime(item.start)+'–'+formatTime(item.end)+'</small></div>';
+    }).join('');
+    const avg=chordSegments.reduce((sum,item)=>sum+item.confidence,0)/chordSegments.length;
+    label.textContent='ОЦЕНКА '+Math.round(avg*100)+'% · '+formatTime(total);
+  }
+
   async function analyzeAudioBuffer(audioBuffer, runId) {
     const targetRate = 16000;
     const ratio = audioBuffer.sampleRate / targetRate;
@@ -2589,6 +3152,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       }
     }
     if (runId !== analysisRunId) return null;
+    chordSegments = await estimateChordProgression(audioBuffer, runId);
+    if (runId !== analysisRunId) return null;
+    renderChordProgression();
     analyzedDuration = audioBuffer.duration;
     return result;
   }
@@ -2597,7 +3163,11 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     if (!track || !track.previewUrl) return;
     const runId = ++analysisRunId;
     currentPreviewTrack = track;
+    selectedAudioFile = null;
+    $('aiSplitButton').disabled = false;
     points = [];
+    chordSegments = [];
+    renderChordProgression();
     analyzedDuration = 0;
     $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
     show('karaoke');
@@ -2630,7 +3200,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       $('playAudio').textContent = '▶ Слушать превью';
       drawK();
       $('karaokeStatus').textContent =
-        'Готово: приблизительная карта высоты общего микса за ' +
+        'Готово: карта высоты общего микса и оценка аккордов за ' +
         Math.round(analyzedDuration) + ' сек. Это не выделенная вокальная партия и не точная нотная транскрипция.';
       player.play().catch(() => {
         $('karaokeStatus').textContent += ' Нажми «Слушать превью», чтобы начать воспроизведение.';
@@ -2644,10 +3214,15 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
   }
 
+  let selectedAudioFile = null;
   fi.onchange = () => {
     const f = fi.files && fi.files[0];
     if (!f) return;
     currentPreviewTrack = null;
+    selectedAudioFile = f;
+    $('aiSplitButton').disabled = false;
+    $('aiStemsList').replaceChildren();
+    $('aiStemsStatus').textContent = 'Готов к разделению.';
     analysisRunId++;
 
     if (url) URL.revokeObjectURL(url);
@@ -2661,6 +3236,190 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     $('karaokeStatus').textContent = 'Файл выбран. Автоматически строю карту…';
     analyzeLocalFile(f);
   };
+
+
+  async function analyzeSeparatedVocal(src) {
+    const status = $('aiStemsStatus');
+    status.textContent = 'Загружаю выделенный вокал для анализа нот…';
+    try {
+      const response = await fetch(src);
+      if (!response.ok) throw new Error('Не удалось получить вокальную дорожку.');
+      const blob = await response.blob();
+      const vocalFile = new File([blob], 'isolated-vocals.mp3', { type: blob.type || 'audio/mpeg' });
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(vocalFile);
+      player.src = url;
+      player.style.display = 'block';
+      $('fileName').textContent = 'Выделенный вокал';
+      await analyzeLocalFile(vocalFile);
+      status.textContent = 'Вокал выделен AI. Карта высоты строится отдельно для вокальной дорожки.';
+    } catch (error) {
+      status.textContent = (error.message || 'Не удалось загрузить вокал.') + ' Возможно, сервис не разрешает чтение дорожки из браузера.';
+    }
+  }
+
+  function getUploadParts(payload) {
+    const list = payload.parts || payload.upload_parts || payload.upload_urls || payload.urls;
+    if (!Array.isArray(list)) return [];
+    return list.map((part,index)=>({
+      n:Number((part && (part.n || part.part_number || part.partNumber || part.number)) || index+1),
+      url:typeof part==='string'?part:(part && (part.upload_url || part.url || part.signed_url || part.presigned_url))
+    })).filter(part=>Number.isInteger(part.n)&&part.n>0&&typeof part.url==='string');
+  }
+
+  let stemPlayers = [];
+  let stemMasterDuration = 0;
+  let stemSeekDragging = false;
+
+  function formatStemTime(value) {
+    const n=Math.max(0,Math.floor(Number(value)||0));
+    return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  }
+
+  function syncStemTransport() {
+    const first=stemPlayers[0];
+    if(!first)return;
+    const current=first.currentTime||0;
+    const duration=stemMasterDuration||first.duration||0;
+    $('stemSeek').value=duration?Math.round(current/duration*1000):0;
+    $('stemTime').textContent=formatStemTime(current)+' / '+formatStemTime(duration);
+    const playing=stemPlayers.some(item=>!item.audio.paused);
+    $('stemMasterPlay').textContent=playing?'Ⅱ Пауза':'▶ Слушать всё';
+  }
+
+  async function toggleStemPlayback() {
+    if(!stemPlayers.length)return;
+    const shouldPause=stemPlayers.some(item=>!item.audio.paused);
+    if(shouldPause){
+      stemPlayers.forEach(item=>item.audio.pause());
+      syncStemTransport();
+      return;
+    }
+    const first=stemPlayers[0].audio;
+    const startAt=Number.isFinite(first.currentTime)?first.currentTime:0;
+    stemPlayers.forEach(item=>{
+      try{item.audio.currentTime=startAt;}catch(_){}
+    });
+    const results=await Promise.allSettled(stemPlayers.map(item=>item.audio.play()));
+    if(results.every(result=>result.status==='rejected')){
+      $('aiStemsStatus').textContent='Браузер не разрешил воспроизведение. Нажми «Слушать всё» ещё раз.';
+    }
+    syncStemTransport();
+  }
+
+  function showStemResults(payload) {
+    const list=$('aiStemsList');list.replaceChildren();
+    stemPlayers=[];
+    $('stemMixer').classList.add('hidden');
+    let stems=payload.stems||payload.tracks||[];
+    if(!Array.isArray(stems)&&stems&&typeof stems==='object'){
+      stems=Object.entries(stems).map(([name,value])=>typeof value==='string'?{name,mp3_url:value}:{name,...(value||{})});
+    }
+    const labels={vocals:'Вокал',vocal:'Вокал',drums:'Ударные',bass:'Бас',other:'Остальные инструменты',guitar:'Гитара',piano:'Клавиши',instrumental:'Инструментал'};
+    const symbols={vocals:'◉',vocal:'◉',drums:'▦',bass:'〰',other:'✧',guitar:'⌁',piano:'▤',instrumental:'✦'};
+    for(const stem of stems){
+      const name=String(stem.name||stem.label||stem.instrument||stem.type||'Дорожка').toLowerCase();
+      const src=stem.mp3_url||stem.preview_url||stem.url||stem.download_url||stem.audio_url;
+      if(typeof src!=='string'||!/^https:\/\//i.test(src))continue;
+      const card=document.createElement('div');card.className='ai-stem';
+      const nameBox=document.createElement('div');nameBox.className='ai-stem-name';
+      const dot=document.createElement('span');dot.className='ai-stem-dot';dot.textContent=symbols[name]||'♪';
+      const title=document.createElement('b');title.textContent=labels[name]||name.charAt(0).toUpperCase()+name.slice(1);
+      nameBox.append(dot,title);
+      const audio=document.createElement('audio');audio.preload='none';audio.src=src;
+      audio.addEventListener('loadedmetadata',()=>{
+        stemMasterDuration=Math.max(stemMasterDuration,Number(audio.duration)||0);
+        syncStemTransport();
+      });
+      audio.addEventListener('timeupdate',()=>{if(!stemSeekDragging&&stemPlayers[0]&&stemPlayers[0].audio===audio)syncStemTransport();});
+      audio.addEventListener('ended',syncStemTransport);
+      const volumeBox=document.createElement('label');volumeBox.className='stem-volume';
+      const volumeText=document.createElement('span');volumeText.textContent='ГРОМКОСТЬ';
+      const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.01';volume.value='1';volume.setAttribute('aria-label','Громкость: '+(labels[name]||name));
+      volume.addEventListener('input',()=>{audio.volume=Number(volume.value);});
+      volumeBox.append(volumeText,volume);
+      const actions=document.createElement('div');actions.className='stem-actions';
+      const mute=document.createElement('button');mute.type='button';mute.className='stem-mute';mute.textContent='Выкл. звук';mute.setAttribute('aria-label','Отключить звук дорожки');mute.setAttribute('aria-pressed','false');
+      mute.onclick=()=>{audio.muted=!audio.muted;mute.setAttribute('aria-pressed',String(audio.muted));mute.textContent=audio.muted?'Включить':'Выкл. звук';mute.setAttribute('aria-label',audio.muted?'Включить звук дорожки':'Отключить звук дорожки');};
+      actions.append(mute);
+      if(name==='vocals'||name==='vocal'){
+        const notesButton=document.createElement('button');notesButton.className='stem-vocal-action';notesButton.type='button';
+        notesButton.textContent='Ноты';notesButton.title='Разобрать ноты вокала';
+        notesButton.onclick=()=>analyzeSeparatedVocal(src);actions.append(notesButton);
+      }
+      card.append(nameBox,volumeBox,actions);
+      list.append(card);
+      stemPlayers.push({audio,name});
+    }
+    if(!stemPlayers.length){$('aiStemsStatus').textContent='Разделение завершилось, но сервис не вернул распознаваемые ссылки на дорожки.';return false;}
+    $('stemMixer').classList.remove('hidden');
+    $('stemMasterPlay').disabled=false;
+    $('stemMasterPlay').onclick=toggleStemPlayback;
+    $('stemSeek').oninput=()=>{
+      stemSeekDragging=true;
+      const duration=stemMasterDuration||0;
+      const current=duration*Number($('stemSeek').value)/1000;
+      stemPlayers.forEach(item=>{try{item.audio.currentTime=current;}catch(_){}});
+      $('stemTime').textContent=formatStemTime(current)+' / '+formatStemTime(duration);
+    };
+    $('stemSeek').onchange=()=>{stemSeekDragging=false;syncStemTransport();};
+    $('aiStemsStatus').textContent='Готово. «Слушать всё» запускает дорожки вместе; громкость и отключение звука настраиваются отдельно.';
+    syncStemTransport();return true;
+  }
+
+  async function splitSelectedAudioWithAI() {
+    let file=selectedAudioFile;
+    if(!file&&currentPreviewTrack&&currentPreviewTrack.previewUrl){
+      $('aiStemsStatus').textContent='Загружаю короткое превью песни…';
+      try{
+        const previewResponse=await fetch('/api/preview?url='+encodeURIComponent(currentPreviewTrack.previewUrl));
+        if(!previewResponse.ok)throw new Error('Не удалось получить превью песни.');
+        const previewBlob=await previewResponse.blob();
+        file=new File([previewBlob],(currentPreviewTrack.trackName||'song-preview')+'.m4a',{type:previewBlob.type||'audio/mp4'});
+      }catch(error){$('aiStemsStatus').textContent=error.message||'Не удалось загрузить превью.';return;}
+    }
+    if(!file)return;
+    if(!window.confirm('Отправить файл «'+file.name+'» в StemConsole для AI-разделения? Аудио будет обработано на внешних серверах. Бесплатный тариф ограничен 5 разделениями в месяц; файлы аккаунта могут храниться до 30 дней. Продолжить?'))return;
+    const button=$('aiSplitButton'),status=$('aiStemsStatus');button.disabled=true;$('aiStemsList').replaceChildren();
+    try{
+      status.textContent='Подготавливаю защищённую загрузку…';
+      const initResponse=await fetch('/api/stems-upload',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({filename:file.name,size:file.size,model:'fast'})});
+      const init=await initResponse.json().catch(()=>({}));
+      if(!initResponse.ok)throw new Error(init.error||'Не удалось подготовить загрузку.');
+      const uploadParts=getUploadParts(init),token=init.upload_token||init.uploadToken||init.token;
+      if(!token||!uploadParts.length)throw new Error('Сервис вернул неполные данные загрузки.');
+      const chunkSize=10*1024*1024,completedParts=[];
+      for(let i=0;i<uploadParts.length;i++){
+        const part=uploadParts[i],blob=file.slice((part.n-1)*chunkSize,part.n*chunkSize);
+        if(!blob.size)throw new Error('Размер части файла не совпал с ответом сервиса.');
+        status.textContent='Загружаю аудио в StemConsole… '+Math.round(i/uploadParts.length*70)+'%';
+        const uploaded=await fetch(part.url,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:blob});
+        if(!uploaded.ok)throw new Error('Не удалось загрузить часть файла ('+uploaded.status+').');
+        const etag=uploaded.headers.get('ETag')||uploaded.headers.get('etag');
+        if(!etag)throw new Error('Хранилище не вернуло ETag. Попробуй другой браузер или файл.');
+        completedParts.push({n:part.n,etag});
+      }
+      status.textContent='Файл загружен. Запускаю AI-разделение…';
+      const completeResponse=await fetch('/api/stems-complete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({upload_token:token,parts:completedParts,filename:file.name,model:'fast',name:file.name})});
+      const complete=await completeResponse.json().catch(()=>({}));
+      if(!completeResponse.ok)throw new Error(complete.error||'Не удалось запустить разделение.');
+      const splitId=complete.id||complete.split_id||(complete.split&&complete.split.id);
+      if(!splitId)throw new Error('Сервис не вернул ID задачи разделения.');
+      for(let attempt=0;attempt<90;attempt++){
+        const wait=Math.max(2500,Math.min(10000,Number(complete.poll_after_seconds||4)*1000));
+        await new Promise(resolve=>setTimeout(resolve,wait));
+        const response=await fetch('/api/stems-status?id='+encodeURIComponent(splitId),{cache:'no-store'});
+        const result=await response.json().catch(()=>({}));
+        if(!response.ok)throw new Error(result.error||'Не удалось получить статус разделения.');
+        if(result.status==='done'||result.status==='complete'||result.status==='completed'){showStemResults(result);return;}
+        if(result.status==='failed'||result.error)throw new Error((result.error&&(result.error.message||result.error))||'AI не смог разделить этот файл.');
+        status.textContent='AI разделяет дорожки… '+(result.status||'обработка')+'. Это может занять пару минут.';
+      }
+      throw new Error('Разделение всё ещё выполняется. Попробуй обновить статус позже.');
+    }catch(error){status.textContent=error.message||'Не удалось выполнить AI-разделение.';}
+    finally{button.disabled=!(selectedAudioFile||(currentPreviewTrack&&currentPreviewTrack.previewUrl));}
+  }
+  $('aiSplitButton').onclick=splitSelectedAudioWithAI;
 
   $('playAudio').onclick = () => {
     musicPlayer.pause();
@@ -2695,6 +3454,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     if (!f) return;
     const runId = ++analysisRunId;
     points = [];
+    chordSegments = [];
+    renderChordProgression();
     analyzedDuration = 0;
     musicPlayer.pause();
     player.pause();
@@ -2711,7 +3472,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       $('karaokeStatus').textContent =
         'Готово: приблизительная карта высоты общего микса (' + points.length +
         ' точек, ' + Math.round(analyzedDuration) +
-        ' сек.). Это не выделенная вокальная партия и не точная нотная транскрипция.';
+        ' сек.). Мелодия пока не отделена от инструментов; аккорды — спектральная оценка.';
     } catch (e) {
       if (runId === analysisRunId) {
         $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
@@ -2733,154 +3494,123 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   function drawK() {
-    const w = kc.width;
-    const h = kc.height;
-    const left = 48;
-    const right = 12;
-    const top = 14;
-    const bottom = 12;
-    const usableH = h - top - bottom;
-
+    const w = kc.width, h = kc.height;
+    const left = 58, right = 16, top = 18, bottom = 25;
+    const plotW = w - left - right, plotH = h - top - bottom;
     kctx.clearRect(0, 0, w, h);
     kctx.fillStyle = '#0b0915';
     kctx.fillRect(0, 0, w, h);
 
     if (!points.length) {
-      kctx.fillStyle = '#8f829c';
-      kctx.font = '12px Inter, sans-serif';
-      kctx.fillText('Загрузи трек и нажми «Проанализировать»', left + 8, h / 2);
+      if ($('karaokeEmpty')) $('karaokeEmpty').classList.remove('hidden');
       return;
     }
+    if ($('karaokeEmpty')) $('karaokeEmpty').classList.add('hidden');
 
-    const lastPoint = points[points.length - 1];
-    const dur = Math.max(analyzedDuration, player.duration || 0, lastPoint.t || 0.1);
-    const valid = points
-      .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
-      .filter(p => Number.isFinite(p.t));
-    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
-    if (!notes.length) {
-      kctx.fillStyle = '#a99bb8';
-      kctx.font = '12px Inter, sans-serif';
-      kctx.fillText('Не удалось выделить устойчивые ноты из этого микса', left + 8, h / 2);
+    const duration = Math.max(analyzedDuration, points[points.length - 1].t || 0.1);
+    const raw = points.map(p => {
+      const n = p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null;
+      return { t:p.t, midi:n ? n.midi : null };
+    });
+
+    // Median smoothing removes one-frame pitch jumps before converting to note names.
+    const smoothed = raw.map((p,i) => {
+      const window = raw.slice(Math.max(0,i-2), Math.min(raw.length,i+3))
+        .map(v => v.midi).filter(Number.isFinite).sort((a,b)=>a-b);
+      return {t:p.t, midi:window.length >= 2 ? window[Math.floor(window.length/2)] : null};
+    });
+
+    // Bridge only very short unvoiced gaps; longer gaps remain visible as rests.
+    for(let i=1;i<smoothed.length-1;i++){
+      if(smoothed[i].midi===null && smoothed[i-1].midi!==null && smoothed[i+1].midi!==null &&
+         smoothed[i+1].t-smoothed[i-1].t<=0.14){
+        smoothed[i].midi=(smoothed[i-1].midi+smoothed[i+1].midi)/2;
+      }
+    }
+
+    const validMidi=smoothed.filter(p=>Number.isFinite(p.midi)).map(p=>p.midi);
+    if(!validMidi.length){
+      kctx.fillStyle='#b9abc9'; kctx.font='14px Inter,sans-serif';
+      kctx.fillText('Не удалось уверенно определить высоту голоса',left+12,h/2);
       return;
     }
+    const sorted=validMidi.slice().sort((a,b)=>a-b);
+    const median=sorted[Math.floor(sorted.length/2)];
+    const low=Math.max(28,Math.floor(Math.min(...validMidi,median-12))-1);
+    const high=Math.min(95,Math.ceil(Math.max(...validMidi,median+12))+1);
+    const span=Math.max(12,high-low);
+    const rowH=plotH/span;
+    const xAt=t=>left+Math.max(0,Math.min(1,t/duration))*plotW;
+    const yAt=m=>top+(high-m-.5)*rowH;
 
-    const sorted = notes.slice().sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    const low = Math.max(28, Math.min(...notes, median - 5) - 1);
-    const high = Math.min(95, Math.max(...notes, median + 5) + 1);
-    const span = Math.max(8, high - low);
-    const rowH = usableH / span;
-    const xAt = t => left + Math.max(0, Math.min(1, t / dur)) * (w - left - right);
-    const yAt = midi => top + (high - midi - 0.5) * rowH;
-
-    // Piano-roll style semitone lanes.
-    for (let midi = low; midi <= high; midi++) {
-      const y = yAt(midi);
-      const pitchClass = (midi % 12 + 12) % 12;
-      const isC = pitchClass === 0;
-      kctx.fillStyle = isC ? '#171126' : (midi % 2 ? '#0e0b18' : '#100d1b');
-      kctx.fillRect(left, y - rowH / 2, w - left - right, rowH);
-      kctx.strokeStyle = isC ? '#59416e' : '#29213a';
-      kctx.lineWidth = isC ? 1.2 : 0.6;
-      kctx.beginPath();
-      kctx.moveTo(left, y + rowH / 2);
-      kctx.lineTo(w - right, y + rowH / 2);
-      kctx.stroke();
-      if (isC || span < 25) {
-        kctx.fillStyle = '#a99bb8';
-        kctx.font = '10px Inter, sans-serif';
-        kctx.textAlign = 'right';
-        kctx.fillText(names[pitchClass] + (Math.floor(midi / 12) - 1), left - 7, y + 3);
+    // Piano-roll lanes with stronger octave and C-note guides.
+    for(let midi=low;midi<=high;midi++){
+      const pc=((midi%12)+12)%12, isC=pc===0;
+      const y=yAt(midi);
+      kctx.fillStyle=isC?'#21172f':(midi%2?'#100d19':'#0d0a16');
+      kctx.fillRect(left,y-rowH/2,plotW,rowH);
+      kctx.strokeStyle=isC?'#75538e':'#30263c';
+      kctx.lineWidth=isC?1.25:.65;
+      kctx.beginPath(); kctx.moveTo(left,y+rowH/2); kctx.lineTo(w-right,y+rowH/2); kctx.stroke();
+      if(isC || span<=25){
+        kctx.fillStyle=isC?'#d1b8ed':'#8e829b';
+        kctx.font='10px Inter,sans-serif'; kctx.textAlign='right';
+        kctx.fillText(names[pc]+(Math.floor(midi/12)-1),left-8,y+3);
       }
     }
 
-    // Merge adjacent frames into readable note bars.
-    const step = valid.length > 1 ? Math.max(0.035, valid[1].t - valid[0].t) : 0.08;
-    const smooth = [];
-    for (let i = 0; i < valid.length; i++) {
-      const current = valid[i];
-      const prev = valid[i - 1];
-      const next = valid[i + 1];
-      let midi = current.note ? current.note.rounded : null;
-      if (midi !== null && prev && next && prev.note && next.note &&
-          prev.note.rounded === next.note.rounded && Math.abs(prev.note.rounded - midi) === 1) {
-        midi = prev.note.rounded;
-      }
-      smooth.push({ t: current.t, midi });
-    }
-
-    let segment = null;
-    const segments = [];
-    for (const point of smooth) {
-      if (point.midi === null) {
-        if (segment) { segments.push(segment); segment = null; }
+    // Quantize after smoothing, then join consecutive frames into sustained note bars.
+    const step=smoothed.length>1?smoothed[1].t-smoothed[0].t:.032;
+    const quantized=smoothed.map(p=>({t:p.t,midi:Number.isFinite(p.midi)?Math.round(p.midi):null}));
+    const segments=[];
+    let current=null;
+    for(const p of quantized){
+      if(p.midi===null){
+        if(current){segments.push(current);current=null;}
         continue;
       }
-      if (segment && segment.midi === point.midi && point.t - segment.end <= step * 2.2) {
-        segment.end = point.t;
-      } else {
-        if (segment) segments.push(segment);
-        segment = { midi: point.midi, start: point.t, end: point.t };
+      if(current && current.midi===p.midi && p.t-current.end<=step*2.5){
+        current.end=p.t;
+        current.count++;
+      }else{
+        if(current)segments.push(current);
+        current={midi:p.midi,start:p.t,end:p.t,count:1};
       }
     }
-    if (segment) segments.push(segment);
+    if(current)segments.push(current);
 
-    for (const item of segments) {
-      if (item.midi < low || item.midi > high) continue;
-      const x1 = xAt(item.start);
-      const x2 = Math.max(x1 + 5, xAt(item.end + step));
-      const y = yAt(item.midi);
-      const bh = Math.max(7, Math.min(18, rowH * 0.76));
-      const pitchName = names[(item.midi % 12 + 12) % 12] + (Math.floor(item.midi / 12) - 1);
-      kctx.fillStyle = '#a45cff';
-      kctx.shadowColor = '#a45cff88';
-      kctx.shadowBlur = 9;
-      kctx.beginPath();
-      kctx.roundRect(x1, y - bh / 2, Math.max(5, x2 - x1), bh, 5);
-      kctx.fill();
-      kctx.shadowBlur = 0;
-      if (x2 - x1 > 29) {
-        kctx.fillStyle = '#fff';
-        kctx.font = '9px Inter, sans-serif';
-        kctx.textAlign = 'left';
-        kctx.fillText(pitchName, x1 + 5, y + 3);
+    const readable=segments.filter(n=>(n.end-n.start+step)>=0.11 && n.count>=2);
+    // Draw note-to-note jumps as a subtle connector, not a noisy pitch trace.
+    for(let i=1;i<readable.length;i++){
+      const a=readable[i-1],b=readable[i];
+      if(b.start-a.end<0.24 && a.midi!==b.midi){
+        kctx.strokeStyle='#c69aff66'; kctx.lineWidth=2;
+        kctx.beginPath(); kctx.moveTo(xAt(a.end+step),yAt(a.midi));
+        kctx.lineTo(xAt(b.start),yAt(b.midi)); kctx.stroke();
+      }
+    }
+    for(const n of readable){
+      if(n.midi<low||n.midi>high)continue;
+      const x=xAt(n.start), end=xAt(n.end+step), y=yAt(n.midi);
+      const width=Math.max(7,end-x), bh=Math.max(10,Math.min(19,rowH*.72));
+      const pc=((n.midi%12)+12)%12;
+      const noteName=names[pc]+(Math.floor(n.midi/12)-1);
+      kctx.fillStyle='#9b61df'; kctx.shadowColor='#a76aff77'; kctx.shadowBlur=8;
+      kctx.beginPath(); kctx.roundRect(x,y-bh/2,width,bh,5); kctx.fill();
+      kctx.shadowBlur=0;
+      if(width>26){
+        kctx.fillStyle='#fff'; kctx.font='bold 10px Inter,sans-serif';
+        kctx.textAlign='left'; kctx.fillText(noteName,x+6,y+3.5);
       }
     }
 
-    // Continuous pitch contour: connects detected notes so the melody is readable at a glance.
-    // Keep gaps where detection failed instead of drawing misleading jumps.
-    kctx.save();
-    kctx.lineCap = 'round';
-    kctx.lineJoin = 'round';
-    let drawing = false;
-    kctx.beginPath();
-    for (const point of smooth) {
-      if (point.midi === null || point.midi < low || point.midi > high) {
-        if (drawing) { kctx.strokeStyle = '#76e8c0'; kctx.lineWidth = 3.2; kctx.shadowColor = '#55e6bd'; kctx.shadowBlur = 12; kctx.stroke(); kctx.beginPath(); drawing = false; }
-        continue;
-      }
-      const x = xAt(point.t + step / 2);
-      const y = yAt(point.midi);
-      if (!drawing) { kctx.moveTo(x, y); drawing = true; }
-      else kctx.lineTo(x, y);
-    }
-    if (drawing) { kctx.strokeStyle = '#76e8c0'; kctx.lineWidth = 3.2; kctx.shadowColor = '#55e6bd'; kctx.shadowBlur = 12; kctx.stroke(); }
-    kctx.restore();
-
-    // Time grid.
-    kctx.strokeStyle = '#ffffff12';
-    kctx.fillStyle = '#8f829c';
-    kctx.font = '9px Inter, sans-serif';
-    kctx.textAlign = 'center';
-    const divisions = 5;
-    for (let i = 0; i <= divisions; i++) {
-      const x = left + (w - left - right) * i / divisions;
-      kctx.beginPath();
-      kctx.moveTo(x, top);
-      kctx.lineTo(x, h - bottom);
-      kctx.stroke();
-      kctx.fillText(formatTime(dur * i / divisions), x, h - 1);
+    // Time ruler.
+    kctx.strokeStyle='#ffffff18'; kctx.fillStyle='#9b90a9';
+    kctx.font='10px Inter,sans-serif'; kctx.textAlign='center';
+    for(let i=0;i<=5;i++){
+      const x=left+plotW*i/5;
+      kctx.beginPath();kctx.moveTo(x,top);kctx.lineTo(x,h-bottom);kctx.stroke();
+      kctx.fillText(formatTime(duration*i/5),x,h-5);
     }
   }
 
