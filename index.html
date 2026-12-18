@@ -1123,6 +1123,17 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .song.recommendation-card{min-height:150px}
 @media(max-width:600px){.song-card-actions{gap:6px}.song-card-actions .song-action{padding:8px 6px;font-size:11px}.song-card-actions .song-action span{font-size:10px}}
 
+
+.ai-stems-panel{margin-top:16px;padding:18px;border:1px solid #55406f;border-radius:16px;background:radial-gradient(ellipse at 90% 0%,#8d5ac21c,transparent 55%),linear-gradient(145deg,#171222,#0d0b13)}
+.ai-stems-panel .ai-stems-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.ai-stems-panel .ai-stems-copy{font-size:12px;color:#b9aec8;line-height:1.55;margin:8px 0 14px}
+.ai-stems-button{background:linear-gradient(115deg,#c0a0ff,#8756d0 58%,#6940a8)!important;color:#100b18!important;border:0!important}
+.ai-stems-button:disabled{opacity:.42}
+.ai-stems-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
+.ai-stem{padding:12px;border:1px solid #3b304b;border-radius:12px;background:#100d18;min-width:0}
+.ai-stem b{display:block;color:#e8dcf5;font-size:12px;margin-bottom:8px}
+.ai-stem audio{width:100%;height:34px}
+.ai-stems-status{font-size:12px;color:#bba9d4;line-height:1.5;margin-top:10px;min-height:18px}
 </style>
 </head>
 
@@ -1304,6 +1315,15 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     <input id="audioFile" type="file" accept="audio/*">
 
     <div id="fileName" class="tiny">Файл не выбран</div>
+
+<div class="ai-stems-panel">
+  <div class="ai-stems-title"><b>AI SOURCE SEPARATION</b><span class="tiny">4 STEMS</span></div>
+  <p class="ai-stems-copy">Отделить вокал, ударные, бас и остальные инструменты. Файл отправится в StemConsole только после твоего подтверждения. Бесплатный тариф: 5 разделений в месяц; для скачивания и сохранения нужен аккаунт.</p>
+  <button class="ai-stems-button" id="aiSplitButton" disabled>✦ Разделить песню на дорожки</button>
+  <div class="ai-stems-status" id="aiStemsStatus" aria-live="polite">Сначала выбери аудиофайл.</div>
+  <div class="ai-stems-list" id="aiStemsList"></div>
+  <div class="tiny" style="margin-top:10px">Обработка выполняется на серверах StemConsole. Сервис сообщает, что не использует аудио для обучения; файлы бесплатного аккаунта хранятся до 30 дней. <a href="https://stemconsole.ai/terms/" target="_blank" rel="noopener">Условия и хранение данных</a>.</div>
+</div>
 
     <div class="actions">
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
@@ -2644,10 +2664,15 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
   }
 
+  let selectedAudioFile = null;
   fi.onchange = () => {
     const f = fi.files && fi.files[0];
     if (!f) return;
     currentPreviewTrack = null;
+    selectedAudioFile = f;
+    $('aiSplitButton').disabled = false;
+    $('aiStemsList').replaceChildren();
+    $('aiStemsStatus').textContent = 'Готов к разделению.';
     analysisRunId++;
 
     if (url) URL.revokeObjectURL(url);
@@ -2661,6 +2686,126 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     $('karaokeStatus').textContent = 'Файл выбран. Автоматически строю карту…';
     analyzeLocalFile(f);
   };
+
+
+  function getUploadParts(payload) {
+    const list = payload.parts || payload.upload_parts || payload.upload_urls || payload.urls;
+    if (!Array.isArray(list)) return [];
+    return list.map((part, index) => ({
+      n: Number(part.n || part.part_number || part.partNumber || index + 1),
+      url: part.upload_url || part.url || part.signed_url || part.presigned_url
+    })).filter(part => Number.isInteger(part.n) && part.n > 0 && typeof part.url === 'string');
+  }
+
+  function showStemResults(payload) {
+    const list = $('aiStemsList');
+    list.replaceChildren();
+    let stems = payload.stems || payload.tracks || [];
+    if (!Array.isArray(stems) && stems && typeof stems === 'object') {
+      stems = Object.entries(stems).map(([name, value]) => typeof value === 'string'
+        ? { name, mp3_url: value }
+        : { name, ...(value || {}) });
+    }
+    const labels = { vocals:'Вокал', drums:'Ударные', bass:'Бас', other:'Остальные инструменты', guitar:'Гитара', piano:'Клавиши', instrumental:'Инструментал' };
+    let count = 0;
+    for (const stem of stems) {
+      const name = String(stem.name || stem.label || stem.instrument || stem.type || 'Дорожка').toLowerCase();
+      const src = stem.mp3_url || stem.preview_url || stem.url || stem.download_url || stem.audio_url;
+      if (typeof src !== 'string' || !/^https:\/\//i.test(src)) continue;
+      const card = document.createElement('div');
+      card.className = 'ai-stem';
+      const title = document.createElement('b');
+      title.textContent = labels[name] || name.charAt(0).toUpperCase() + name.slice(1);
+      const audio = document.createElement('audio');
+      audio.controls = true;
+      audio.preload = 'none';
+      audio.src = src;
+      card.append(title, audio);
+      list.append(card);
+      count++;
+    }
+    if (!count) {
+      $('aiStemsStatus').textContent = 'Разделение завершилось, но сервис не вернул распознаваемые ссылки на дорожки.';
+      return false;
+    }
+    $('aiStemsStatus').textContent = 'Готово: получено дорожек — ' + count + '. Можно слушать каждую отдельно.';
+    return true;
+  }
+
+  async function splitSelectedAudioWithAI() {
+    const file = selectedAudioFile;
+    if (!file) return;
+    const consent = window.confirm('Отправить файл «' + file.name + '» в StemConsole для AI-разделения? Аудио будет обработано на внешних серверах. Бесплатный тариф ограничен 5 разделениями в месяц; файлы аккаунта могут храниться до 30 дней. Продолжить?');
+    if (!consent) return;
+
+    const button = $('aiSplitButton');
+    const status = $('aiStemsStatus');
+    button.disabled = true;
+    $('aiStemsList').replaceChildren();
+    try {
+      status.textContent = 'Подготавливаю защищённую загрузку…';
+      const initResponse = await fetch('/api/stems-upload', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ filename: file.name, size: file.size, model: 'fast' })
+      });
+      const init = await initResponse.json().catch(() => ({}));
+      if (!initResponse.ok) throw new Error(init.error || 'Не удалось подготовить загрузку.');
+      const uploadParts = getUploadParts(init);
+      const token = init.upload_token || init.uploadToken || init.token;
+      if (!token || !uploadParts.length) throw new Error('Сервис вернул неполные данные загрузки.');
+
+      const chunkSize = 10 * 1024 * 1024;
+      const completedParts = [];
+      for (let i = 0; i < uploadParts.length; i++) {
+        const part = uploadParts[i];
+        const blob = file.slice((part.n - 1) * chunkSize, part.n * chunkSize);
+        if (!blob.size) throw new Error('Размер части файла не совпал с ответом сервиса.');
+        status.textContent = 'Загружаю аудио в StemConsole… ' + Math.round((i / uploadParts.length) * 70) + '%';
+        const uploaded = await fetch(part.url, {
+          method: 'PUT',
+          headers: { 'Content-Type': file.type || 'application/octet-stream' },
+          body: blob
+        });
+        if (!uploaded.ok) throw new Error('Не удалось загрузить часть файла (' + uploaded.status + ').');
+        const etag = uploaded.headers.get('ETag') || uploaded.headers.get('etag');
+        if (!etag) throw new Error('Хранилище не вернуло ETag. Попробуй другой браузер или файл.');
+        completedParts.push({ n: part.n, etag });
+      }
+
+      status.textContent = 'Файл загружен. Запускаю AI-разделение…';
+      const completeResponse = await fetch('/api/stems-complete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ upload_token: token, parts: completedParts, filename: file.name, model: 'fast', name: file.name })
+      });
+      const complete = await completeResponse.json().catch(() => ({}));
+      if (!completeResponse.ok) throw new Error(complete.error || 'Не удалось запустить разделение.');
+      const splitId = complete.id || complete.split_id || (complete.split && complete.split.id);
+      if (!splitId) throw new Error('Сервис не вернул ID задачи разделения.');
+
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const wait = Math.max(2500, Math.min(10000, Number(complete.poll_after_seconds || 4) * 1000));
+        await new Promise(resolve => setTimeout(resolve, wait));
+        const response = await fetch('/api/stems-status?id=' + encodeURIComponent(splitId), { cache: 'no-store' });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'Не удалось получить статус разделения.');
+        if (result.status === 'done' || result.status === 'complete' || result.status === 'completed') {
+          showStemResults(result);
+          return;
+        }
+        if (result.status === 'failed' || result.error) {
+          throw new Error((result.error && (result.error.message || result.error)) || 'AI не смог разделить этот файл.');
+        }
+        status.textContent = 'AI разделяет дорожки… ' + (result.status || 'обработка') + '. Это может занять пару минут.';
+      }
+      throw new Error('Разделение всё ещё выполняется. Попробуй обновить статус позже.');
+    } catch (error) {
+      status.textContent = error.message || 'Не удалось выполнить AI-разделение.';
+    } finally {
+      button.disabled = !selectedAudioFile;
+    }
+  }
+
+  $('aiSplitButton').onclick = splitSelectedAudioWithAI;
 
   $('playAudio').onclick = () => {
     musicPlayer.pause();
