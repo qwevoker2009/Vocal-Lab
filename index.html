@@ -818,6 +818,19 @@ body{background:#07050d}
   .ambient-scene:before,.ambient-scene:after{animation:none!important}
 }
 
+
+/* LIVE CYBER SONIC LANDSCAPE */
+.ambient-audio-landscape{
+  position:absolute;inset:0;width:100%;height:100%;
+  display:block;pointer-events:none;opacity:.98;
+  mix-blend-mode:screen;
+}
+.ambient-scene{background:#07050d}
+.ambient-orb{opacity:.52}
+@media(max-width:700px){
+  .ambient-audio-landscape{opacity:.82}
+}
+
 </style>
 </head>
 
@@ -828,6 +841,7 @@ body{background:#07050d}
   <div class="ambient-orb ambient-orb-c"></div>
   <div class="ambient-rings"></div>
   <div class="ambient-dust"></div>
+  <canvas class="ambient-audio-landscape" id="ambientAudioLandscape" aria-hidden="true"></canvas>
 </div>
 
 <main class="shell">
@@ -1131,7 +1145,197 @@ body{background:#07050d}
   let smoothedMidi = 0;
   let minMidi = Infinity;
   let maxMidi = -Infinity;
+
   let missedPitchFrames = 0;
+
+  // Full-screen audio-reactive cyber mountain range.
+  const ambientCanvas = $('ambientAudioLandscape');
+  const ambientCtx = ambientCanvas ? ambientCanvas.getContext('2d') : null;
+  let ambientWidth = 0;
+  let ambientHeight = 0;
+  let ambientDpr = 1;
+  let ambientRaf = 0;
+  let ambientSpectrum = null;
+  let ambientEnergy = 0;
+  let ambientBass = 0;
+  let ambientMid = 0;
+  let ambientHigh = 0;
+  const ambientReducedMotion = window.matchMedia &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resizeAmbientLandscape() {
+    if (!ambientCanvas || !ambientCtx) return;
+    ambientDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    ambientWidth = Math.max(1, window.innerWidth);
+    ambientHeight = Math.max(1, window.innerHeight);
+    ambientCanvas.width = Math.round(ambientWidth * ambientDpr);
+    ambientCanvas.height = Math.round(ambientHeight * ambientDpr);
+    ambientCtx.setTransform(ambientDpr, 0, 0, ambientDpr, 0, 0);
+  }
+
+  function drawAmbientLandscape(now) {
+    if (!ambientCtx) return;
+    const ctx = ambientCtx;
+    const w = ambientWidth;
+    const h = ambientHeight;
+    if (!w || !h) {
+      ambientRaf = requestAnimationFrame(drawAmbientLandscape);
+      return;
+    }
+
+    let bass = 0, mid = 0, high = 0, total = 0;
+    if (analyser) {
+      if (!ambientSpectrum || ambientSpectrum.length !== analyser.frequencyBinCount) {
+        ambientSpectrum = new Uint8Array(analyser.frequencyBinCount);
+      }
+      analyser.getByteFrequencyData(ambientSpectrum);
+      const sampleBand = (from, to) => {
+        let sum = 0, count = 0;
+        const start = Math.max(1, Math.floor(from * ambientSpectrum.length));
+        const end = Math.max(start + 1, Math.floor(to * ambientSpectrum.length));
+        for (let i = start; i < Math.min(end, ambientSpectrum.length); i++) {
+          sum += ambientSpectrum[i] / 255;
+          count++;
+        }
+        return count ? sum / count : 0;
+      };
+      bass = sampleBand(.005, .075);
+      mid = sampleBand(.075, .34);
+      high = sampleBand(.34, .9);
+      total = bass * .42 + mid * .38 + high * .2;
+    }
+
+    const smoothing = analyser ? .22 : .035;
+    ambientBass += (bass - ambientBass) * smoothing;
+    ambientMid += (mid - ambientMid) * smoothing;
+    ambientHigh += (high - ambientHigh) * smoothing;
+    ambientEnergy += ((analyser ? total : .055) - ambientEnergy) * (analyser ? .24 : .025);
+
+    ctx.clearRect(0, 0, w, h);
+    const t = now * .00022;
+    const mobile = w < 700;
+    const baseY = h * (mobile ? .66 : .69);
+    const span = w * (mobile ? .012 : .008);
+
+    // Distant low-frequency ridges.
+    const drawRidge = (layer, color, glow, offset, scale, phase) => {
+      ctx.beginPath();
+      const points = Math.max(100, Math.floor(w / (mobile ? 4 : 5)));
+      for (let i = 0; i <= points; i++) {
+        const x = w * i / points;
+        const p = i / points;
+        const bin = Math.min(ambientSpectrum ? ambientSpectrum.length - 1 : 0,
+          Math.floor(Math.pow(p, 1.35) * ((ambientSpectrum && ambientSpectrum.length) || 1) * .78));
+        const spectral = analyser && ambientSpectrum
+          ? ambientSpectrum[bin] / 255 : 0;
+        const broad = Math.sin(p * 18 + t * (1.1 + layer * .13) + phase) * .5
+          + Math.sin(p * 39 - t * .72 + phase * 1.7) * .25
+          + Math.sin(p * 8 + t * .46) * .25;
+        const detail = Math.sin(p * 76 + t * 1.9 + phase) * .08;
+        const audioLift = analyser
+          ? (ambientBass * .65 + ambientMid * .9 + ambientHigh * .45 + spectral * .42)
+          : .12;
+        const mountain = Math.max(0, broad + detail + .22);
+        const y = baseY + offset
+          - (mountain * span * scale)
+          - (audioLift * span * scale * 2.7)
+          + Math.sin(p * 12 + t + phase) * span * .13;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const fill = ctx.createLinearGradient(0, baseY - span * 4, 0, h);
+      fill.addColorStop(0, color);
+      fill.addColorStop(1, 'rgba(7,5,16,0)');
+      ctx.fillStyle = fill;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 18 + ambientEnergy * 42;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath();
+      for (let i = 0; i <= points; i++) {
+        const x = w * i / points;
+        const p = i / points;
+        const bin = Math.min(ambientSpectrum ? ambientSpectrum.length - 1 : 0,
+          Math.floor(Math.pow(p, 1.35) * ((ambientSpectrum && ambientSpectrum.length) || 1) * .78));
+        const spectral = analyser && ambientSpectrum ? ambientSpectrum[bin] / 255 : 0;
+        const broad = Math.sin(p * 18 + t * (1.1 + layer * .13) + phase) * .5
+          + Math.sin(p * 39 - t * .72 + phase * 1.7) * .25
+          + Math.sin(p * 8 + t * .46) * .25;
+        const detail = Math.sin(p * 76 + t * 1.9 + phase) * .08;
+        const audioLift = analyser
+          ? (ambientBass * .65 + ambientMid * .9 + ambientHigh * .45 + spectral * .42)
+          : .12;
+        const mountain = Math.max(0, broad + detail + .22);
+        const y = baseY + offset
+          - (mountain * span * scale)
+          - (audioLift * span * scale * 2.7)
+          + Math.sin(p * 12 + t + phase) * span * .13;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = .72;
+      ctx.lineWidth = layer === 0 ? 1.7 : 1;
+      ctx.shadowColor = glow;
+      ctx.shadowBlur = 12 + ambientEnergy * 34;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    };
+
+    // Atmospheric horizon glow.
+    const haze = ctx.createRadialGradient(w * .5, baseY, 2, w * .5, baseY, w * .68);
+    haze.addColorStop(0, 'rgba(133,75,255,' + (.07 + ambientEnergy * .22) + ')');
+    haze.addColorStop(1, 'rgba(133,75,255,0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, baseY - span * 4, w, h - baseY + span * 4);
+
+    drawRidge(2, 'rgba(72,49,160,.12)', '#5745ff', -span * .15, 1.05, 1.2);
+    drawRidge(1, 'rgba(110,52,194,.18)', '#963cff', span * .12, 1.35, 2.8);
+    drawRidge(0, 'rgba(180,82,255,.24)', '#bb65ff', span * .42, 1.65, 4.1);
+
+    // Fine spectrum skyline: peaks react directly to frequency energy.
+    if (analyser && ambientSpectrum) {
+      const bars = Math.floor(w / (mobile ? 8 : 10));
+      const barW = Math.max(1, w / bars * .18);
+      ctx.lineWidth = barW;
+      for (let i = 0; i < bars; i++) {
+        const p = i / bars;
+        const bin = Math.min(ambientSpectrum.length - 1,
+          Math.floor(Math.pow(p, 1.55) * ambientSpectrum.length * .72));
+        const value = ambientSpectrum[bin] / 255;
+        const x = p * w;
+        const height = value * h * .12 * (0.35 + ambientMid * 1.5);
+        if (height < 1) continue;
+        ctx.strokeStyle = i % 3 === 0 ? 'rgba(93,220,255,.55)' : 'rgba(188,119,255,.52)';
+        ctx.shadowColor = i % 3 === 0 ? '#55cfff' : '#a45cff';
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        ctx.moveTo(x, baseY - height);
+        ctx.lineTo(x, baseY + 2);
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    // Subtle scanline horizon gives the scene a digital-lab depth.
+    ctx.strokeStyle = 'rgba(168,126,255,' + (.08 + ambientEnergy * .2) + ')';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, baseY + 2);
+    ctx.lineTo(w, baseY + 2);
+    ctx.stroke();
+
+    ambientRaf = requestAnimationFrame(drawAmbientLandscape);
+  }
+
+  if (ambientCanvas && ambientCtx) {
+    resizeAmbientLandscape();
+    window.addEventListener('resize', resizeAmbientLandscape, { passive: true });
+    ambientRaf = requestAnimationFrame(drawAmbientLandscape);
+  }
+
 
   const pc = $('pitchCanvas');
   const pctx = pc.getContext('2d');
