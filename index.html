@@ -989,30 +989,21 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
           if (!button || !track.previewUrl) return;
 
           button.onclick = async () => {
-            const player = $('audioPlayer');
+  const player = $('previewPlayer');
 
-            player.src = track.previewUrl;
-            player.style.display = 'block';
+  $('previewTitle').textContent =
+    track.artistName + ' — ' + track.trackName;
 
-            $('fileName').textContent =
-              track.artistName + ' — ' + track.trackName +
-              ' (фрагмент Apple Music)';
+  $('previewBox').classList.remove('hidden');
+  player.src = track.previewUrl;
 
-            $('playAudio').disabled = false;
-            $('playAudio').textContent = '▶ Слушать';
-
-            $('karaokeStatus').textContent =
-              'Доступен короткий ознакомительный фрагмент. Полная песня через Apple Search API недоступна.';
-
-            show('karaoke');
-
-            try {
-              await player.play();
-            } catch (error) {
-              $('karaokeStatus').textContent =
-                'Нажми «Слушать», чтобы запустить фрагмент.';
-            }
-          };
+  try {
+    await player.play();
+  } catch (error) {
+    $('previewTitle').textContent =
+      'Нажми Play в плеере, чтобы запустить фрагмент';
+  }
+};
         });
 
       } catch (error) {
