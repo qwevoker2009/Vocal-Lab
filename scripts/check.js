@@ -5,60 +5,57 @@ const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const errors = [];
 
-function read(relativePath) {
-  return fs.readFileSync(path.join(root, relativePath), "utf8");
+function walk(directory) {
+  if (!fs.existsSync(directory)) return [];
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
+    const full = path.join(directory, entry.name);
+    return entry.isDirectory() ? walk(full) : [full];
+  });
 }
 
 function checkJavaScript(source, label) {
   try {
     new vm.Script(source, { filename: label });
-    console.log("✓ JavaScript syntax:", label);
+    console.log("✓ JavaScript:", path.relative(root, label));
   } catch (error) {
-    errors.push(label + ": " + error.message);
+    errors.push(path.relative(root, label) + ": " + error.message);
   }
 }
 
-const html = read("index.html");
-const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map((match) => match[1]);
-const seen = new Set();
-const duplicates = new Set();
-
-for (const id of ids) {
-  if (seen.has(id)) duplicates.add(id);
-  seen.add(id);
-}
-
-if (duplicates.size) {
-  errors.push("Duplicate HTML id values: " + [...duplicates].join(", "));
-} else {
-  console.log("✓ HTML ids: no duplicates");
-}
-
-const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-  .filter((match) => !/\bsrc\s*=/.test(match[1]))
-  .map((match) => match[2])
-  .filter((script) => script.trim());
-
-if (!inlineScripts.length) {
-  errors.push("No inline JavaScript found in index.html");
-} else {
-  inlineScripts.forEach((script, index) => {
-    checkJavaScript(script, "index.html inline script #" + (index + 1));
-  });
-}
-
-for (const file of ["api/audius.js", "api/preview.js", "api/search.js"]) {
-  if (!fs.existsSync(path.join(root, file))) {
-    errors.push("Missing expected API file: " + file);
+for (const htmlFile of ["index.html", "boyband-ai.html"]) {
+  const full = path.join(root, htmlFile);
+  if (!fs.existsSync(full)) {
+    errors.push("Не найден файл страницы: " + htmlFile);
     continue;
   }
-  checkJavaScript(read(file), file);
+  const html = fs.readFileSync(full, "utf8");
+  const ids = [...html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)].map(match => match[1]);
+  const seen = new Set();
+  const duplicates = new Set();
+  for (const id of ids) {
+    if (seen.has(id)) duplicates.add(id);
+    seen.add(id);
+  }
+  if (duplicates.size) errors.push(htmlFile + ": повторяющиеся id: " + [...duplicates].join(", "));
+  else console.log("✓ HTML id:", htmlFile);
+
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+    .filter(match => !/\bsrc\s*=/.test(match[1]))
+    .map(match => match[2])
+    .filter(source => source.trim());
+  scripts.forEach((source, index) => checkJavaScript(source, htmlFile + " inline #" + (index + 1)));
+}
+
+for (const directory of ["api", "lib"]) {
+  for (const file of walk(path.join(root, directory)).filter(file => file.endsWith(".js"))) {
+    checkJavaScript(fs.readFileSync(file, "utf8"), file);
+  }
 }
 
 if (errors.length) {
-  console.error("\nChecks failed:");
+  console.error("\nПроверки не пройдены:");
   for (const error of errors) console.error("✗", error);
   process.exitCode = 1;
 } else {
-  console.log("\nAll basic checks passed.");
+  console.log("\nВсе базовые проверки пройдены.");
 }
