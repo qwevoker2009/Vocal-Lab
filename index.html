@@ -1417,6 +1417,147 @@ button:active{transform:translateY(1px) scale(.99)}
   button,.song{transition:none!important}
 }
 
+
+
+/* BOYBAND LAB — VOCAL WORKSPACE REDESIGN */
+#karaoke > .panel{
+  padding:clamp(16px,2.4vw,30px);
+  background:linear-gradient(155deg,rgba(24,19,37,.96),rgba(10,9,16,.98));
+  border:1px solid rgba(177,143,225,.24);
+  box-shadow:0 24px 70px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.035);
+}
+#karaoke .paneltitle{
+  margin-bottom:18px;
+  align-items:center;
+}
+#karaoke .paneltitle b{
+  font-size:12px;
+  letter-spacing:2px;
+}
+#karaoke .paneltitle .tiny{
+  padding:7px 10px;
+  border:1px solid #55436b;
+  border-radius:999px;
+  color:#c8afe9;
+  background:#1b1528;
+  letter-spacing:1.4px;
+  font-size:9px;
+}
+.karaoke-intro{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 16px;
+}
+.karaoke-step{
+  min-width:0;
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  padding:13px;
+  border:1px solid #30283e;
+  border-radius:13px;
+  background:rgba(255,255,255,.025);
+}
+.karaoke-step>span{
+  flex:0 0 25px;
+  display:grid;
+  place-items:center;
+  height:25px;
+  border-radius:8px;
+  color:#d5b9ff;
+  background:#38264f;
+  font-size:10px;
+  font-weight:800;
+}
+.karaoke-step b{display:block;font-size:11px;line-height:1.35}
+.karaoke-step small{display:block;margin-top:5px;color:#a79bb8;font-size:10px;line-height:1.45}
+.karaoke-hint{
+  margin:0 0 18px;
+  padding:11px 13px;
+  border-left:2px solid #9870cb;
+  background:rgba(153,112,203,.07);
+  border-radius:0 9px 9px 0;
+  color:#bdb1cb;
+}
+#karaoke label.filelabel{
+  display:inline-flex!important;
+  align-items:center;
+  gap:9px;
+  margin:0 0 10px!important;
+  border-radius:11px;
+  padding:12px 17px;
+}
+#fileName{display:inline-block;margin-left:10px;color:#b9adc9}
+#karaoke .actions{margin:12px 0 18px}
+#karaoke .track.karaoke-track{
+  height:clamp(330px,43vw,460px);
+  margin:12px 0 13px;
+  padding:0;
+  border:1px solid #403451;
+  border-radius:17px;
+  background:
+    linear-gradient(rgba(177,143,225,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(177,143,225,.035) 1px,transparent 1px),
+    linear-gradient(145deg,#100d19,#09080f);
+  background-size:100% 34px,72px 100%,auto;
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 12px 34px #0005;
+}
+#karaoke .track.karaoke-track canvas{
+  height:100%;
+  border-radius:16px;
+}
+.karaoke-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:16px;
+  padding:0 3px;
+  color:#b9afc8;
+  font-size:10px;
+}
+.karaoke-reading{
+  display:grid;
+  grid-template-columns:130px minmax(0,1fr);
+  gap:12px;
+  margin-top:15px;
+  padding:13px 15px;
+  border:1px solid #30283e;
+  border-radius:12px;
+  background:#100e18;
+}
+.karaoke-reading b{
+  color:#d9c5f3;
+  font-size:11px;
+  letter-spacing:.5px;
+}
+.karaoke-reading span{
+  color:#a99fb6;
+  font-size:11px;
+  line-height:1.55;
+}
+#chordPanel{
+  margin-top:20px;
+  border-color:#342a43;
+  background:rgba(13,11,19,.72);
+}
+.ai-stems-panel{
+  margin:15px 0;
+  padding:15px;
+  border:1px solid #342a43;
+  border-radius:14px;
+  background:rgba(12,10,18,.62);
+}
+.ai-stems-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-stems-title b{font-size:10px;letter-spacing:1.5px}
+.ai-stems-copy{max-width:780px;color:#a99fb6;font-size:11px;line-height:1.55}
+@media(max-width:680px){
+  .karaoke-intro{grid-template-columns:1fr;gap:7px}
+  .karaoke-step{padding:10px}
+  #fileName{display:block;margin:0 0 4px}
+  #karaoke .track.karaoke-track{height:350px}
+  .karaoke-reading{grid-template-columns:1fr;gap:6px}
+}
+
 </style>
 </head>
 
@@ -1589,7 +1730,7 @@ button:active{transform:translateY(1px) scale(.99)}
       <div class="karaoke-step"><span>02</span><div><b>Карта строится автоматически</b><small>Для песни — кнопка ♫ у плеера. Для файла — сразу после выбора</small></div></div>
       <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше оценённая нота, левее = раньше по времени</small></div></div>
     </div>
-    <p class="tiny karaoke-hint">Важно: сейчас анализируется общий звук записи. Инструменты могут влиять на линию — это ориентир, а не гарантированно чистая вокальная партия.</p>
+    <p class="tiny karaoke-hint">Важно: текущая карта показывает оценку высоты общего микса. Инструменты могут влиять на результат; точная мелодия отдельного вокала появится после подключения и проверки вокального разделения.</p>
 
     <label class="filelabel" for="audioFile" style="display:inline-block;margin:8px 0">
       Выбрать аудиофайл
@@ -1625,8 +1766,8 @@ button:active{transform:translateY(1px) scale(.99)}
       <canvas id="karaokeCanvas" width="1000" height="340"></canvas>
       <div class="karaoke-empty" id="karaokeEmpty">
         <div class="karaoke-empty-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
-        <div class="karaoke-empty-title">Твоя мелодия появится здесь</div>
-        <p>Загрузи аудио — BOYBAND LAB построит карту нот по времени.</p>
+        <div class="karaoke-empty-title">Карта мелодии появится здесь</div>
+        <p>Выбери аудио, чтобы построить предварительную карту высоты звука.</p>
         <label class="karaoke-empty-cta" for="audioFile">＋ Выбрать аудиофайл</label>
         <span class="karaoke-empty-hint">Поддерживаются аудиофайлы с устройства</span>
       </div>
@@ -1634,12 +1775,12 @@ button:active{transform:translateY(1px) scale(.99)}
     </div>
 
     <div class="karaoke-legend">
-      <span><i class="legend-line"></i> Запись · ориентир</span>
+      <span><i class="legend-line"></i> Аудио · предварительный анализ</span>
       <span><i class="legend-head"></i> Текущая позиция</span>
     </div>
     <div class="karaoke-reading">
       <b>Как читать карту</b>
-      <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
+      <span>По вертикали расположена высота звука, по горизонтали — время. Полосы показывают участки, где алгоритм оценил одну высоту. Сейчас это анализ микса, а не подтверждённая партия вокалиста.</span>
     </div>
 
 <div class="chord-panel" id="chordPanel">
