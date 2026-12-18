@@ -3266,14 +3266,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   function drawK() {
-    const w = kc.width;
-    const h = kc.height;
-    const left = 48;
-    const right = 12;
-    const top = 14;
-    const bottom = 12;
-    const usableH = h - top - bottom;
-
+    const w = kc.width, h = kc.height;
+    const left = 58, right = 16, top = 18, bottom = 25;
+    const plotW = w - left - right, plotH = h - top - bottom;
     kctx.clearRect(0, 0, w, h);
     kctx.fillStyle = '#0b0915';
     kctx.fillRect(0, 0, w, h);
@@ -3284,115 +3279,110 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
     if ($('karaokeEmpty')) $('karaokeEmpty').classList.add('hidden');
 
-    const lastPoint = points[points.length - 1];
-    const dur = Math.max(analyzedDuration, player.duration || 0, lastPoint.t || 0.1);
-    const valid = points
-      .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
-      .filter(p => Number.isFinite(p.t));
-    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
-    if (!notes.length) {
-      kctx.fillStyle = '#a99bb8';
-      kctx.font = '12px Inter, sans-serif';
-      kctx.fillText('Не удалось выделить устойчивые ноты из этого микса', left + 8, h / 2);
+    const duration = Math.max(analyzedDuration, points[points.length - 1].t || 0.1);
+    const raw = points.map(p => {
+      const n = p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null;
+      return { t:p.t, midi:n ? n.midi : null };
+    });
+
+    // Median smoothing removes one-frame pitch jumps before converting to note names.
+    const smoothed = raw.map((p,i) => {
+      const window = raw.slice(Math.max(0,i-2), Math.min(raw.length,i+3))
+        .map(v => v.midi).filter(Number.isFinite).sort((a,b)=>a-b);
+      return {t:p.t, midi:window.length >= 2 ? window[Math.floor(window.length/2)] : null};
+    });
+
+    // Bridge only very short unvoiced gaps; longer gaps remain visible as rests.
+    for(let i=1;i<smoothed.length-1;i++){
+      if(smoothed[i].midi===null && smoothed[i-1].midi!==null && smoothed[i+1].midi!==null &&
+         smoothed[i+1].t-smoothed[i-1].t<=0.14){
+        smoothed[i].midi=(smoothed[i-1].midi+smoothed[i+1].midi)/2;
+      }
+    }
+
+    const validMidi=smoothed.filter(p=>Number.isFinite(p.midi)).map(p=>p.midi);
+    if(!validMidi.length){
+      kctx.fillStyle='#b9abc9'; kctx.font='14px Inter,sans-serif';
+      kctx.fillText('Не удалось уверенно определить высоту голоса',left+12,h/2);
       return;
     }
+    const sorted=validMidi.slice().sort((a,b)=>a-b);
+    const median=sorted[Math.floor(sorted.length/2)];
+    const low=Math.max(28,Math.floor(Math.min(...validMidi,median-12))-1);
+    const high=Math.min(95,Math.ceil(Math.max(...validMidi,median+12))+1);
+    const span=Math.max(12,high-low);
+    const rowH=plotH/span;
+    const xAt=t=>left+Math.max(0,Math.min(1,t/duration))*plotW;
+    const yAt=m=>top+(high-m-.5)*rowH;
 
-    const sorted = notes.slice().sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    const low = Math.max(28, Math.min(...notes, median - 5) - 1);
-    const high = Math.min(95, Math.max(...notes, median + 5) + 1);
-    const span = Math.max(8, high - low);
-    const rowH = usableH / span;
-    const xAt = t => left + Math.max(0, Math.min(1, t / dur)) * (w - left - right);
-    const yAt = midi => top + (high - midi - 0.5) * rowH;
-
-    // Piano-roll style semitone lanes.
-    for (let midi = low; midi <= high; midi++) {
-      const y = yAt(midi);
-      const pitchClass = (midi % 12 + 12) % 12;
-      const isC = pitchClass === 0;
-      kctx.fillStyle = isC ? '#171126' : (midi % 2 ? '#0e0b18' : '#100d1b');
-      kctx.fillRect(left, y - rowH / 2, w - left - right, rowH);
-      kctx.strokeStyle = isC ? '#59416e' : '#29213a';
-      kctx.lineWidth = isC ? 1.2 : 0.6;
-      kctx.beginPath();
-      kctx.moveTo(left, y + rowH / 2);
-      kctx.lineTo(w - right, y + rowH / 2);
-      kctx.stroke();
-      if (isC || span < 25) {
-        kctx.fillStyle = '#a99bb8';
-        kctx.font = '10px Inter, sans-serif';
-        kctx.textAlign = 'right';
-        kctx.fillText(names[pitchClass] + (Math.floor(midi / 12) - 1), left - 7, y + 3);
+    // Piano-roll lanes with stronger octave and C-note guides.
+    for(let midi=low;midi<=high;midi++){
+      const pc=((midi%12)+12)%12, isC=pc===0;
+      const y=yAt(midi);
+      kctx.fillStyle=isC?'#21172f':(midi%2?'#100d19':'#0d0a16');
+      kctx.fillRect(left,y-rowH/2,plotW,rowH);
+      kctx.strokeStyle=isC?'#75538e':'#30263c';
+      kctx.lineWidth=isC?1.25:.65;
+      kctx.beginPath(); kctx.moveTo(left,y+rowH/2); kctx.lineTo(w-right,y+rowH/2); kctx.stroke();
+      if(isC || span<=25){
+        kctx.fillStyle=isC?'#d1b8ed':'#8e829b';
+        kctx.font='10px Inter,sans-serif'; kctx.textAlign='right';
+        kctx.fillText(names[pc]+(Math.floor(midi/12)-1),left-8,y+3);
       }
     }
 
-    // Merge adjacent frames into readable note bars.
-    const step = valid.length > 1 ? Math.max(0.035, valid[1].t - valid[0].t) : 0.08;
-    const smooth = [];
-    for (let i = 0; i < valid.length; i++) {
-      const current = valid[i];
-      const prev = valid[i - 1];
-      const next = valid[i + 1];
-      let midi = current.note ? current.note.rounded : null;
-      if (midi !== null && prev && next && prev.note && next.note &&
-          prev.note.rounded === next.note.rounded && Math.abs(prev.note.rounded - midi) === 1) {
-        midi = prev.note.rounded;
-      }
-      smooth.push({ t: current.t, midi });
-    }
-
-    let segment = null;
-    const segments = [];
-    for (const point of smooth) {
-      if (point.midi === null) {
-        if (segment) { segments.push(segment); segment = null; }
+    // Quantize after smoothing, then join consecutive frames into sustained note bars.
+    const step=smoothed.length>1?smoothed[1].t-smoothed[0].t:.032;
+    const quantized=smoothed.map(p=>({t:p.t,midi:Number.isFinite(p.midi)?Math.round(p.midi):null}));
+    const segments=[];
+    let current=null;
+    for(const p of quantized){
+      if(p.midi===null){
+        if(current){segments.push(current);current=null;}
         continue;
       }
-      if (segment && segment.midi === point.midi && point.t - segment.end <= step * 2.2) {
-        segment.end = point.t;
-      } else {
-        if (segment) segments.push(segment);
-        segment = { midi: point.midi, start: point.t, end: point.t };
+      if(current && current.midi===p.midi && p.t-current.end<=step*2.5){
+        current.end=p.t;
+        current.count++;
+      }else{
+        if(current)segments.push(current);
+        current={midi:p.midi,start:p.t,end:p.t,count:1};
       }
     }
-    if (segment) segments.push(segment);
+    if(current)segments.push(current);
 
-    for (const item of segments) {
-      if (item.midi < low || item.midi > high) continue;
-      const x1 = xAt(item.start);
-      const x2 = Math.max(x1 + 5, xAt(item.end + step));
-      const y = yAt(item.midi);
-      const bh = Math.max(7, Math.min(18, rowH * 0.76));
-      const pitchName = names[(item.midi % 12 + 12) % 12] + (Math.floor(item.midi / 12) - 1);
-      kctx.fillStyle = '#a45cff';
-      kctx.shadowColor = '#a45cff88';
-      kctx.shadowBlur = 9;
-      kctx.beginPath();
-      kctx.roundRect(x1, y - bh / 2, Math.max(5, x2 - x1), bh, 5);
-      kctx.fill();
-      kctx.shadowBlur = 0;
-      if (x2 - x1 > 29) {
-        kctx.fillStyle = '#fff';
-        kctx.font = '9px Inter, sans-serif';
-        kctx.textAlign = 'left';
-        kctx.fillText(pitchName, x1 + 5, y + 3);
+    const readable=segments.filter(n=>(n.end-n.start+step)>=0.11 && n.count>=2);
+    // Draw note-to-note jumps as a subtle connector, not a noisy pitch trace.
+    for(let i=1;i<readable.length;i++){
+      const a=readable[i-1],b=readable[i];
+      if(b.start-a.end<0.24 && a.midi!==b.midi){
+        kctx.strokeStyle='#c69aff66'; kctx.lineWidth=2;
+        kctx.beginPath(); kctx.moveTo(xAt(a.end+step),yAt(a.midi));
+        kctx.lineTo(xAt(b.start),yAt(b.midi)); kctx.stroke();
+      }
+    }
+    for(const n of readable){
+      if(n.midi<low||n.midi>high)continue;
+      const x=xAt(n.start), end=xAt(n.end+step), y=yAt(n.midi);
+      const width=Math.max(7,end-x), bh=Math.max(10,Math.min(19,rowH*.72));
+      const pc=((n.midi%12)+12)%12;
+      const noteName=names[pc]+(Math.floor(n.midi/12)-1);
+      kctx.fillStyle='#9b61df'; kctx.shadowColor='#a76aff77'; kctx.shadowBlur=8;
+      kctx.beginPath(); kctx.roundRect(x,y-bh/2,width,bh,5); kctx.fill();
+      kctx.shadowBlur=0;
+      if(width>26){
+        kctx.fillStyle='#fff'; kctx.font='bold 10px Inter,sans-serif';
+        kctx.textAlign='left'; kctx.fillText(noteName,x+6,y+3.5);
       }
     }
 
-    // Time grid.
-    kctx.strokeStyle = '#ffffff12';
-    kctx.fillStyle = '#8f829c';
-    kctx.font = '9px Inter, sans-serif';
-    kctx.textAlign = 'center';
-    const divisions = 5;
-    for (let i = 0; i <= divisions; i++) {
-      const x = left + (w - left - right) * i / divisions;
-      kctx.beginPath();
-      kctx.moveTo(x, top);
-      kctx.lineTo(x, h - bottom);
-      kctx.stroke();
-      kctx.fillText(formatTime(dur * i / divisions), x, h - 1);
+    // Time ruler.
+    kctx.strokeStyle='#ffffff18'; kctx.fillStyle='#9b90a9';
+    kctx.font='10px Inter,sans-serif'; kctx.textAlign='center';
+    for(let i=0;i<=5;i++){
+      const x=left+plotW*i/5;
+      kctx.beginPath();kctx.moveTo(x,top);kctx.lineTo(x,h-bottom);kctx.stroke();
+      kctx.fillText(formatTime(duration*i/5),x,h-5);
     }
   }
 
