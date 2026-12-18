@@ -73,6 +73,10 @@ button{cursor:pointer;border:0}
   color:#fff;border-radius:12px;padding:12px 16px;font-weight:750
 }
 .taste-hint{margin:0 2px 12px}
+.search-row{display:flex;align-items:center;gap:14px;margin:18px 2px 12px}
+.search-caption{font-size:10px;letter-spacing:2px;color:#bd91ed;font-weight:800;white-space:nowrap}
+.search-row .search{width:100%;max-width:none}
+@media(max-width:600px){.search-row{display:block}.search-caption{display:block;margin:0 0 8px}}
 .hero{
   position:relative;overflow:hidden;min-height:300px;
   border:1px solid #35243f;border-radius:25px;
@@ -356,7 +360,6 @@ select,
 <header class="top">
   <div class="brand">VOCAL <span>LAB</span></div>
   <div class="topright">
-    <input class="search" id="songSearch" placeholder="⌕  Поиск песен…">
     <span class="status">YOUR PRIVATE STAGE</span>
   </div>
 </header>
@@ -373,7 +376,7 @@ select,
   <small>ПЕРСОНАЛЬНЫЕ РЕКОМЕНДАЦИИ</small>
 </div>
 
-<div class="taste-settings">
+<div class="taste-settings hidden">
   <input
     class="taste-input"
     id="favoriteArtists"
@@ -383,11 +386,15 @@ select,
   <button type="button" id="saveTaste">Сохранить вкусы</button>
   <button type="button" class="secondary" id="resetLearning">Сбросить историю</button>
 </div>
-<p class="tiny taste-hint" id="tasteStatus">
+<p class="tiny taste-hint hidden" id="tasteStatus">
   Укажи до 3 любимых исполнителей. Поиск по артисту и прослушивание песен помогут подборке учиться.
   Профиль хранится только в этом браузере.
 </p>
 
+<div class="search-row">
+  <span class="search-caption">НАЙТИ СВОЙ ТРЕК</span>
+  <input class="search" id="songSearch" placeholder="⌕  Поиск песен и исполнителей…" aria-label="Поиск песен и исполнителей">
+</div>
 <div class="songs" id="songs">
   <div class="tiny" style="grid-column:1/-1;padding:18px">Добавь любимых исполнителей или найди музыку, чтобы начать подборку.</div>
 </div>
@@ -490,8 +497,8 @@ select,
     </div>
 
     <p class="tiny">
-      Выбери аудиофайл на устройстве.
-      Vocal Lab построит приблизительную карту высоты звука из микса —
+      Выбери песню в поиске: один тап запускает превью, двойной тап запускает анализ.
+      Также можно загрузить аудиофайл. Vocal Lab построит приблизительную карту высоты звука из микса —
       иногда алгоритм может определить инструмент вместо вокала.
     </p>
 
@@ -539,6 +546,7 @@ select,
 
   let playerQueue = [];
   let playerIndex = -1;
+  let currentPreviewTrack = null;
   const musicPlayer = $('previewPlayer');
 
   function formatTime(seconds) {
@@ -560,6 +568,8 @@ select,
     if (!playerQueue.length) return;
     playerIndex = (index + playerQueue.length) % playerQueue.length;
     const track = playerQueue[playerIndex];
+    currentPreviewTrack = track;
+    if ($('analyzeAudio')) $('analyzeAudio').disabled = false;
     $('previewBox').classList.remove('hidden');
     $('playerTitle').textContent = track.trackName || 'Без названия';
     $('playerArtist').textContent = track.artistName || 'Неизвестный исполнитель';
@@ -1168,7 +1178,7 @@ const tick = () => {
 
     for (const artist of artists) {
       const tracks = tracksByArtist[artist] || [];
-      const picks = pickRecommendations(tracks, previous[artist] || []);
+      const picks = pickRecommendations(tracks, previous[artist] || []).slice(0, 2);
       selected[artist] = picks.map(track => track.trackId);
 
       for (const track of picks) {
@@ -1212,58 +1222,58 @@ const tick = () => {
 
   async function loadRecommendations() {
     const requestId = ++recommendationRequest;
-    const artists = getRecommendationArtists();
-
-    if (!artists.length) {
-      originalSongsHTML =
-        '<div class="tiny" style="grid-column:1/-1;padding:18px">Добавь любимых исполнителей или найди и выбери песню — рекомендации подстроятся под твой вкус.</div>';
-      if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
-      return;
-    }
+    const artists = ['alternative hip hop', 'indie rock'];
 
     originalSongsHTML =
-      '<div class="tiny" style="grid-column:1/-1;padding:18px">Подбираю песни по твоим вкусам…</div>';
+      '<div class="tiny" style="grid-column:1/-1;padding:18px">Подбираю свежую музыку…</div>';
     if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
 
     try {
-      const results = await Promise.all(artists.map(async artist => {
-        const response = await fetch(
-          '/api/search?q=' + encodeURIComponent(artist)
-        );
-        if (!response.ok) {
-          throw new Error('Не удалось загрузить рекомендации: ' + response.status);
-        }
-
+      const results = await Promise.all(artists.map(async genre => {
+        const response = await fetch('/api/search?q=' + encodeURIComponent(genre));
+        if (!response.ok) throw new Error('Не удалось загрузить рекомендации');
         const data = await response.json();
-        const artistMatches = (data.results || []).filter(track =>
-          track.trackName &&
-          track.artistName &&
-          track.artistName.toLowerCase().includes(artist.toLowerCase())
+        const tracks = (data.results || []).filter(track =>
+          track.trackName && track.artistName && track.previewUrl
         );
-
-        return [artist, artistMatches];
+        return [genre, tracks];
       }));
 
       if (requestId !== recommendationRequest) return;
       const tracksByArtist = {};
-      results.forEach(([artist, tracks]) => {
-        tracksByArtist[artist] = tracks;
-      });
+      results.forEach(([genre, tracks]) => { tracksByArtist[genre] = tracks; });
       renderRecommendations(tracksByArtist, artists);
     } catch (error) {
       if (requestId !== recommendationRequest) return;
       originalSongsHTML =
-        '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить рекомендации. Попробуй позже.</div>';
+        '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить музыку. Попробуй обновить страницу.</div>';
       if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
     }
+  }
+
+  let lastSongCardTap = { key: '', at: 0 };
+
+  function handleSongCardTap(track, queue, index) {
+    const key = track.previewUrl || track.trackId || track.trackName;
+    const now = Date.now();
+    if (lastSongCardTap.key === key && now - lastSongCardTap.at < 520) {
+      lastSongCardTap = { key: '', at: 0 };
+      analyzePreviewTrack(track);
+      return;
+    }
+    lastSongCardTap = { key, at: now };
+    playQueueTrack(index, queue);
   }
 
   function bindStarterSongs() {
     songsBox.querySelectorAll('[data-rec-index]').forEach(button => {
       button.onclick = () => {
         const queue = window.vocalLabRecommendationQueue || [];
-        playQueueTrack(Number(button.dataset.recIndex), queue);
+        const index = Number(button.dataset.recIndex);
+        const track = queue[index];
+        if (track) handleSongCardTap(track, queue, index);
       };
+      button.title = 'Нажми дважды, чтобы перейти к анализу';
     });
   }
 
@@ -1337,7 +1347,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
           const preview = track.previewUrl || '';
 
           return `
-            <article class="song" style="gap:12px;min-width:0">
+            <article class="song" data-search-card="${index}" style="gap:12px;min-width:0">
               <div style="display:flex;align-items:center;gap:11px;min-width:0">
                 ${artwork
                   ? `<img src="${escapeSongText(artwork)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
@@ -1370,11 +1380,16 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
           if (!button || !track.previewUrl) return;
 
-          button.onclick = () => {
-            learnArtist(track.artistName);
-            const playableTracks = tracks.filter(item => item && item.previewUrl);
-            playQueueTrack(playableTracks.indexOf(track), playableTracks);
-          };
+          const card = songsBox.querySelector('[data-search-card="' + index + '"]');
+          if (card) {
+            card.title = 'Нажми один раз, чтобы слушать. Дважды — чтобы анализировать.';
+            card.onclick = () => {
+              learnArtist(track.artistName);
+              const playableTracks = tracks.filter(item => item && item.previewUrl);
+              const playableIndex = playableTracks.indexOf(track);
+              if (playableIndex >= 0) handleSongCardTap(track, playableTracks, playableIndex);
+            };
+          }
         });
 
       } catch (error) {
@@ -1396,9 +1411,67 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   let url = null;
   let points = [];
 
+  async function analyzePreviewTrack(track) {
+    if (!track || !track.previewUrl) return;
+    $('analyzeAudio').disabled = true;
+    $('karaokeStatus').textContent = 'Загружаю фрагмент и анализирую высоту звука…';
+    show('karaoke');
+    musicPlayer.pause();
+
+    let ctx = null;
+    try {
+      const proxyUrl = '/api/preview?url=' + encodeURIComponent(track.previewUrl);
+      const response = await fetch(proxyUrl);
+      if (!response.ok) throw new Error('Не удалось загрузить превью (' + response.status + ')');
+      const audioBytes = await response.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) throw new Error('Web Audio API недоступен.');
+      ctx = new AC();
+      const audioBuffer = await ctx.decodeAudioData(audioBytes.slice(0));
+      const channel = audioBuffer.getChannelData(0);
+      const factor = 4;
+      const reduced = new Float32Array(Math.floor(channel.length / factor));
+      for (let i = 0; i < reduced.length; i++) reduced[i] = channel[i * factor];
+      const reducedRate = audioBuffer.sampleRate / factor;
+      const win = 2048;
+      const hop = 2048;
+      points = [];
+
+      for (let start = 0; start + win < reduced.length; start += hop) {
+        const frame = reduced.slice(start, start + win);
+        let rms = 0;
+        for (let i = 0; i < frame.length; i++) rms += frame[i] * frame[i];
+        rms = Math.sqrt(rms / frame.length);
+        const freq = rms > 0.012 ? autoCorrelate(frame, reducedRate) : -1;
+        points.push({ t: start / reducedRate, f: freq > 0 ? freq : 0 });
+      }
+
+      player.src = proxyUrl;
+      player.style.display = 'block';
+      $('fileName').textContent = track.trackName + ' — ' + track.artistName;
+      $('playAudio').disabled = false;
+      $('playAudio').textContent = '▶ Слушать превью';
+      drawK();
+      $('karaokeStatus').textContent =
+        'Готово. Это приблизительная высота звука всего микса, а не отдельно выделенный вокал. Включи микрофон в «Анализ голоса» и пой вместе с треком.';
+      player.load();
+      player.play().catch(() => {
+        $('karaokeStatus').textContent += ' Нажми «Слушать превью», чтобы начать воспроизведение.';
+      });
+    } catch (error) {
+      $('karaokeStatus').textContent = 'Не удалось проанализировать превью: ' + error.message;
+    } finally {
+      if (ctx) {
+        try { await ctx.close(); } catch (_) {}
+      }
+      $('analyzeAudio').disabled = !currentPreviewTrack && !(fi.files && fi.files[0]);
+    }
+  }
+
   fi.onchange = () => {
     const f = fi.files && fi.files[0];
     if (!f) return;
+    currentPreviewTrack = null;
 
     if (url) URL.revokeObjectURL(url);
 
@@ -1442,63 +1515,45 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   $('analyzeAudio').onclick = async () => {
+    if (currentPreviewTrack && currentPreviewTrack.previewUrl) {
+      await analyzePreviewTrack(currentPreviewTrack);
+      return;
+    }
+
     const f = fi.files && fi.files[0];
-    if (!f) return;
+    if (!f) {
+      $('karaokeStatus').textContent = 'Сначала выбери песню в поиске или загрузи аудиофайл.';
+      return;
+    }
 
     $('analyzeAudio').disabled = true;
     $('karaokeStatus').textContent = 'Анализирую аудио…';
-
     let ctx = null;
-
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
-
       if (!AC) throw Error('Web Audio API недоступен.');
-
       ctx = new AC();
-
       const buf = await ctx.decodeAudioData(await f.arrayBuffer());
       const ch = buf.getChannelData(0);
-
       const win = 4096;
       const hop = 2048;
-
       points = [];
-
-      for (let s = 0; s + win < ch.length; s += hop) {
-        const frame = ch.slice(s, s + win);
-
+      for (let start = 0; start + win < ch.length; start += hop) {
+        const frame = ch.slice(start, start + win);
         let rms = 0;
         for (let v of frame) rms += v * v;
         rms = Math.sqrt(rms / frame.length);
-
-        const freq = rms > 0.015
-          ? autoCorrelate(frame, buf.sampleRate)
-          : -1;
-
-        points.push({
-          t: s / buf.sampleRate,
-          f: freq > 0 ? freq : 0
-        });
+        const freq = rms > 0.015 ? autoCorrelate(frame, buf.sampleRate) : -1;
+        points.push({ t: start / buf.sampleRate, f: freq > 0 ? freq : 0 });
       }
-
       await ctx.close();
       ctx = null;
-
       drawK();
-
       $('karaokeStatus').textContent =
-        'Готово. Точек анализа: ' + points.length +
-        '. Это высота звука всего микса.';
-
+        'Готово. Точек анализа: ' + points.length + '. Это высота звука всего микса.';
     } catch (e) {
-      if (ctx) {
-        try { await ctx.close(); } catch (_) {}
-      }
-
-      $('karaokeStatus').textContent =
-        'Не удалось проанализировать файл: ' + e.message;
-
+      if (ctx) { try { await ctx.close(); } catch (_) {} }
+      $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
     } finally {
       $('analyzeAudio').disabled = false;
     }
