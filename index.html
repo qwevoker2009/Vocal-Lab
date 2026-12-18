@@ -336,31 +336,13 @@ select,
 </section>
 
 <div class="sectionhead">
-  <h2>Выбери настроение</h2>
-  <small>VOCAL COLLECTION</small>
+  <h2>Подобрано для тебя</h2>
+  <small>ОБНОВЛЯЕТСЯ ПРИ КАЖДОМ ЗАХОДЕ</small>
 </div>
 
 
 <div class="songs" id="songs">
-  <div class="song">
-    <div><b>2hollis</b><br><span>eldest child</span></div>
-    <button data-query="eldest child 2hollis" aria-label="Найти песню">▶</button>
-  </div>
-
-  <div class="song">
-    <div><b>Juice WRLD</b><br><span>Robbery</span></div>
-    <button data-query="Robbery Juice WRLD" aria-label="Найти песню">▶</button>
-  </div>
-
-  <div class="song">
-    <div><b>The Strokes</b><br><span>Reptilia</span></div>
-    <button data-query="Reptilia The Strokes" aria-label="Найти песню">▶</button>
-  </div>
-
-  <div class="song">
-    <div><b>Playboi Carti</b><br><span>Sky</span></div>
-    <button data-query="Sky Playboi Carti" aria-label="Найти песню">▶</button>
-  </div>
+  <div class="tiny" style="grid-column:1/-1;padding:18px">Загружаю рекомендации…</div>
 </div>
 <div id="previewBox" class="panel hidden" style="margin-top:14px">
   <div class="paneltitle">
@@ -866,10 +848,11 @@ const tick = () => {
 
   const searchInput = $('songSearch');
   const songsBox = $('songs');
-  const originalSongsHTML = songsBox.innerHTML;
+  const tasteArtists = ['Eldest Child', 'Playboi Carti'];
 
   let searchTimer = null;
   let searchController = null;
+  let originalSongsHTML = songsBox.innerHTML;
 
   function escapeSongText(value) {
     return String(value || '').replace(/[&<>"']/g, ch => ({
@@ -879,6 +862,121 @@ const tick = () => {
       '"': '&quot;',
       "'": '&#39;'
     })[ch]);
+  }
+
+  function getPreviousRecommendations() {
+    let previous = [];
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem('vocalLabLastRecommendations') || '[]'
+      );
+      if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+        previous = saved;
+      }
+    } catch (error) {
+      // Recommendations still work when browser storage is unavailable.
+    }
+
+    return previous;
+  }
+
+  function saveRecommendations(recommendations) {
+    try {
+      localStorage.setItem(
+        'vocalLabLastRecommendations',
+        JSON.stringify(recommendations)
+      );
+    } catch (error) {
+      // Recommendations still work when browser storage is unavailable.
+    }
+  }
+
+  function pickRecommendations(tracks, previousIds) {
+    const unseen = tracks.filter(track => !previousIds.includes(track.trackId));
+    const candidates = unseen.length >= 2 ? unseen : tracks;
+    const shuffled = candidates.slice();
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    return shuffled.slice(0, 2);
+  }
+
+  function renderRecommendations(tracksByArtist) {
+    const previous = getPreviousRecommendations();
+    const selected = {};
+    const cards = [];
+
+    for (const artist of tasteArtists) {
+      const tracks = tracksByArtist[artist] || [];
+      const picks = pickRecommendations(tracks, previous[artist] || []);
+      selected[artist] = picks.map(track => track.trackId);
+
+      for (const track of picks) {
+        const title = escapeSongText(track.trackName);
+        const artistName = escapeSongText(track.artistName || artist);
+        const album = escapeSongText(track.collectionName || '');
+        const artwork = track.artworkUrl100
+          ? `<img src="${escapeSongText(track.artworkUrl100)}" alt="" style="width:58px;height:58px;object-fit:cover;border-radius:9px;flex-shrink:0">`
+          : '';
+
+        cards.push(`
+          <article class="song" style="gap:12px;min-width:0">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0">
+              ${artwork}
+              <div style="min-width:0;overflow:hidden">
+                <b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${title}</b>
+                <span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${artistName}</span>
+                ${album
+                  ? `<span style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.7">${album}</span>`
+                  : ''}
+              </div>
+            </div>
+            <button type="button" data-query="${escapeSongText(`${track.trackName} ${track.artistName || artist}`)}" aria-label="Найти песню">▶</button>
+          </article>
+        `);
+      }
+    }
+
+    saveRecommendations(selected);
+    originalSongsHTML = cards.length
+      ? cards.join('')
+      : '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось найти песни этих исполнителей.</div>';
+
+    if (!searchInput.value.trim()) {
+      songsBox.innerHTML = originalSongsHTML;
+      bindStarterSongs();
+    }
+  }
+
+  async function loadRecommendations() {
+    try {
+      const results = await Promise.all(tasteArtists.map(async artist => {
+        const response = await fetch(
+          '/api/search?q=' + encodeURIComponent(artist)
+        );
+        if (!response.ok) {
+          throw new Error('Не удалось загрузить рекомендации: ' + response.status);
+        }
+
+        const data = await response.json();
+        const artistMatches = (data.results || []).filter(track =>
+          track.trackName &&
+          track.artistName?.toLowerCase().includes(artist.toLowerCase())
+        );
+
+        return [artist, artistMatches];
+      }));
+
+      renderRecommendations(Object.fromEntries(results));
+    } catch (error) {
+      originalSongsHTML =
+        '<div class="tiny" style="grid-column:1/-1;padding:18px">Не удалось загрузить рекомендации. Попробуй позже.</div>';
+      if (!searchInput.value.trim()) songsBox.innerHTML = originalSongsHTML;
+    }
   }
 
   function bindStarterSongs() {
@@ -900,6 +998,7 @@ const tick = () => {
   }
 
   bindStarterSongs();
+  loadRecommendations();
 
   searchInput.oninput = () => {
     clearTimeout(searchTimer);
