@@ -465,37 +465,78 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
     return sr / (chosen + shift);
   }
 
-  function drawPitch() {
-    const w = pc.width;
-    const h = pc.height;
 
-    pctx.clearRect(0, 0, w, h);
-    pctx.strokeStyle = '#30243c';
+function drawPitch() {
+  const w = pc.width;
+  const h = pc.height;
+  const left = 48;
+  const right = 10;
+  const low = 36;
+  const high = 84;
 
-    for (let y = 30; y < h; y += 30) {
-      pctx.beginPath();
-      pctx.moveTo(0, y);
-      pctx.lineTo(w, y);
-      pctx.stroke();
+  pctx.clearRect(0, 0, w, h);
+
+  // Нотная сетка
+  for (let midi = low; midi <= high; midi++) {
+    const y = h - 12 -
+      (midi - low) / (high - low) * (h - 24);
+
+    const isOctave = midi % 12 === 0;
+
+    pctx.strokeStyle = isOctave ? '#59436b' : '#241c2c';
+    pctx.lineWidth = isOctave ? 1.4 : 0.7;
+
+    pctx.beginPath();
+    pctx.moveTo(left, y);
+    pctx.lineTo(w - right, y);
+    pctx.stroke();
+
+    if (isOctave) {
+      const note = noteFromFreq(
+        440 * Math.pow(2, (midi - 69) / 12)
+      );
+
+      pctx.fillStyle = '#bda6ce';
+      pctx.font = '12px sans-serif';
+      pctx.fillText(note.name, 5, y + 4);
+    }
+  }
+
+  if (samples.length < 2) return;
+
+  // Линия голоса
+  pctx.strokeStyle = '#b879ff';
+  pctx.lineWidth = 3;
+  pctx.lineJoin = 'round';
+  pctx.lineCap = 'round';
+  pctx.beginPath();
+
+  let started = false;
+
+  samples.slice(-100).forEach((freq, i, arr) => {
+    const note = noteFromFreq(freq);
+
+    if (!note || note.midi < low || note.midi > high) {
+      started = false;
+      return;
     }
 
-    if (samples.length < 2) return;
+    const x = left + i / Math.max(1, arr.length - 1) *
+      (w - left - right);
 
-    pctx.strokeStyle = '#b879ff';
-    pctx.lineWidth = 3;
-    pctx.beginPath();
+    const y = h - 12 -
+      (note.midi - low) / (high - low) * (h - 24);
 
-    samples.slice(-100).forEach((v, i, a) => {
-      const x = i / Math.max(1, a.length - 1) * w;
-      const y = h - 12 -
-        (Math.max(65, Math.min(1000, v)) - 65) / 935 * (h - 24);
+    if (!started) {
+      pctx.moveTo(x, y);
+      started = true;
+    } else {
+      pctx.lineTo(x, y);
+    }
+  });
 
-      if (i) pctx.lineTo(x, y);
-      else pctx.moveTo(x, y);
-    });
-
-    pctx.stroke();
-  }
+  pctx.stroke();
+}
 
   async function startMic() {
     $('micButton').disabled = true;
