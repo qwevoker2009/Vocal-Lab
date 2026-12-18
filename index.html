@@ -732,7 +732,7 @@ select,
       x[i] -= mean;
       energy += x[i] * x[i];
     }
-    if (Math.sqrt(energy / size) < 0.0028) return -1;
+    if (Math.sqrt(energy / size) < 0.0007) return -1;
 
     const effectiveRate = sr / factor;
     const minLag = Math.max(2, Math.floor(effectiveRate / 1000));
@@ -928,7 +928,7 @@ const tick = () => {
   $('levelBar').style.width = level + '%';
   $('levelText').textContent = 'Уровень входящего звука: ' + level + '%';
 
-  const detected = rms > 0.0028
+  const detected = rms > 0.0007
     ? noteFromFreq(autoCorrelate(buf, ac.sampleRate))
     : null;
 
