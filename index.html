@@ -541,6 +541,7 @@ select,
     <div class="actions">
       <button id="analyzeAudio" disabled>Проанализировать</button>
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
+      <button class="secondary" id="karaokeMicButton" disabled>🎤 Петь по нотам</button>
     </div>
 
     <audio id="audioPlayer" controls style="display:none"></audio>
@@ -890,6 +891,11 @@ const tick = () => {
 
     samples.push(69 + 12 * Math.log2(smoothedPitch / 440));
     if (samples.length > 100) samples.shift();
+    if (karaokeMicEnabled && player && !player.paused && Number.isFinite(data.midi)) {
+      karaokeVoicePoints.push({ t: player.currentTime, midi: data.midi });
+      if (karaokeVoicePoints.length > 500) karaokeVoicePoints.shift();
+      drawK();
+    }
 
     minMidi = Math.min(minMidi, data.rounded);
     maxMidi = Math.max(maxMidi, data.rounded);
@@ -965,6 +971,10 @@ const tick = () => {
     $('micButton').disabled = false;
     $('micButton').textContent = 'Включить микрофон';
     $('stopButton').disabled = true;
+    if (karaokeMicEnabled) {
+      karaokeMicEnabled = false;
+      $('karaokeMicButton').textContent = '🎤 Петь по нотам';
+    }
     $('levelBar').style.width = '0%';
     $('levelText').textContent = 'Уровень входящего звука: 0%';
   }
@@ -1443,6 +1453,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   let url = null;
   let points = [];
+  let karaokeVoicePoints = [];
+  let karaokeMicEnabled = false;
 
   async function analyzePreviewTrack(track) {
     if (!track || !track.previewUrl) return;
@@ -1483,6 +1495,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       player.style.display = 'block';
       $('fileName').textContent = track.trackName + ' — ' + track.artistName;
       $('playAudio').disabled = false;
+      $('karaokeMicButton').disabled = false;
       $('playAudio').textContent = '▶ Слушать превью';
       drawK();
       $('karaokeStatus').textContent =
@@ -1515,8 +1528,28 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     $('fileName').textContent = f.name;
     $('analyzeAudio').disabled = false;
     $('playAudio').disabled = false;
+    $('karaokeMicButton').disabled = false;
     $('karaokeStatus').textContent =
       'Файл загружен. Нажми «Проанализировать».';
+  };
+
+  $('karaokeMicButton').onclick = async () => {
+    if (karaokeMicEnabled) {
+      karaokeMicEnabled = false;
+      stopMic();
+      $('karaokeMicButton').textContent = '🎤 Петь по нотам';
+      $('karaokeStatus').textContent = 'Запись голоса остановлена. Можно включить её снова.';
+      return;
+    }
+    if (!points.length) {
+      $('karaokeStatus').textContent = 'Сначала проанализируй трек, чтобы появилась нотная карта.';
+      return;
+    }
+    karaokeVoicePoints = [];
+    karaokeMicEnabled = true;
+    $('karaokeMicButton').textContent = '■ Остановить пение';
+    $('karaokeStatus').textContent = 'Разреши доступ к микрофону и пой вместе с треком. Твоя линия появится поверх нотной карты.';
+    await startMic();
   };
 
   $('playAudio').onclick = () => {
@@ -1706,6 +1739,28 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
         kctx.textAlign = 'left';
         kctx.fillText(pitchName, x1 + 5, y + 3);
       }
+    }
+
+    // Live singer pitch overlay, synchronized to the audio player's timeline.
+    if (karaokeVoicePoints.length > 1) {
+      kctx.save();
+      kctx.beginPath();
+      let started = false;
+      for (const voice of karaokeVoicePoints) {
+        if (voice.midi < low || voice.midi > high) { started = false; continue; }
+        const x = xAt(voice.t);
+        const y = yAt(voice.midi);
+        if (!started) { kctx.moveTo(x, y); started = true; }
+        else kctx.lineTo(x, y);
+      }
+      kctx.strokeStyle = '#55e6d1';
+      kctx.lineWidth = 3;
+      kctx.lineCap = 'round';
+      kctx.lineJoin = 'round';
+      kctx.shadowColor = '#55e6d1aa';
+      kctx.shadowBlur = 9;
+      kctx.stroke();
+      kctx.restore();
     }
 
     // Time grid.
