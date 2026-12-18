@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="theme-color" content="#09080e">
+  <title>BOYBAND AI — Private Workspace</title>
+  <style>
+    :root{color-scheme:dark;--bg:#09080e;--panel:#111019;--panel2:#171522;--line:#282436;--text:#f4f0ff;--muted:#9b95ad;--purple:#a78bfa;--green:#73d6a0;--yellow:#f0c77b;--red:#f18a9a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -15%,#352354 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    button,a{font:inherit}a{color:inherit}.shell{max-width:1180px;margin:auto;padding:28px 22px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:22px}
+    .brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#b79aff,#5f42a0);display:grid;place-items:center;color:#100b1b;font-weight:900;letter-spacing:-2px;box-shadow:0 8px 30px #8e6be433}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--purple);font-weight:800}.brand h1{font-size:16px;letter-spacing:.13em;margin:2px 0 0}.private{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 11px;border-radius:30px}
+    .hero{padding:42px 0 28px}.hero h2{font-size:clamp(28px,5vw,43px);line-height:1.08;letter-spacing:-.04em;margin:0 0 12px}.hero p{color:var(--muted);max-width:650px;margin:0}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.btn{border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:var(--panel2);color:var(--text);text-decoration:none;cursor:pointer;font-weight:650}.btn.primary{background:#a78bfa;color:#140e20;border-color:#a78bfa}.btn:disabled{opacity:.5;cursor:wait}
+    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#171522ee,#100f17ee);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+    .cardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.card h3{margin:0;font-size:14px;letter-spacing:.01em}.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 8px}.big{font-size:22px;font-weight:750;letter-spacing:-.03em}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.commit{font-size:15px;font-weight:650;overflow-wrap:anywhere}.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}.dot{width:7px;height:7px;border-radius:50%;background:#777}.dot.good{background:var(--green)}.dot.wait{background:var(--yellow)}.dot.bad{background:var(--red)}
+    .list{display:grid;gap:10px}.item{padding:13px;border:1px solid var(--line);border-radius:12px;background:#ffffff03}.itemtop{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.item a{color:#c6b5ff;text-decoration:none}.item a:hover{text-decoration:underline}
+    .notice{border:1px solid #6f5a9c66;background:#a78bfa0d;padding:16px;border-radius:14px;color:#d9d0eb}.notice strong{color:#fff}.login{max-width:560px;margin:56px auto;text-align:center;padding:32px}.login .mark{margin:0 auto 20px}.login h2{font-size:27px;margin:0 0 10px}.login p{color:var(--muted)}.hidden{display:none!important}.footer{margin-top:24px;color:#777184;font-size:11px;text-align:center}
+    @media(max-width:760px){.shell{padding:18px 14px 40px}.top{align-items:flex-start}.private{font-size:10px}.span8,.span4,.span6{grid-column:span 12}.hero{padding:32px 0 18px}.card{padding:16px}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark">BB</div><div><div class="eyebrow">PRIVATE DEVELOPER WORKSPACE</div><h1>BOYBAND AI</h1></div></div>
+      <div class="private">ЗАКРЫТЫЙ КАБИНЕТ · НЕ ДЛЯ ПОСЕТИТЕЛЕЙ</div>
+    </header>
+
+    <section id="loginView" class="card login hidden">
+      <div class="mark">BB</div>
+      <div class="eyebrow">BOYBAND LAB / CONTROL ROOM</div>
+      <h2>Твоя мастерская разработки</h2>
+      <p>Здесь можно смотреть состояние проекта, проверки и изменения. Вход разрешён только GitHub-аккаунту владельца.</p>
+      <a class="btn primary" href="/api/admin/login">Войти через GitHub</a>
+      <p id="loginError" class="small"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="hero">
+        <div class="eyebrow">PROJECT CONTROL CENTER</div>
+        <h2>Всё о проекте.<br>Без технической путаницы.</h2>
+        <p>Это отдельная мастерская BOYBAND LAB. Здесь собраны реальные данные GitHub и результаты автоматических проверок. AI-помощник подключается отдельно — панель не будет притворяться, что он уже работает.</p>
+      </div>
+      <div class="toolbar">
+        <button id="refresh" class="btn primary">↻ Обновить данные</button>
+        <a class="btn" href="https://github.com/qwevoker2009/Vocal-Lab" target="_blank" rel="noopener noreferrer">Открыть проект на GitHub ↗</a>
+        <button id="logout" class="btn">Выйти</button>
+      </div>
+      <div id="message" class="notice hidden" role="status"></div>
+      <div class="grid">
+        <section class="card span8">
+          <div class="cardhead"><h3>Последнее изменение сайта</h3><span class="tag">ОСНОВНАЯ ВЕРСИЯ</span></div>
+          <div id="commitMessage" class="commit">Загружаю…</div>
+          <div id="commitMeta" class="meta small"></div>
+        </section>
+        <section class="card span4">
+          <div class="cardhead"><h3>AI-помощник</h3><span id="aiTag" class="tag">НЕ ПОДКЛЮЧЁН</span></div>
+          <div id="aiStatus" class="big">Ожидает подключения</div>
+          <p id="aiDescription" class="small">Пока кабинет показывает реальные данные проекта. Автоматический AI-анализ и редактирование кода ещё не активированы.</p>
+        </section>
+        <section class="card span6">
+          <div class="cardhead"><h3>Автоматические проверки</h3><span class="tag">GITHUB ACTIONS</span></div>
+          <div id="checks" class="list"><div class="small">Загружаю результаты…</div></div>
+        </section>
+        <section class="card span6">
+          <div class="cardhead"><h3>Изменения на рассмотрении</h3><span class="tag">НЕ ОПУБЛИКОВАНЫ</span></div>
+          <div id="changes" class="list"><div class="small">Загружаю список…</div></div>
+        </section>
+        <section class="card span12">
+          <div class="cardhead"><h3>Что умеет эта версия кабинета</h3><span class="tag">СЕЙЧАС</span></div>
+          <div class="grid">
+            <div class="span4"><div class="status"><span class="dot good"></span>Защищённый вход через GitHub</div><p class="small">Проверяется конкретный аккаунт владельца. Секреты остаются на сервере.</p></div>
+            <div class="span4"><div class="status"><span class="dot good"></span>Состояние и история проверок</div><p class="small">Показываются последние изменения, проверки и открытые запросы на изменение кода.</p></div>
+            <div class="span4"><div class="status"><span class="dot wait"></span>AI-анализ и исправления</div><p class="small">Пока не включены. Для этого нужно отдельно подключить AI-сервис и настроить безопасное создание изменений.</p></div>
+          </div>
+        </section>
+      </div>
+      <div class="footer">BOYBAND AI · PRIVATE WORKSPACE · Не публикует изменения без одобрения владельца.</div>
+    </section>
+  </main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const loginView = $("loginView");
+  const dashboard = $("dashboard");
+  const message = $("message");
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+  const date = value => value ? new Date(value).toLocaleString("ru-RU",{dateStyle:"medium",timeStyle:"short"}) : "дата не указана";
+  const statusText = run => {
+    if (run.status !== "completed") return ["В процессе","wait"];
+    if (run.conclusion === "success") return ["Проверка пройдена","good"];
+    if (run.conclusion === "failure") return ["Есть ошибки","bad"];
+    if (run.conclusion === "cancelled") return ["Отменено","wait"];
+    return ["Завершено: " + (run.conclusion || "без статуса"),"wait"];
+  };
+  function showMessage(text) { message.textContent=text; message.classList.remove("hidden"); }
+  function hideMessage() { message.classList.add("hidden"); }
+  async function load() {
+    $("refresh").disabled = true;
+    hideMessage();
+    try {
+      const response = await fetch("/api/admin/overview",{credentials:"same-origin",cache:"no-store"});
+      if (response.status === 401) {
+        dashboard.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        return;
+      }
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Не удалось получить данные.");
+      loginView.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+      $("commitMessage").textContent = data.latestCommit?.message || "Пока нет данных";
+      const meta = $("commitMeta");
+      meta.replaceChildren();
+      const when = document.createElement("span"); when.textContent = date(data.latestCommit?.date);
+      const sha = document.createElement("span"); sha.textContent = "Версия: " + String(data.latestCommit?.sha || "").slice(0,7);
+      const link = document.createElement("a"); link.href=data.latestCommit?.url || "https://github.com/qwevoker2009/Vocal-Lab"; link.target="_blank"; link.rel="noopener noreferrer"; link.textContent="Посмотреть изменение ↗";
+      meta.append(when,sha,link);
+      $("aiTag").textContent = data.ai?.connected ? "ПОДКЛЮЧЁН" : "НЕ ПОДКЛЮЧЁН";
+      $("aiStatus").textContent = data.ai?.connected ? "Готов к работе" : "Ожидает подключения";
+      $("aiDescription").textContent = data.ai?.message || "AI-сервис пока не настроен.";
+      const checks = $("checks"); checks.replaceChildren();
+      if (!data.checks?.length) checks.textContent="Пока нет запусков проверок в основной версии.";
+      for (const run of data.checks || []) {
+        const item=document.createElement("div"); item.className="item";
+        const top=document.createElement("div"); top.className="itemtop";
+        const name=document.createElement("strong"); name.textContent=run.title || run.name || "Проверка";
+        const [label,kind]=statusText(run); const state=document.createElement("span"); state.className="status";
+        const dot=document.createElement("i"); dot.className="dot "+kind; state.append(dot,document.createTextNode(label));
+        top.append(name,state);
+        const info=document.createElement("div"); info.className="small"; info.textContent=date(run.createdAt);
+        const a=document.createElement("a"); a.href=run.url; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Открыть результат ↗";
+        item.append(top,info,a); checks.append(item);
+      }
+      const changes=$("changes"); changes.replaceChildren();
+      if (!data.openChanges?.length) changes.textContent="Нет открытых изменений. Здесь появятся предложения AI и другие запросы на проверку кода.";
+      for (const pr of data.openChanges || []) {
+        const item=document.createElement("div"); item.className="item";
+        const top=document.createElement("div"); top.className="itemtop";
+        const title=document.createElement("strong"); title.textContent=pr.title;
+        const state=document.createElement("span"); state.className="tag"; state.textContent=pr.draft?"Черновик":"На рассмотрении";
+        top.append(title,state);
+        const info=document.createElement("div"); info.className="small"; info.textContent="Изменение №"+pr.number+" · ветка "+(pr.branch || "—");
+        const a=document.createElement("a"); a.href=pr.url; a.target="_blank"; a.rel="noopener noreferrer"; a.textContent="Посмотреть изменения ↗";
+        item.append(top,info,a); changes.append(item);
+      }
+    } catch (error) { showMessage(error.message || "Ошибка загрузки."); }
+    finally { $("refresh").disabled=false; }
+  }
+  $("refresh").addEventListener("click",load);
+  $("logout").addEventListener("click",async()=>{
+    $("logout").disabled=true;
+    try {
+      await fetch("/api/admin/logout",{method:"POST",credentials:"same-origin"});
+      location.reload();
+    } catch (_) { showMessage("Не удалось выйти. Обнови страницу."); }
+    finally { $("logout").disabled=false; }
+  });
+  fetch("/api/admin/me",{credentials:"same-origin",cache:"no-store"})
+    .then(r=>{if(r.status===401){loginView.classList.remove("hidden");return null;}if(!r.ok)throw new Error("Не удалось проверить вход.");return r.json();})
+    .then(data=>{if(data)load();})
+    .catch(error=>{loginView.classList.remove("hidden");$("loginError").textContent=error.message;});
+})();
+</script>
+</body>
+</html>
