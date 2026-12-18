@@ -1169,7 +1169,10 @@ const tick = () => {
     return personal.length ? personal : ['Juice WRLD', '2hollis', 'The Strokes'];
   }
 
+  let loadingMoreQueue = false;
   async function loadMoreQueueTracks() {
+    if (loadingMoreQueue) return;
+    loadingMoreQueue = true;
     const artists = getRecommendationArtists();
     const seen = new Set();
     for (const track of playerQueue) if (track && track.trackId) seen.add(String(track.trackId));
@@ -1208,6 +1211,8 @@ const tick = () => {
     } catch (error) {
       $('playerArtist').textContent = 'Не удалось загрузить продолжение. Нажми Next ещё раз.';
       $('playerToggle').textContent = '▶';
+    } finally {
+      loadingMoreQueue = false;
     }
   }
 
@@ -1304,7 +1309,7 @@ const tick = () => {
 
   function pickRecommendations(tracks, previousIds) {
     const unseen = tracks.filter(track => !previousIds.includes(track.trackId));
-    const candidates = unseen.length >= 2 ? unseen : tracks;
+    const candidates = unseen.length ? unseen : tracks;
     const shuffled = candidates.slice();
 
     for (let i = shuffled.length - 1; i > 0; i--) {
