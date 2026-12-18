@@ -1095,6 +1095,16 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 #playerKaraoke{width:38px;height:38px;border-radius:12px;border:1px solid #a879ff66;background:#a879ff20;color:#eadcff;font-size:21px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 16px #a879ff20}
 #playerKaraoke:active{transform:scale(.94);background:#a879ff44}
 
+
+/* BOYBAND LAB — clear two-workspace navigation */
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tabs .tab{min-height:76px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:12px 16px;text-align:left}
+.tabs .tab strong{font-size:15px;letter-spacing:.01em;color:#f8f2ff}
+.tabs .tab small{font-size:10px;font-weight:500;letter-spacing:.02em;color:#aa9bb9}
+.tabs .tab .tab-kicker{font-size:9px;letter-spacing:1.6px;color:#b48aff}
+.tabs .tab.active{background:linear-gradient(120deg,#38204e,#21152f);border-color:#9c65d5;box-shadow:0 0 24px #a879ff16}
+@media(max-width:600px){.tabs .tab{min-height:72px;padding:10px 11px}.tabs .tab strong{font-size:13px}.tabs .tab small{font-size:9px}}
+
 </style>
 </head>
 
@@ -1180,15 +1190,15 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 </div>
 
 <nav class="tabs">
-  <button class="tab active" id="tabAnalyzer">Анализ голоса</button>
-  <button class="tab" id="tabKaraoke">Караоке</button>
+  <button class="tab active" id="tabAnalyzer"><span class="tab-kicker">01 / TRAIN</span><strong>Vocal Training</strong><small>Распевка и точность нот</small></button>
+  <button class="tab" id="tabKaraoke"><span class="tab-kicker">02 / EXPLORE</span><strong>Song Lab</strong><small>Караоке, аккорды и партии</small></button>
 </nav>
 
 <section id="analyzer">
 
   <div class="panel analyzer-panel">
     <div class="paneltitle">
-      <b>LIVE PITCH ANALYZER</b>
+      <b>VOCAL TRAINING · LIVE PITCH</b>
       <span class="tiny" id="micState">MICROPHONE OFF</span>
     </div>
 
@@ -1224,7 +1234,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
   <div class="panel">
     <div class="paneltitle">
-      <b>Pitch history</b>
+      <b>Траектория голоса</b>
       <span class="tiny">LIVE SIGNAL</span>
     </div>
     <canvas id="pitchCanvas" width="700" height="180"></canvas>
@@ -1258,8 +1268,8 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 <section id="karaoke" class="hidden">
   <div class="panel">
     <div class="paneltitle">
-      <b>KARAOKE · PITCH MAP</b>
-      <span class="tiny">КАРТА МЕЛОДИИ</span>
+      <b>SONG LAB · KARAOKE</b>
+      <span class="tiny">MELODY MAP</span>
     </div>
 
     <div class="karaoke-intro">
@@ -1302,7 +1312,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   </div>
 </section>
 
-<footer>BOYBAND LAB · FIND YOUR SOUND.</footer>
+<footer>BOYBAND LAB · VOCAL TRAINING · SONG LAB</footer>
 <div class="footnote">Аудио обрабатывается локально в браузере.</div>
 
 </main>
