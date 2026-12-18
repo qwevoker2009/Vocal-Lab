@@ -1132,16 +1132,34 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .chord-chip small{display:block;margin-top:4px;color:#a99bb8;font-size:10px}
 .chord-empty{color:#a99bb8;font-size:12px;line-height:1.5}
 
-.ai-stems-panel{margin-top:16px;padding:18px;border:1px solid #55406f;border-radius:16px;background:radial-gradient(ellipse at 90% 0%,#8d5ac21c,transparent 55%),linear-gradient(145deg,#171222,#0d0b13)}
+.ai-stems-panel{margin-top:16px;padding:18px;border:1px solid #49365f;border-radius:18px;background:linear-gradient(145deg,#171222,#0d0b13)}
 .ai-stems-panel .ai-stems-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .ai-stems-panel .ai-stems-copy{font-size:12px;color:#b9aec8;line-height:1.55;margin:8px 0 14px}
 .ai-stems-button{background:linear-gradient(115deg,#c0a0ff,#8756d0 58%,#6940a8)!important;color:#100b18!important;border:0!important}
 .ai-stems-button:disabled{opacity:.42}
-.ai-stems-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:14px}
-.ai-stem{padding:12px;border:1px solid #3b304b;border-radius:12px;background:#100d18;min-width:0}
-.ai-stem b{display:block;color:#e8dcf5;font-size:12px;margin-bottom:8px}
-.ai-stem audio{width:100%;height:34px}
 .ai-stems-status{font-size:12px;color:#bba9d4;line-height:1.5;margin-top:10px;min-height:18px}
+.stem-mixer{margin-top:16px;border:1px solid #34283f;border-radius:14px;background:#0c0a11;overflow:hidden}
+.stem-mixer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #2b2234}
+.stem-mixer-head strong{font-size:11px;letter-spacing:1.2px}
+.stem-master{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#15101d;border-bottom:1px solid #2b2234}
+.stem-master button,.stem-mute,.stem-vocal-action{border:1px solid #59416e;border-radius:9px;background:#21182d;color:#eee3fa;padding:8px 11px;font-size:12px}
+.stem-master button:disabled{opacity:.4}
+.stem-master input{flex:1;min-width:50px;accent-color:#b47aff}
+.stem-time{font-size:10px;color:#a99bb8;min-width:72px;text-align:right;font-variant-numeric:tabular-nums}
+.ai-stems-list{display:flex;flex-direction:column;gap:0;margin:0}
+.ai-stem{display:grid;grid-template-columns:minmax(100px,1fr) minmax(100px,1.3fr) auto;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid #292130;border-radius:0;background:transparent;min-width:0}
+.ai-stem:last-child{border-bottom:0}
+.ai-stem-name{display:flex;align-items:center;gap:9px;min-width:0}
+.ai-stem-dot{width:9px;height:9px;border-radius:50%;background:#a879dc;box-shadow:0 0 12px #a879dc55;flex:none}
+.ai-stem b{display:block;color:#e8dcf5;font-size:12px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai-stem audio{display:none}
+.stem-volume{display:flex;align-items:center;gap:8px;color:#a99bb8;font-size:10px}
+.stem-volume input{width:100%;min-width:50px;accent-color:#b47aff}
+.stem-actions{display:flex;align-items:center;gap:7px}
+.stem-mute{min-width:54px}
+.stem-mute[aria-pressed="true"]{color:#c8a9ff;border-color:#9468c3}
+.stem-vocal-action{font-size:10px;padding:7px 8px}
+@media(max-width:520px){.ai-stem{grid-template-columns:1fr auto;gap:8px}.stem-volume{grid-column:1/-1;grid-row:2}.stem-actions{grid-column:2;grid-row:1}.stem-master{gap:7px}.stem-master button{padding:8px}.stem-time{min-width:60px}}
 </style>
 </head>
 
@@ -1328,7 +1346,15 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   <p class="ai-stems-copy">Отделить вокал, ударные, бас и остальные инструменты из своего файла или 30-секундного превью. Отправка в StemConsole — только после подтверждения. Бесплатный тариф: 5 разделений в месяц; для скачивания и сохранения нужен аккаунт.</p>
   <button class="ai-stems-button" id="aiSplitButton" disabled>✦ Разделить песню на дорожки</button>
   <div class="ai-stems-status" id="aiStemsStatus" aria-live="polite">Сначала выбери аудиофайл.</div>
-  <div class="ai-stems-list" id="aiStemsList"></div>
+  <div class="stem-mixer hidden" id="stemMixer">
+    <div class="stem-mixer-head"><strong>МИКШЕР ДОРОЖЕК</strong><span class="tiny">СИНХРОННОЕ ВОСПРОИЗВЕДЕНИЕ</span></div>
+    <div class="stem-master">
+      <button type="button" id="stemMasterPlay" disabled>▶ Слушать всё</button>
+      <input type="range" id="stemSeek" min="0" max="1000" value="0" aria-label="Позиция воспроизведения">
+      <span class="stem-time" id="stemTime">0:00 / 0:00</span>
+    </div>
+    <div class="ai-stems-list" id="aiStemsList"></div>
+  </div>
   <div class="tiny" style="margin-top:10px">Обработка выполняется на серверах StemConsole. Сервис сообщает, что не использует аудио для обучения; файлы бесплатного аккаунта хранятся до 30 дней. <a href="https://stemconsole.ai/terms/" target="_blank" rel="noopener">Условия и хранение данных</a>.</div>
 </div>
 
@@ -2830,31 +2856,104 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     })).filter(part=>Number.isInteger(part.n)&&part.n>0&&typeof part.url==='string');
   }
 
+  let stemPlayers = [];
+  let stemMasterDuration = 0;
+  let stemSeekDragging = false;
+
+  function formatStemTime(value) {
+    const n=Math.max(0,Math.floor(Number(value)||0));
+    return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+  }
+
+  function syncStemTransport() {
+    const first=stemPlayers[0];
+    if(!first)return;
+    const current=first.currentTime||0;
+    const duration=stemMasterDuration||first.duration||0;
+    $('stemSeek').value=duration?Math.round(current/duration*1000):0;
+    $('stemTime').textContent=formatStemTime(current)+' / '+formatStemTime(duration);
+    const playing=stemPlayers.some(item=>!item.audio.paused);
+    $('stemMasterPlay').textContent=playing?'Ⅱ Пауза':'▶ Слушать всё';
+  }
+
+  async function toggleStemPlayback() {
+    if(!stemPlayers.length)return;
+    const shouldPause=stemPlayers.some(item=>!item.audio.paused);
+    if(shouldPause){
+      stemPlayers.forEach(item=>item.audio.pause());
+      syncStemTransport();
+      return;
+    }
+    const first=stemPlayers[0].audio;
+    const startAt=Number.isFinite(first.currentTime)?first.currentTime:0;
+    stemPlayers.forEach(item=>{
+      try{item.audio.currentTime=startAt;}catch(_){}
+    });
+    const results=await Promise.allSettled(stemPlayers.map(item=>item.audio.play()));
+    if(results.every(result=>result.status==='rejected')){
+      $('aiStemsStatus').textContent='Браузер не разрешил воспроизведение. Нажми «Слушать всё» ещё раз.';
+    }
+    syncStemTransport();
+  }
+
   function showStemResults(payload) {
     const list=$('aiStemsList');list.replaceChildren();
+    stemPlayers=[];
+    $('stemMixer').classList.add('hidden');
     let stems=payload.stems||payload.tracks||[];
     if(!Array.isArray(stems)&&stems&&typeof stems==='object'){
       stems=Object.entries(stems).map(([name,value])=>typeof value==='string'?{name,mp3_url:value}:{name,...(value||{})});
     }
     const labels={vocals:'Вокал',vocal:'Вокал',drums:'Ударные',bass:'Бас',other:'Остальные инструменты',guitar:'Гитара',piano:'Клавиши',instrumental:'Инструментал'};
-    let count=0;
+    const symbols={vocals:'◉',vocal:'◉',drums:'▦',bass:'〰',other:'✧',guitar:'⌁',piano:'▤',instrumental:'✦'};
     for(const stem of stems){
       const name=String(stem.name||stem.label||stem.instrument||stem.type||'Дорожка').toLowerCase();
       const src=stem.mp3_url||stem.preview_url||stem.url||stem.download_url||stem.audio_url;
       if(typeof src!=='string'||!/^https:\/\//i.test(src))continue;
       const card=document.createElement('div');card.className='ai-stem';
+      const nameBox=document.createElement('div');nameBox.className='ai-stem-name';
+      const dot=document.createElement('span');dot.className='ai-stem-dot';dot.textContent=symbols[name]||'♪';
       const title=document.createElement('b');title.textContent=labels[name]||name.charAt(0).toUpperCase()+name.slice(1);
-      const audio=document.createElement('audio');audio.controls=true;audio.preload='none';audio.src=src;
-      card.append(title,audio);
+      nameBox.append(dot,title);
+      const audio=document.createElement('audio');audio.preload='none';audio.src=src;
+      audio.addEventListener('loadedmetadata',()=>{
+        stemMasterDuration=Math.max(stemMasterDuration,Number(audio.duration)||0);
+        syncStemTransport();
+      });
+      audio.addEventListener('timeupdate',()=>{if(!stemSeekDragging&&stemPlayers[0]&&stemPlayers[0].audio===audio)syncStemTransport();});
+      audio.addEventListener('ended',syncStemTransport);
+      const volumeBox=document.createElement('label');volumeBox.className='stem-volume';
+      const volumeText=document.createElement('span');volumeText.textContent='ГРОМКОСТЬ';
+      const volume=document.createElement('input');volume.type='range';volume.min='0';volume.max='1';volume.step='.01';volume.value='1';volume.setAttribute('aria-label','Громкость: '+(labels[name]||name));
+      volume.addEventListener('input',()=>{audio.volume=Number(volume.value);});
+      volumeBox.append(volumeText,volume);
+      const actions=document.createElement('div');actions.className='stem-actions';
+      const mute=document.createElement('button');mute.type='button';mute.className='stem-mute';mute.textContent='Звук';mute.setAttribute('aria-pressed','false');
+      mute.onclick=()=>{audio.muted=!audio.muted;mute.setAttribute('aria-pressed',String(audio.muted));mute.textContent=audio.muted?'Выкл.':'Звук';};
+      actions.append(mute);
       if(name==='vocals'||name==='vocal'){
-        const notesButton=document.createElement('button');notesButton.className='secondary';notesButton.type='button';
-        notesButton.textContent='Разобрать ноты вокала';notesButton.style.marginTop='9px';
-        notesButton.onclick=()=>analyzeSeparatedVocal(src);card.append(notesButton);
+        const notesButton=document.createElement('button');notesButton.className='stem-vocal-action';notesButton.type='button';
+        notesButton.textContent='Ноты';notesButton.title='Разобрать ноты вокала';
+        notesButton.onclick=()=>analyzeSeparatedVocal(src);actions.append(notesButton);
       }
-      list.append(card);count++;
+      card.append(nameBox,volumeBox,actions);
+      list.append(card);
+      stemPlayers.push({audio,name});
     }
-    if(!count){$('aiStemsStatus').textContent='Разделение завершилось, но сервис не вернул распознаваемые ссылки на дорожки.';return false;}
-    $('aiStemsStatus').textContent='Готово: получено дорожек — '+count+'. Можно слушать каждую отдельно.';return true;
+    if(!stemPlayers.length){$('aiStemsStatus').textContent='Разделение завершилось, но сервис не вернул распознаваемые ссылки на дорожки.';return false;}
+    $('stemMixer').classList.remove('hidden');
+    $('stemMasterPlay').disabled=false;
+    $('stemMasterPlay').onclick=toggleStemPlayback;
+    $('stemSeek').oninput=()=>{
+      stemSeekDragging=true;
+      const duration=stemMasterDuration||0;
+      const current=duration*Number($('stemSeek').value)/1000;
+      stemPlayers.forEach(item=>{try{item.audio.currentTime=current;}catch(_){}});
+      $('stemTime').textContent=formatStemTime(current)+' / '+formatStemTime(duration);
+    };
+    $('stemSeek').onchange=()=>{stemSeekDragging=false;syncStemTransport();};
+    $('aiStemsStatus').textContent='Готово. «Слушать всё» запускает дорожки вместе; громкость и отключение звука настраиваются отдельно.';
+    syncStemTransport();return true;
   }
 
   async function splitSelectedAudioWithAI() {
