@@ -1250,6 +1250,46 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 #karaoke .karaoke-reading b{color:#d9b8ff}
 @media(max-width:760px){#karaoke .track{height:300px}}
 
+
+/* VOCAL TRAINING — tactile note practice */
+.vocal-practice-panel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 12% 0%,rgba(154,103,255,.15),transparent 48%),linear-gradient(145deg,rgba(23,18,37,.9),rgba(8,8,17,.88))}
+.practice-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.practice-heading>div:first-child{min-width:0}
+.practice-heading b{display:block;font-size:19px;letter-spacing:-.03em;margin:4px 0 7px}
+.practice-heading p{max-width:560px;margin:0;line-height:1.55}
+.practice-kicker{font-size:9px;letter-spacing:2px;color:#b99ae9;font-weight:800}
+.practice-current{flex:0 0 auto;min-width:92px;padding:10px 13px;border:1px solid rgba(184,145,255,.25);border-radius:13px;background:rgba(127,83,194,.13);text-align:center}
+.practice-current span,.practice-selected span{display:block;font-size:8px;letter-spacing:1.4px;color:#a99bb8}
+.practice-current strong{display:block;margin-top:4px;font-size:24px;color:#e8d6ff}
+.practice-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 15px}
+.practice-toolbar label{font-size:11px;color:#bcb0cb}
+.practice-toolbar select{min-width:120px;padding:10px 12px}
+.practice-play{padding:10px 14px!important;font-size:11px}
+.note-strip-wrap{overflow-x:auto;padding:7px 2px 13px;scrollbar-width:thin;scrollbar-color:#65458d transparent}
+.note-strip{display:grid;grid-template-columns:repeat(12,minmax(52px,1fr));gap:8px;min-width:690px}
+.note-key{position:relative;min-height:91px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:11px 9px;border:1px solid rgba(184,158,232,.2);border-radius:13px;background:linear-gradient(150deg,rgba(82,62,120,.35),rgba(17,14,28,.68));color:#d9c9ed;text-align:left;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.08),0 7px 16px rgba(0,0,0,.2);transition:transform .18s,border-color .18s,background .18s}
+.note-key:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#9b72ed,#76d9ed);opacity:.48}
+.note-key:after{content:"";position:absolute;right:-16px;bottom:-28px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,rgba(174,123,255,.22),transparent 70%);pointer-events:none}
+.note-key:hover{transform:translateY(-3px);border-color:#9c79d0}
+.note-key.active{border-color:#c49bff;background:linear-gradient(150deg,rgba(133,86,190,.58),rgba(31,22,49,.92));box-shadow:inset 0 1px rgba(255,255,255,.18),0 0 0 1px rgba(183,139,255,.22),0 9px 24px rgba(111,67,170,.25)}
+.note-key .note-degree{font-size:8px;letter-spacing:1.2px;color:#a99bb8}
+.note-key strong{font-size:19px;line-height:1;color:#f4eaff}
+.note-key small{font-size:9px;color:#a99bb8}
+.practice-bottom{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:4px}
+.practice-selected{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.practice-selected strong{font-size:17px;color:#e6d4ff}
+.practice-selected small{font-size:10px;color:#a99bb8}
+.practice-actions button{padding:12px 15px;border-radius:11px;background:linear-gradient(110deg,#b997ef,#8055bd);color:#110b1b;font-size:11px;font-weight:800;box-shadow:inset 0 1px #fff6}
+.sequence-box{margin-top:17px;padding:13px 14px;border:1px solid rgba(173,146,219,.18);border-radius:13px;background:rgba(7,7,15,.34)}
+.sequence-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sequence-top b{font-size:11px;color:#e8def5}
+.sequence-top span{font-size:9px;color:#9e91b0}
+.sequence-notes{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+.sequence-notes span{display:grid;place-items:center;min-width:31px;height:29px;padding:0 8px;border:1px solid #443452;border-radius:8px;background:#1a1425;color:#c9b8df;font-size:10px;font-weight:800}
+.sequence-notes span.current{background:#a879ff35;border-color:#c49bff;color:#fff;box-shadow:0 0 14px #a879ff33}
+.practice-feedback{min-height:18px;margin:13px 0 0;padding-left:11px;border-left:2px solid #a879ff;line-height:1.5}
+@media(max-width:600px){.practice-heading{gap:9px}.practice-heading b{font-size:17px}.practice-current{min-width:76px;padding:8px}.practice-current strong{font-size:21px}.practice-toolbar{gap:8px}.practice-bottom{align-items:flex-start;flex-direction:column}.practice-actions,.practice-actions button{width:100%}.note-strip{min-width:690px}}
+
 </style>
 </head>
 
@@ -1394,26 +1434,47 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     <p class="tiny">График показывает изменения высоты голоса во времени.</p>
   </div>
 
-  <div class="panel">
-    <b>Тренировка ноты</b>
-    <p class="tiny">
-      Выбери ноту и попробуй попасть в неё.
-      Приложение покажет, насколько близко ты оказался.
-    </p>
-    <div class="paneltitle">
-      <select id="targetNote">
-        <option value="220">A3 · 220 Hz</option>
-        <option value="246.94">B3 · 246.94 Hz</option>
-        <option value="261.63">C4 · 261.63 Hz</option>
-        <option value="293.66">D4 · 293.66 Hz</option>
-        <option value="329.63">E4 · 329.63 Hz</option>
-        <option value="349.23">F4 · 349.23 Hz</option>
-        <option value="392">G4 · 392 Hz</option>
-        <option value="440">A4 · 440 Hz</option>
-      </select>
-      <b id="targetReadout">A3</b>
+  <div class="panel vocal-practice-panel">
+    <div class="practice-heading">
+      <div>
+        <div class="practice-kicker">01 / NOTE EXERCISE</div>
+        <b>Распевка по нотам</b>
+        <p class="tiny">Выбери диапазон, послушай эталонную ноту и повтори её. Индикатор выше покажет точность попадания.</p>
+      </div>
+      <div class="practice-current"><span>ЦЕЛЕВАЯ НОТА</span><strong id="targetReadout">A3</strong></div>
     </div>
-    <p class="tiny" id="targetFeedback">Включи микрофон, чтобы начать.</p>
+    <div class="practice-toolbar">
+      <label for="vocalRange">Диапазон</label>
+      <select id="vocalRange">
+        <option value="48">C3 — B3</option>
+        <option value="60" selected>C4 — B4</option>
+        <option value="72">C5 — B5</option>
+      </select>
+      <button type="button" class="secondary practice-play" id="playReference">▶ Послушать ноту</button>
+    </div>
+    <div class="note-strip-wrap">
+      <div class="note-strip" id="noteStrip" aria-label="Выбор ноты"></div>
+    </div>
+    <div class="practice-bottom">
+      <div class="practice-selected">
+        <span>ВЫБРАНО</span>
+        <strong id="selectedNoteName">A3</strong>
+        <small id="selectedNoteHz">220.00 Hz</small>
+      </div>
+      <div class="practice-actions">
+        <button type="button" id="startSequence">♫ Пропеть последовательность</button>
+      </div>
+    </div>
+    <div class="sequence-box">
+      <div class="sequence-top"><b>Мелодическое упражнение</b><span id="sequenceStatus">7 нот · вверх и обратно</span></div>
+      <div class="sequence-notes" id="sequenceNotes">
+        <span>C</span><span>D</span><span>E</span><span>G</span><span>E</span><span>D</span><span>C</span>
+      </div>
+    </div>
+    <p class="tiny practice-feedback" id="targetFeedback">Включи микрофон, чтобы видеть точность попадания.</p>
+    <select id="targetNote" class="hidden" aria-hidden="true" tabindex="-1">
+      <option value="220">A3 · 220 Hz</option>
+    </select>
   </div>
 
 </section>
@@ -2190,12 +2251,132 @@ const tick = () => {
   $('karaokeMicButton').onclick = startMic;
   $('karaokeMicStop').onclick = stopMic;
 
-  $('targetNote').onchange = () => {
-    $('targetReadout').textContent =
-      $('targetNote').selectedOptions[0].textContent.split(' · ')[0];
+  const vocalRange = $('vocalRange');
+  const noteStrip = $('noteStrip');
+  const noteNames = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+  let selectedMidi = 57;
+  let sequenceToken = 0;
+  let trainingAudioContext = null;
 
+  function midiFrequency(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  function midiLabel(midi) {
+    return noteNames[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  }
+
+  function setTrainingTarget(midi) {
+    selectedMidi = midi;
+    const frequency = midiFrequency(midi);
+    $('targetNote').innerHTML = '<option value="' + frequency + '">' + midiLabel(midi) + ' · ' + frequency.toFixed(2) + ' Hz</option>';
+    $('targetNote').value = String(frequency);
+    $('targetReadout').textContent = midiLabel(midi);
+    $('selectedNoteName').textContent = midiLabel(midi);
+    $('selectedNoteHz').textContent = frequency.toFixed(2) + ' Hz';
+    noteStrip.querySelectorAll('.note-key').forEach(button => {
+      button.classList.toggle('active', Number(button.dataset.midi) === midi);
+      button.setAttribute('aria-pressed', Number(button.dataset.midi) === midi ? 'true' : 'false');
+    });
     if (lastPitch) updateTarget(lastPitch);
+  }
+
+  function renderNoteStrip() {
+    const start = Number(vocalRange.value);
+    noteStrip.innerHTML = '';
+    $('targetNote').innerHTML = '';
+    for (let midi = start; midi < start + 12; midi++) {
+      const frequency = midiFrequency(midi);
+      const label = midiLabel(midi);
+      const option = document.createElement('option');
+      option.value = String(frequency);
+      option.textContent = label + ' · ' + frequency.toFixed(2) + ' Hz';
+      $('targetNote').appendChild(option);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'note-key';
+      button.dataset.midi = String(midi);
+      button.setAttribute('aria-label', 'Выбрать ноту ' + label);
+      button.setAttribute('aria-pressed', 'false');
+      button.innerHTML = '<span class="note-degree">' + (midi % 12 === 0 ? 'ОКТАВА' : 'НОТА') + '</span><strong>' + label + '</strong><small>' + frequency.toFixed(1) + ' Hz</small>';
+      button.addEventListener('click', () => setTrainingTarget(midi));
+      noteStrip.appendChild(button);
+    }
+    const clamped = Math.max(start, Math.min(start + 11, selectedMidi));
+    setTrainingTarget(clamped);
+  }
+
+  async function getTrainingAudioContext() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('Web Audio API недоступен в этом браузере.');
+    if (!trainingAudioContext || trainingAudioContext.state === 'closed') trainingAudioContext = new AC();
+    if (trainingAudioContext.state === 'suspended') await trainingAudioContext.resume();
+    return trainingAudioContext;
+  }
+
+  async function playTrainingTone(midi, duration = 0.72) {
+    const context = await getTrainingAudioContext();
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const startAt = context.currentTime;
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(midiFrequency(midi), startAt);
+    gain.gain.setValueAtTime(0.0001, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.16, startAt + 0.025);
+    gain.gain.setValueAtTime(0.16, startAt + Math.max(0.08, duration - 0.12));
+    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(startAt);
+    oscillator.stop(startAt + duration + 0.02);
+  }
+
+  $('targetNote').onchange = () => {
+    const frequency = Number($('targetNote').value);
+    const midi = Math.round(69 + 12 * Math.log2(frequency / 440));
+    setTrainingTarget(midi);
   };
+
+  vocalRange.addEventListener('change', renderNoteStrip);
+  $('playReference').addEventListener('click', async () => {
+    try {
+      await playTrainingTone(selectedMidi);
+      $('targetFeedback').textContent = 'Эталон: ' + midiLabel(selectedMidi) + '. Теперь повтори эту ноту в микрофон.';
+    } catch (error) {
+      $('targetFeedback').textContent = error.message;
+    }
+  });
+
+  $('startSequence').addEventListener('click', async () => {
+    const token = ++sequenceToken;
+    const base = Number(vocalRange.value);
+    const offsets = [0, 2, 4, 7, 4, 2, 0];
+    const labels = offsets.map(offset => midiLabel(base + offset));
+    const sequenceBox = $('sequenceNotes');
+    sequenceBox.innerHTML = labels.map((label, index) => '<span data-step="' + index + '">' + label + '</span>').join('');
+    $('sequenceStatus').textContent = 'Слушай и пой вместе';
+    try {
+      for (let i = 0; i < offsets.length; i++) {
+        if (token !== sequenceToken) return;
+        const midi = base + offsets[i];
+        setTrainingTarget(midi);
+        sequenceBox.querySelectorAll('span').forEach((item, index) => item.classList.toggle('current', index === i));
+        $('sequenceStatus').textContent = 'Нота ' + (i + 1) + ' из ' + offsets.length;
+        await playTrainingTone(midi, 0.62);
+        await new Promise(resolve => setTimeout(resolve, 180));
+      }
+      if (token === sequenceToken) {
+        $('sequenceStatus').textContent = 'Последовательность завершена';
+        $('targetFeedback').textContent = 'Хорошо. Повтори последовательность ещё раз, сверяясь с индикатором точности.';
+        sequenceBox.querySelectorAll('span').forEach(item => item.classList.remove('current'));
+      }
+    } catch (error) {
+      $('sequenceStatus').textContent = 'Не удалось воспроизвести ноты';
+      $('targetFeedback').textContent = error.message;
+    }
+  });
+
+  renderNoteStrip();
 
   function show(tab) {
     const k = tab === 'karaoke';
