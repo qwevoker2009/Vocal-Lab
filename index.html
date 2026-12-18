@@ -611,6 +611,9 @@ select,
     $('playerArtist').textContent = track.artistName || 'Неизвестный исполнитель';
     $('playerArtwork').src = track.artworkUrl100 || track.artworkUrl60 || '';
     $('playerArtwork').alt = (track.trackName || 'Обложка') + ' — ' + (track.artistName || '');
+    musicPlayer.pause();
+    musicPlayer.removeAttribute('src');
+    musicPlayer.load();
     musicPlayer.src = track.previewUrl;
     musicPlayer.load();
     updatePlayerProgress();
@@ -667,6 +670,7 @@ select,
   let samples = [];
   let lastPitch = 0;
   let smoothedPitch = 0;
+  let smoothedMidi = 0;
   let minMidi = Infinity;
   let maxMidi = -Infinity;
 
@@ -763,10 +767,14 @@ function drawPitch() {
 
   // Follow the singer's current register instead of clipping the trace
   // to a fixed window around the training note.
-  const latest = samples.length ? samples[samples.length - 1] : target.midi;
+  const visible = samples.slice(-110).filter(Number.isFinite);
+  const latest = visible.length ? visible[visible.length - 1] : target.midi;
   const center = Math.round(latest);
-  const low = center - 7;
-  const high = center + 7;
+  // Keep the full recent vocal range visible, with a minimum 14-semitone window.
+  const recentLow = visible.length ? Math.floor(Math.min(...visible)) - 2 : center - 7;
+  const recentHigh = visible.length ? Math.ceil(Math.max(...visible)) + 2 : center + 7;
+  const low = Math.max(28, Math.min(center - 7, recentLow));
+  const high = Math.min(96, Math.max(center + 7, recentHigh));
   const yForMidi = midi => h - 12 - (midi - low) / (high - low) * (h - 24);
 
   pctx.clearRect(0, 0, w, h);
@@ -796,7 +804,6 @@ function drawPitch() {
   if (samples.length < 2) return;
 
   // Fractional MIDI values preserve small pitch changes and vibrato.
-  const visible = samples.slice(-110);
   const coords = visible.map((midi, i) => {
     if (!Number.isFinite(midi) || midi < low - 0.8 || midi > high + 0.8) return null;
     const x = left + i / Math.max(1, visible.length - 1) * (w - left - right);
@@ -904,8 +911,11 @@ const tick = () => {
     smoothedPitch = smoothedPitch
       ? smoothedPitch * 0.72 + data.freq * 0.28
       : data.freq;
+    smoothedMidi = smoothedMidi
+      ? smoothedMidi * 0.72 + data.midi * 0.28
+      : data.midi;
 
-    samples.push(69 + 12 * Math.log2(smoothedPitch / 440));
+    samples.push(smoothedMidi);
     if (samples.length > 100) samples.shift();
     if (karaokeMicEnabled && player && !player.paused && Number.isFinite(data.midi)) {
       karaokeVoicePoints.push({ t: player.currentTime, midi: data.midi });
@@ -939,6 +949,7 @@ const tick = () => {
   } else {
     lastPitch = 0;
     smoothedPitch = 0;
+    smoothedMidi = 0;
     $('pitchNeedle').style.left = '50%';
 
     $('note').textContent = '—';
@@ -1515,7 +1526,10 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       }
 
       musicPlayer.pause();
+      musicPlayer.currentTime = 0;
       player.pause();
+      player.removeAttribute('src');
+      player.load();
       player.src = proxyUrl;
       player.load();
       player.style.display = 'block';
