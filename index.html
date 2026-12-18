@@ -1034,10 +1034,6 @@ const tick = () => {
     $('micButton').disabled = false;
     $('micButton').textContent = 'Включить микрофон';
     $('stopButton').disabled = true;
-    if (karaokeMicEnabled) {
-      karaokeMicEnabled = false;
-      $('karaokeMicButton').textContent = '🎤 Петь по нотам';
-    }
     $('levelBar').style.width = '0%';
     $('levelText').textContent = 'Уровень входящего звука: 0%';
   }
