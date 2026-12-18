@@ -1107,6 +1107,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
  
 /* SONG CATALOG — clear actions, consistent card hierarchy */
+.song-unavailable{width:100%;padding:9px 10px;border:1px solid rgba(255,190,115,.22);border-radius:10px;background:rgba(120,76,30,.12);color:#cdb99f;font-size:11px;line-height:1.4}
 .song-card-main{display:flex;align-items:center;gap:12px;min-width:0}
 .song-card-main img{width:58px;height:58px;object-fit:cover;border-radius:11px;flex:0 0 58px;box-shadow:0 5px 16px #0005}
 .song-card-copy{display:flex;flex-direction:column;gap:5px;min-width:0;overflow:hidden}
@@ -1148,11 +1149,11 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   <div class="hero-copy">
     <div class="eyebrow"><span class="live-dot"></span> BOYBAND LAB / VOCAL TRAINING · SONG LAB</div>
     <h1>FIND YOUR<br><em>SOUND.</em></h1>
-    <p>Тренируй голос. Разбирай любимые песни. Собирай музыку по партиям.</p>
+    <p>Тренируй голос. Ищи песни, слушай превью и изучай высоту звука.</p>
     <button class="primary studio-cta" id="heroStart"><span>ENTER STUDIO</span><span class="studio-arrow">↗</span></button>
   </div>
   <div class="hero-orbit" aria-hidden="true"><div class="hero-orbit-core">BB<span>●</span></div><i></i><b></b></div>
-  <div class="hero-footer"><span>YOUR MUSIC WORKSPACE</span><span>VOCAL TRAINING · TABS · CHORDS</span><span>01 / STUDIO</span></div>
+  <div class="hero-footer"><span>YOUR MUSIC WORKSPACE</span><span>VOCAL TRAINING · PITCH MAP</span><span>01 / STUDIO</span></div>
 </section>
 
 <div class="sectionhead">
@@ -1178,7 +1179,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 <div class="songs" id="songs">
   <div class="tiny" style="grid-column:1/-1;padding:18px">Подбираем свежую музыку…</div>
 </div>
-<p class="tiny" style="margin:9px 2px 0">Один тап по песне — прослушать превью. Двойной тап — перейти к анализу.</p>
+<p class="tiny" style="margin:9px 2px 0">У каждой песни есть отдельные действия: прослушать превью или открыть разбор. Если превью недоступно, анализ для этой песни пока невозможен.</p>
 <div class="search-row">
   <span class="search-caption">НАЙТИ СВОЙ ТРЕК</span>
   <input class="search" id="songSearch" placeholder="⌕  Поиск песен и исполнителей…" aria-label="Поиск песен и исполнителей">
@@ -1208,7 +1209,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
 <nav class="tabs">
   <button class="tab active" id="tabAnalyzer"><span class="tab-kicker">01 / TRAIN</span><strong>Vocal Training</strong><small>Распевка и точность нот</small></button>
-  <button class="tab" id="tabKaraoke"><span class="tab-kicker">02 / EXPLORE</span><strong>Song Lab</strong><small>Караоке, аккорды и партии</small></button>
+  <button class="tab" id="tabKaraoke"><span class="tab-kicker">02 / EXPLORE</span><strong>Song Lab</strong><small>Караоке и карта высоты звука</small></button>
 </nav>
 
 <section id="analyzer">
@@ -1286,13 +1287,13 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   <div class="panel">
     <div class="paneltitle">
       <b>SONG LAB · KARAOKE</b>
-      <span class="tiny">MELODY MAP</span>
+      <span class="tiny">PITCH MAP</span>
     </div>
 
     <div class="karaoke-intro">
       <div class="karaoke-step"><span>01</span><div><b>Выбери аудио</b><small>Превью песни или файл с устройства</small></div></div>
       <div class="karaoke-step"><span>02</span><div><b>Карта строится автоматически</b><small>Для песни — кнопка ♫ у плеера. Для файла — сразу после выбора</small></div></div>
-      <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше нота, левее = раньше по времени</small></div></div>
+      <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше оценённая нота, левее = раньше по времени</small></div></div>
     </div>
     <p class="tiny karaoke-hint">Важно: сейчас анализируется общий звук записи. Инструменты могут влиять на линию — это ориентир, а не гарантированно чистая вокальная партия.</p>
 
@@ -1696,7 +1697,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   let pitchTrackerAt = 0;
 
   // YIN pitch candidates with confidence and temporal continuity.
-  function autoCorrelate(buf, sr) {
+  function autoCorrelate(buf, sr, useLiveContinuity = true) {
     const factor = 2;
     const size = Math.floor(buf.length / factor);
     const x = new Float32Array(size);
@@ -1730,7 +1731,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     }
 
     const now = performance.now();
-    const previous = now - pitchTrackerAt < 220 ? pitchTrackerMidi : 0;
+    const previous = useLiveContinuity && now - pitchTrackerAt < 220 ? pitchTrackerMidi : 0;
     const candidates = [];
     let bestConfidence = Infinity;
 
@@ -1756,8 +1757,10 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     const chosen = nearBest[0];
     if (!chosen) return -1;
 
-    pitchTrackerMidi = chosen.midi;
-    pitchTrackerAt = now;
+    if (useLiveContinuity) {
+      pitchTrackerMidi = chosen.midi;
+      pitchTrackerAt = now;
+    }
     return effectiveRate / chosen.lag;
   }
 
@@ -2488,8 +2491,10 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
               </div>
 
               <div class="song-card-actions">
-                <button type="button" class="song-action" data-track-index="${index}" ${preview ? '' : 'disabled'}>▶ <span>Слушать</span></button>
-                <button type="button" class="song-action song-action-secondary" data-track-analyze="${index}" ${preview ? '' : 'disabled'}>♫ <span>Разобрать</span></button>
+                ${preview
+                  ? `<button type="button" class="song-action" data-track-index="${index}">▶ <span>Слушать</span></button>
+                     <button type="button" class="song-action song-action-secondary" data-track-analyze="${index}">♫ <span>Разобрать</span></button>`
+                  : `<div class="song-unavailable">Превью недоступно — разобрать эту песню сейчас нельзя</div>`}
               </div>
             </article>
           `;
@@ -2545,10 +2550,56 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   let url = null;
   let points = [];
+  let analysisRunId = 0;
+  let analyzedDuration = 0;
+
+  async function analyzeAudioBuffer(audioBuffer, runId) {
+    const targetRate = 16000;
+    const ratio = audioBuffer.sampleRate / targetRate;
+    const source = audioBuffer.getChannelData(0);
+    const mono = new Float32Array(Math.floor(source.length / ratio));
+
+    // Box-filter downsampling reduces aliasing before pitch estimation.
+    for (let i = 0; i < mono.length; i++) {
+      const start = Math.floor(i * ratio);
+      const end = Math.min(source.length, Math.max(start + 1, Math.floor((i + 1) * ratio)));
+      let sum = 0;
+      for (let j = start; j < end; j++) sum += source[j];
+      mono[i] = sum / (end - start);
+    }
+
+    const win = 2048;
+    const hop = 512;
+    const total = Math.max(0, Math.floor((mono.length - win) / hop) + 1);
+    const result = [];
+    for (let frameIndex = 0, start = 0; start + win <= mono.length; frameIndex++, start += hop) {
+      if (runId !== analysisRunId) return null;
+      let energy = 0;
+      for (let i = 0; i < win; i++) energy += mono[start + i] * mono[start + i];
+      const rms = Math.sqrt(energy / win);
+      const frequency = rms > 0.006
+        ? autoCorrelate(mono.subarray(start, start + win), targetRate, false)
+        : -1;
+      result.push({ t: start / targetRate, f: frequency > 0 ? frequency : 0 });
+
+      if (frameIndex % 16 === 15) {
+        const percent = Math.min(99, Math.round((frameIndex + 1) / Math.max(1, total) * 100));
+        $('karaokeStatus').textContent = 'Анализирую аудио… ' + percent + '%';
+        await new Promise(resolve => requestAnimationFrame(resolve));
+      }
+    }
+    if (runId !== analysisRunId) return null;
+    analyzedDuration = audioBuffer.duration;
+    return result;
+  }
 
   async function analyzePreviewTrack(track) {
     if (!track || !track.previewUrl) return;
-    $('karaokeStatus').textContent = 'Загружаю фрагмент и строю карту мелодии…';
+    const runId = ++analysisRunId;
+    currentPreviewTrack = track;
+    points = [];
+    analyzedDuration = 0;
+    $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
     show('karaoke');
     musicPlayer.pause();
     player.pause();
@@ -2560,59 +2611,36 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       const response = await fetch(proxyUrl);
       if (!response.ok) throw new Error('Не удалось загрузить превью (' + response.status + ')');
       const audioBytes = await response.arrayBuffer();
+      if (runId !== analysisRunId) return;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw new Error('Web Audio API недоступен.');
       ctx = new AC();
       const audioBuffer = await ctx.decodeAudioData(audioBytes.slice(0));
-      const channel = audioBuffer.getChannelData(0);
-      const factor = 4;
-      const reduced = new Float32Array(Math.floor(channel.length / factor));
-      for (let i = 0; i < reduced.length; i++) {
-        const offset = i * factor;
-        reduced[i] = (
-          channel[offset] + channel[offset + 1] +
-          channel[offset + 2] + channel[offset + 3]
-        ) * 0.25;
-      }
-      const reducedRate = audioBuffer.sampleRate / factor;
-      const win = 4096;
-      const hop = 512;
-      points = [];
+      points = await analyzeAudioBuffer(audioBuffer, runId);
+      if (!points || runId !== analysisRunId) return;
 
-      for (let start = 0; start + win < reduced.length; start += hop) {
-        const frame = reduced.slice(start, start + win);
-        let rms = 0;
-        for (let i = 0; i < frame.length; i++) rms += frame[i] * frame[i];
-        rms = Math.sqrt(rms / frame.length);
-        const freq = rms > 0.012 ? autoCorrelate(frame, reducedRate) : -1;
-        points.push({ t: start / reducedRate, f: freq > 0 ? freq : 0 });
-      }
-
-      musicPlayer.pause();
-      musicPlayer.currentTime = 0;
       player.pause();
       player.removeAttribute('src');
       player.load();
       player.src = proxyUrl;
       player.load();
       player.style.display = 'block';
-      $('fileName').textContent = track.trackName + ' — ' + track.artistName;
+      $('fileName').textContent = track.trackName + ' — ' + track.artistName + ' · превью';
       $('playAudio').disabled = false;
       $('playAudio').textContent = '▶ Слушать превью';
       drawK();
       $('karaokeStatus').textContent =
-        'Готово. Пока показана высота общего микса. AI-разделение вокала ещё не подключено, поэтому отдельную мелодию артиста эта карта пока не гарантирует.';
-      player.load();
+        'Готово: приблизительная карта высоты общего микса за ' +
+        Math.round(analyzedDuration) + ' сек. Это не выделенная вокальная партия и не точная нотная транскрипция.';
       player.play().catch(() => {
         $('karaokeStatus').textContent += ' Нажми «Слушать превью», чтобы начать воспроизведение.';
       });
     } catch (error) {
-      $('karaokeStatus').textContent = 'Не удалось проанализировать превью: ' + error.message;
-    } finally {
-      if (ctx) {
-        try { await ctx.close(); } catch (_) {}
+      if (runId === analysisRunId) {
+        $('karaokeStatus').textContent = 'Не удалось проанализировать превью: ' + error.message;
       }
-
+    } finally {
+      if (ctx) { try { await ctx.close(); } catch (_) {} }
     }
   }
 
@@ -2620,6 +2648,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const f = fi.files && fi.files[0];
     if (!f) return;
     currentPreviewTrack = null;
+    analysisRunId++;
 
     if (url) URL.revokeObjectURL(url);
 
@@ -2664,38 +2693,36 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   async function analyzeLocalFile(f) {
     if (!f) return;
+    const runId = ++analysisRunId;
+    points = [];
+    analyzedDuration = 0;
     musicPlayer.pause();
     player.pause();
-    $('karaokeStatus').textContent = 'Анализирую файл и строю карту…';
+    $('karaokeStatus').textContent = 'Открываю аудиофайл…';
     let ctx = null;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) throw Error('Web Audio API недоступен.');
       ctx = new AC();
       const buf = await ctx.decodeAudioData(await f.arrayBuffer());
-      const ch = buf.getChannelData(0);
-      const win = 4096;
-      const hop = 1024;
-      points = [];
-      for (let start = 0; start + win < ch.length; start += hop) {
-        const frame = ch.slice(start, start + win);
-        let rms = 0;
-        for (let v of frame) rms += v * v;
-        rms = Math.sqrt(rms / frame.length);
-        const freq = rms > 0.015 ? autoCorrelate(frame, buf.sampleRate) : -1;
-        points.push({ t: start / buf.sampleRate, f: freq > 0 ? freq : 0 });
-      }
-      await ctx.close();
-      ctx = null;
+      points = await analyzeAudioBuffer(buf, runId);
+      if (!points || runId !== analysisRunId) return;
       drawK();
       $('karaokeStatus').textContent =
-        'Готово. Карта построена по общему миксу (' + points.length + ' точек). Вокал пока не отделён от инструментов.';
+        'Готово: приблизительная карта высоты общего микса (' + points.length +
+        ' точек, ' + Math.round(analyzedDuration) +
+        ' сек.). Это не выделенная вокальная партия и не точная нотная транскрипция.';
     } catch (e) {
+      if (runId === analysisRunId) {
+        $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
+      }
+    } finally {
       if (ctx) { try { await ctx.close(); } catch (_) {} }
-      $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
     }
   }
 
+  $('playerKaraoke').setAttribute('aria-label', 'Разобрать выбранную песню');
+  $('playerKaraoke').title = 'Построить приблизительную карту высоты звука';
   $('playerKaraoke').onclick = async () => {
     if (!currentPreviewTrack || !currentPreviewTrack.previewUrl) {
       $('karaokeStatus').textContent = 'Сначала выбери песню в поиске.';
@@ -2726,7 +2753,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     }
 
     const lastPoint = points[points.length - 1];
-    const dur = Math.max(player.duration || 0, lastPoint.t || 0.1);
+    const dur = Math.max(analyzedDuration, player.duration || 0, lastPoint.t || 0.1);
     const valid = points
       .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
       .filter(p => Number.isFinite(p.t));
