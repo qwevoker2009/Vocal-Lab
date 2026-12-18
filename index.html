@@ -2247,6 +2247,7 @@ const tick = () => {
   }
 
   drawPitch();
+  drawSingerDot();
   raf = requestAnimationFrame(tick);
 };
 
@@ -2283,7 +2284,7 @@ const tick = () => {
 
     analyser = null;
     singerMidi = null;
-    if (singerCtx) singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    if (singerCtx) clearSingerOverlay();
 
     $('micState').textContent = 'MICROPHONE OFF';
     $('micButton').disabled = false;
@@ -2445,6 +2446,13 @@ const tick = () => {
     $('karaoke').classList.toggle('hidden', !k);
     $('tabAnalyzer').classList.toggle('active', !k);
     $('tabKaraoke').classList.toggle('active', k);
+
+    if (k) {
+      requestAnimationFrame(() => {
+        resizeKaraokeCanvases();
+        drawK();
+      });
+    }
 
     document.querySelector('.tabs').scrollIntoView({
       behavior: 'smooth',
@@ -2948,6 +2956,36 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   const singerCtx = singerCanvas.getContext('2d');
   let singerMidi = null;
   let singerMap = null;
+  let karaokeSize = { width: 700, height: 180, dpr: 1 };
+
+  function clearSingerOverlay() {
+    singerCtx.clearRect(0, 0, karaokeSize.width, karaokeSize.height);
+  }
+
+  function resizeKaraokeCanvases() {
+    const track = kc.closest('.karaoke-track');
+    if (!track || !track.clientWidth || !track.clientHeight) return false;
+
+    const width = track.clientWidth;
+    const height = track.clientHeight;
+    const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+    const pixelWidth = Math.max(1, Math.round(width * dpr));
+    const pixelHeight = Math.max(1, Math.round(height * dpr));
+    const changed = kc.width !== pixelWidth || kc.height !== pixelHeight ||
+      singerCanvas.width !== pixelWidth || singerCanvas.height !== pixelHeight;
+
+    if (changed) {
+      kc.width = pixelWidth;
+      kc.height = pixelHeight;
+      singerCanvas.width = pixelWidth;
+      singerCanvas.height = pixelHeight;
+    }
+
+    kctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    singerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    karaokeSize = { width, height, dpr };
+    return changed;
+  }
 
 
   let url = null;
@@ -3002,7 +3040,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     points = [];
     analyzedDuration = 0;
     singerMap = null;
-    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    clearSingerOverlay();
     drawK();
     $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
     show('karaoke');
@@ -3102,7 +3140,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     points = [];
     analyzedDuration = 0;
     singerMap = null;
-    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    clearSingerOverlay();
     drawK();
     musicPlayer.pause();
     player.pause();
@@ -3141,8 +3179,8 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   function drawK() {
-    const w = kc.width;
-    const h = kc.height;
+    const w = karaokeSize.width;
+    const h = karaokeSize.height;
     const left = 48;
     const right = 10;
     const top = 10;
@@ -3202,7 +3240,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       kctx.font = '600 13px Inter, sans-serif';
       kctx.fillText('Карта мелодии появится здесь', w / 2 + 18, h / 2);
       singerMap = null;
-      singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+      clearSingerOverlay();
       return;
     }
 
@@ -3233,7 +3271,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       kctx.font = '11px Inter, sans-serif';
       kctx.fillText('Не удалось уверенно определить ноты', w / 2, h / 2);
       singerMap = null;
-      singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+      clearSingerOverlay();
       return;
     }
 
@@ -3337,48 +3375,64 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   }
 
   function drawSingerDot() {
-    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
-    if (!singerMap || !Number.isFinite(singerMidi) || !player.duration) return;
+    clearSingerOverlay();
+    if (!singerMap) return;
 
     const m = singerMap;
-    const time = Math.max(0, Math.min(m.dur, player.currentTime));
-    const x = m.left + (time / m.dur) * (m.w - m.left - m.right);
-    if (singerMidi < m.low || singerMidi > m.high) return;
-
-    const rows = Math.max(1, m.high - m.low + 1);
-    const y = m.top + (m.high - singerMidi + 0.5) / rows * (m.h - m.top - m.bottom);
+    const duration = Math.max(0.001, m.dur);
+    const currentTime = Number.isFinite(player.currentTime) ? player.currentTime : 0;
+    const time = Math.max(0, Math.min(duration, currentTime));
+    const x = m.left + (time / duration) * (m.w - m.left - m.right);
 
     singerCtx.save();
-    singerCtx.strokeStyle = '#78edc4';
-    singerCtx.lineWidth = 1.5;
-    singerCtx.setLineDash([3, 5]);
+    // Playback position and live pitch share the same aligned overlay layer.
+    singerCtx.strokeStyle = '#e6d6f8';
+    singerCtx.globalAlpha = 0.82;
+    singerCtx.lineWidth = 1.35;
+    singerCtx.shadowColor = '#b879ff88';
+    singerCtx.shadowBlur = 8;
     singerCtx.beginPath();
     singerCtx.moveTo(x, m.top);
     singerCtx.lineTo(x, m.h - m.bottom);
     singerCtx.stroke();
 
-    singerCtx.setLineDash([]);
-    singerCtx.shadowColor = '#72f0c5';
-    singerCtx.shadowBlur = 17;
-    singerCtx.fillStyle = '#f3fff9';
-    singerCtx.beginPath();
-    singerCtx.arc(x, y, 5.5, 0, Math.PI * 2);
-    singerCtx.fill();
-    singerCtx.lineWidth = 2;
-    singerCtx.strokeStyle = '#68e6b9';
-    singerCtx.stroke();
+    if (Number.isFinite(singerMidi) && singerMidi >= m.low && singerMidi <= m.high) {
+      const rows = Math.max(1, m.high - m.low + 1);
+      const y = m.top + (m.high - singerMidi + 0.5) / rows * (m.h - m.top - m.bottom);
+      singerCtx.globalAlpha = 1;
+      singerCtx.shadowColor = '#72f0c5';
+      singerCtx.shadowBlur = 15;
+      singerCtx.fillStyle = '#f3fff9';
+      singerCtx.beginPath();
+      singerCtx.arc(x, y, 5.2, 0, Math.PI * 2);
+      singerCtx.fill();
+      singerCtx.lineWidth = 2;
+      singerCtx.strokeStyle = '#68e6b9';
+      singerCtx.stroke();
+    }
     singerCtx.restore();
   }
-
   player.ontimeupdate = () => {
-    if (player.duration) {
-      $('playhead').style.left = player.currentTime / player.duration * 100 + '%';
-    }
     drawSingerDot();
   };
 
   drawPitch();
+  resizeKaraokeCanvases();
   drawK();
+
+  const karaokeTrack = kc.closest('.karaoke-track');
+  let karaokeResizeFrame = 0;
+  const scheduleKaraokeResize = () => {
+    cancelAnimationFrame(karaokeResizeFrame);
+    karaokeResizeFrame = requestAnimationFrame(() => {
+      if (resizeKaraokeCanvases()) drawK();
+    });
+  };
+  if (typeof ResizeObserver !== 'undefined' && karaokeTrack) {
+    const karaokeResizeObserver = new ResizeObserver(scheduleKaraokeResize);
+    karaokeResizeObserver.observe(karaokeTrack);
+  }
+  window.addEventListener('resize', scheduleKaraokeResize, { passive: true });
 
   window.addEventListener('pagehide', stopMic);
 
