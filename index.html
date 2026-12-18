@@ -363,6 +363,14 @@ select,
 .analyzer-panel .note{font-size:clamp(76px,12vw,104px);margin:24px 0 6px}
 #pitchCanvas{height:190px;background:linear-gradient(180deg,#100b17,#09070d);border-color:#3a2a49}
 
+
+/* KARAOKE NOTE MAP */
+.track{height:250px;margin-top:16px;padding:8px;border:1px solid #39294d;border-radius:16px;background:linear-gradient(145deg,#100c19,#090710);overflow:hidden}
+.track canvas{height:100%;border:0;border-radius:10px;background:transparent}
+#karaoke .paneltitle b{letter-spacing:.3px}
+#karaoke .notice{margin-top:14px}
+@media(max-width:600px){.track{height:235px;padding:5px}}
+
 </style>
 </head>
 
@@ -512,7 +520,7 @@ select,
 <section id="karaoke" class="hidden">
   <div class="panel">
     <div class="paneltitle">
-      <b>Karaoke session</b>
+      <b>MELODY MAP · НОТНАЯ ДОРОЖКА</b>
       <span class="tiny">LOCAL AUDIO</span>
     </div>
 
@@ -543,13 +551,11 @@ select,
     </div>
 
     <p class="tiny" id="karaokeStatus">
-      После анализа здесь появится приблизительная линия высоты звука.
+      После анализа появится нотная дорожка: каждая горизонтальная плашка — нота, её длина показывает длительность. Запусти трек и следи за красным указателем.
     </p>
 
     <div class="notice">
-      Это пока не разделение вокала и инструментов.
-      Для точного караоке с оригинальной вокальной мелодией
-      понадобится отдельная система обработки дорожек.
+      Нотная дорожка строится по звучанию всего микса, поэтому иногда вместо вокала приложение может распознать инструмент. Это ориентир по высоте и длительности нот, а не официальная вокальная партитура.
     </div>
   </div>
 </section>
@@ -1602,46 +1608,133 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   function drawK() {
     const w = kc.width;
     const h = kc.height;
+    const left = 48;
+    const right = 12;
+    const top = 14;
+    const bottom = 12;
+    const usableH = h - top - bottom;
 
     kctx.clearRect(0, 0, w, h);
-    kctx.strokeStyle = '#30243c';
+    kctx.fillStyle = '#0b0915';
+    kctx.fillRect(0, 0, w, h);
 
-    for (let y = 20; y < h; y += 30) {
-      kctx.beginPath();
-      kctx.moveTo(0, y);
-      kctx.lineTo(w, y);
-      kctx.stroke();
+    if (!points.length) {
+      kctx.fillStyle = '#8f829c';
+      kctx.font = '12px Inter, sans-serif';
+      kctx.fillText('Загрузи трек и нажми «Проанализировать»', left + 8, h / 2);
+      return;
     }
 
-    if (!points.length) return;
-
     const lastPoint = points[points.length - 1];
-    const dur = player.duration || lastPoint.t || 1;
+    const dur = Math.max(player.duration || 0, lastPoint.t || 0.1);
+    const valid = points
+      .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
+      .filter(p => Number.isFinite(p.t));
+    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
+    if (!notes.length) {
+      kctx.fillStyle = '#a99bb8';
+      kctx.font = '12px Inter, sans-serif';
+      kctx.fillText('Не удалось выделить устойчивые ноты из этого микса', left + 8, h / 2);
+      return;
+    }
 
-    kctx.strokeStyle = '#b879ff';
-    kctx.lineWidth = 2.5;
-    kctx.beginPath();
+    const sorted = notes.slice().sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    const low = Math.max(28, Math.min(...notes, median - 5) - 1);
+    const high = Math.min(95, Math.max(...notes, median + 5) + 1);
+    const span = Math.max(8, high - low);
+    const rowH = usableH / span;
+    const xAt = t => left + Math.max(0, Math.min(1, t / dur)) * (w - left - right);
+    const yAt = midi => top + (high - midi - 0.5) * rowH;
 
-    let started = false;
-
-    points.forEach(p => {
-      if (p.f < 65 || p.f > 1000) {
-        started = false;
-        return;
+    // Piano-roll style semitone lanes.
+    for (let midi = low; midi <= high; midi++) {
+      const y = yAt(midi);
+      const pitchClass = (midi % 12 + 12) % 12;
+      const isC = pitchClass === 0;
+      kctx.fillStyle = isC ? '#171126' : (midi % 2 ? '#0e0b18' : '#100d1b');
+      kctx.fillRect(left, y - rowH / 2, w - left - right, rowH);
+      kctx.strokeStyle = isC ? '#59416e' : '#29213a';
+      kctx.lineWidth = isC ? 1.2 : 0.6;
+      kctx.beginPath();
+      kctx.moveTo(left, y + rowH / 2);
+      kctx.lineTo(w - right, y + rowH / 2);
+      kctx.stroke();
+      if (isC || span < 17) {
+        kctx.fillStyle = '#a99bb8';
+        kctx.font = '10px Inter, sans-serif';
+        kctx.textAlign = 'right';
+        kctx.fillText(names[pitchClass] + (Math.floor(midi / 12) - 1), left - 7, y + 3);
       }
+    }
 
-      const x = p.t / dur * w;
-      const y = h - 10 - (p.f - 65) / 935 * (h - 20);
+    // Merge adjacent frames into readable note bars.
+    const step = valid.length > 1 ? Math.max(0.035, valid[1].t - valid[0].t) : 0.08;
+    const smooth = [];
+    for (let i = 0; i < valid.length; i++) {
+      const current = valid[i];
+      const prev = valid[i - 1];
+      const next = valid[i + 1];
+      let midi = current.note ? current.note.rounded : null;
+      if (midi !== null && prev && next && prev.note && next.note &&
+          prev.note.rounded === next.note.rounded && Math.abs(prev.note.rounded - midi) === 1) {
+        midi = prev.note.rounded;
+      }
+      smooth.push({ t: current.t, midi });
+    }
 
-      if (!started) {
-        kctx.moveTo(x, y);
-        started = true;
+    let segment = null;
+    const segments = [];
+    for (const point of smooth) {
+      if (point.midi === null) {
+        if (segment) { segments.push(segment); segment = null; }
+        continue;
+      }
+      if (segment && segment.midi === point.midi && point.t - segment.end <= step * 2.2) {
+        segment.end = point.t;
       } else {
-        kctx.lineTo(x, y);
+        if (segment) segments.push(segment);
+        segment = { midi: point.midi, start: point.t, end: point.t };
       }
-    });
+    }
+    if (segment) segments.push(segment);
 
-    kctx.stroke();
+    for (const item of segments) {
+      if (item.midi < low || item.midi > high) continue;
+      const x1 = xAt(item.start);
+      const x2 = Math.max(x1 + 5, xAt(item.end + step));
+      const y = yAt(item.midi);
+      const bh = Math.max(7, Math.min(15, rowH * 0.68));
+      const pitchName = names[(item.midi % 12 + 12) % 12] + (Math.floor(item.midi / 12) - 1);
+      kctx.fillStyle = '#a45cff';
+      kctx.shadowColor = '#a45cff88';
+      kctx.shadowBlur = 9;
+      kctx.beginPath();
+      kctx.roundRect(x1, y - bh / 2, Math.max(5, x2 - x1), bh, 5);
+      kctx.fill();
+      kctx.shadowBlur = 0;
+      if (x2 - x1 > 29) {
+        kctx.fillStyle = '#fff';
+        kctx.font = '9px Inter, sans-serif';
+        kctx.textAlign = 'left';
+        kctx.fillText(pitchName, x1 + 5, y + 3);
+      }
+    }
+
+    // Time grid.
+    kctx.strokeStyle = '#ffffff12';
+    kctx.fillStyle = '#8f829c';
+    kctx.font = '9px Inter, sans-serif';
+    kctx.textAlign = 'center';
+    const divisions = 5;
+    for (let i = 0; i <= divisions; i++) {
+      const x = left + (w - left - right) * i / divisions;
+      kctx.beginPath();
+      kctx.moveTo(x, top);
+      kctx.lineTo(x, h - bottom);
+      kctx.stroke();
+      kctx.fillText(formatTime(dur * i / divisions), x, h - 1);
+    }
   }
 
   player.ontimeupdate = () => {
