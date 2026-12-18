@@ -1126,14 +1126,14 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
 
 /* BOYBAND LAB — smooth, readable karaoke playhead */
-.karaoke-track .playhead{
+.track .playhead{
   width:2px;
   background:linear-gradient(180deg,#f4eaff 0%,#d9b8ff 38%,#a56aff 78%,rgba(165,106,255,.08) 100%);
   box-shadow:0 0 5px #f1ddff,0 0 13px #b879ff,0 0 27px #9a55ef88;
   transition:left .16s linear;
   will-change:left;
 }
-.karaoke-track .playhead::before{
+.track .playhead::before{
   content:"";
   position:absolute;
   top:0;
@@ -1146,7 +1146,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   box-shadow:0 0 10px #d8b5ff,0 0 22px #a45cff99;
   transform:translate(-50%,-35%) rotate(45deg);
 }
-.karaoke-track .playhead::after{
+.track .playhead::after{
   content:"";
   position:absolute;
   top:0;
@@ -1202,7 +1202,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   border-radius:99px;
 }
 @media(prefers-reduced-motion:reduce){
-  .karaoke-track .playhead{transition:none}
+  .track .playhead{transition:none}
 }
 
 </style>
@@ -2828,9 +2828,26 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     kctx.fillRect(0, 0, w, h);
 
     if (!points.length) {
-      kctx.fillStyle = '#8f829c';
-      kctx.font = '12px Inter, sans-serif';
-      kctx.fillText('Загрузи трек и нажми «Проанализировать»', left + 8, h / 2);
+      // Calm, readable empty state: the map is waiting for an audio file.
+      kctx.save();
+      kctx.strokeStyle = 'rgba(177,145,220,.10)';
+      kctx.lineWidth = 1;
+      for (let i = 0; i <= 8; i++) {
+        const y = top + usableH * i / 8;
+        kctx.beginPath(); kctx.moveTo(left, y); kctx.lineTo(w - right, y); kctx.stroke();
+      }
+      for (let i = 0; i <= 5; i++) {
+        const x = left + (w - left - right) * i / 5;
+        kctx.beginPath(); kctx.moveTo(x, top); kctx.lineTo(x, h - bottom); kctx.stroke();
+      }
+      kctx.textAlign = 'center';
+      kctx.fillStyle = '#e9dcf8';
+      kctx.font = '600 23px Inter, sans-serif';
+      kctx.fillText('Карта мелодии появится здесь', w / 2, h / 2 - 9);
+      kctx.fillStyle = '#a99bb8';
+      kctx.font = '16px Inter, sans-serif';
+      kctx.fillText('Выбери аудиофайл и нажми «Проанализировать»', w / 2, h / 2 + 25);
+      kctx.restore();
       return;
     }
 
