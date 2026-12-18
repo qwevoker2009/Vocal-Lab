@@ -1093,6 +1093,10 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .legend-user{background:#ffbd72;box-shadow:0 0 9px #ffbd7288}
 #karaoke .actions{display:flex;flex-wrap:wrap;gap:9px}
 #karaoke .actions button{min-height:48px}
+
+#playerKaraoke{width:38px;height:38px;border-radius:12px;border:1px solid #a879ff66;background:#a879ff20;color:#eadcff;font-size:21px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 16px #a879ff20}
+#playerKaraoke:active{transform:scale(.94);background:#a879ff44}
+
 </style>
 </head>
 
@@ -1170,6 +1174,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     <div class="player-controls">
       <button id="playerPrev" type="button" aria-label="Предыдущий трек">⏮</button>
       <button id="playerToggle" class="player-play" type="button" aria-label="Play">▶</button>
+      <button id="playerKaraoke" type="button" aria-label="Открыть караоке" title="Построить карту мелодии">♫</button>
       <button id="playerNext" type="button" aria-label="Следующий трек">⏭</button>
     </div>
   </div>
@@ -1261,7 +1266,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 
     <div class="karaoke-intro">
       <div class="karaoke-step"><span>01</span><div><b>Выбери аудио</b><small>Превью песни или файл с устройства</small></div></div>
-      <div class="karaoke-step"><span>02</span><div><b>Построй карту</b><small>Нажми «Анализировать» — появится линия высоты</small></div></div>
+      <div class="karaoke-step"><span>02</span><div><b>Карта строится автоматически</b><small>Для песни — кнопка ♫ у плеера. Для файла — сразу после выбора</small></div></div>
       <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше нота, левее = раньше по времени</small></div></div>
     </div>
     <p class="tiny karaoke-hint">Важно: сейчас анализируется общий звук записи. Инструменты могут влиять на линию — это ориентир, а не гарантированно чистая вокальная партия.</p>
@@ -1275,7 +1280,6 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     <div id="fileName" class="tiny">Файл не выбран</div>
 
     <div class="actions">
-      <button id="analyzeAudio" disabled>Построить мелодию записи</button>
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
       <button class="secondary" id="karaokeMicButton">＋ Моя линия</button>
     </div>
@@ -1298,7 +1302,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
       <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
     </div>
     <p class="tiny" id="karaokeStatus" aria-live="polite">
-      Пока карты нет. Выбери песню или аудиофайл и нажми «Проанализировать».
+      Пока карты нет. Выбери аудиофайл или нажми ♫ рядом с кнопкой воспроизведения песни.
     </p>
   </div>
 </section>
@@ -1348,7 +1352,7 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
     playerIndex = index;
     const track = playerQueue[playerIndex];
     currentPreviewTrack = track;
-    if ($('analyzeAudio')) $('analyzeAudio').disabled = false;
+    
     $('previewBox').classList.remove('hidden');
     $('playerTitle').textContent = track.trackName || 'Без названия';
     $('playerArtist').textContent = track.artistName || 'Неизвестный исполнитель';
@@ -2533,8 +2537,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   async function analyzePreviewTrack(track) {
     if (!track || !track.previewUrl) return;
-    $('analyzeAudio').disabled = true;
-    $('karaokeStatus').textContent = 'Загружаю фрагмент и анализирую высоту звука…';
+    $('karaokeStatus').textContent = 'Загружаю фрагмент и строю карту мелодии…';
     show('karaoke');
     musicPlayer.pause();
     player.pause();
@@ -2592,7 +2595,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       if (ctx) {
         try { await ctx.close(); } catch (_) {}
       }
-      $('analyzeAudio').disabled = !currentPreviewTrack && !(fi.files && fi.files[0]);
+
     }
   }
 
@@ -2608,10 +2611,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     player.style.display = 'block';
 
     $('fileName').textContent = f.name;
-    $('analyzeAudio').disabled = false;
     $('playAudio').disabled = false;
-    $('karaokeStatus').textContent =
-      'Файл загружен. Нажми «Проанализировать».';
+    $('karaokeStatus').textContent = 'Файл выбран. Автоматически строю карту…';
+    analyzeLocalFile(f);
   };
 
   $('playAudio').onclick = () => {
@@ -2643,21 +2645,11 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       'Не удалось воспроизвести аудио. Попробуй другой файл или фрагмент.';
   };
 
-  $('analyzeAudio').onclick = async () => {
+  async function analyzeLocalFile(f) {
+    if (!f) return;
     musicPlayer.pause();
-    if (currentPreviewTrack && currentPreviewTrack.previewUrl) {
-      await analyzePreviewTrack(currentPreviewTrack);
-      return;
-    }
-
-    const f = fi.files && fi.files[0];
-    if (!f) {
-      $('karaokeStatus').textContent = 'Сначала выбери песню в поиске или загрузи аудиофайл.';
-      return;
-    }
-
-    $('analyzeAudio').disabled = true;
-    $('karaokeStatus').textContent = 'Анализирую аудио…';
+    player.pause();
+    $('karaokeStatus').textContent = 'Анализирую файл и строю карту…';
     let ctx = null;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -2680,13 +2672,20 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
       ctx = null;
       drawK();
       $('karaokeStatus').textContent =
-        'Готово. Точек анализа: ' + points.length + '. Это высота звука всего микса.';
+        'Готово. Карта построена по общему миксу (' + points.length + ' точек). Вокал пока не отделён от инструментов.';
     } catch (e) {
       if (ctx) { try { await ctx.close(); } catch (_) {} }
       $('karaokeStatus').textContent = 'Не удалось проанализировать файл: ' + e.message;
-    } finally {
-      $('analyzeAudio').disabled = false;
     }
+  }
+
+  $('playerKaraoke').onclick = async () => {
+    if (!currentPreviewTrack || !currentPreviewTrack.previewUrl) {
+      $('karaokeStatus').textContent = 'Сначала выбери песню в поиске.';
+      show('karaoke');
+      return;
+    }
+    await analyzePreviewTrack(currentPreviewTrack);
   };
 
   function drawK() {
