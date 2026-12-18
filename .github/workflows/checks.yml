@@ -1,0 +1,24 @@
+name: BOYBAND LAB checks
+
+on:
+  push:
+    branches: [main, boyband-ai-foundation]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  basic-checks:
+    name: Проверка кода
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить код проекта
+        uses: actions/checkout@v4
+      - name: Установить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверить JavaScript и структуру HTML
+        run: npm test
