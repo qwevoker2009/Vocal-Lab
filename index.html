@@ -1330,6 +1330,93 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
   .karaoke-empty p{max-width:290px;font-size:11px}
 }
 
+
+
+/* BOYBAND LAB — translucent reference-inspired interface.
+   Preserve the original ambient scene and background artwork. */
+:root{
+  --glass-bg:rgba(22,17,34,.58);
+  --glass-bg-strong:rgba(17,13,27,.78);
+  --glass-border:rgba(190,157,239,.22);
+  --glass-highlight:rgba(255,255,255,.075);
+  --glass-shadow:0 18px 48px rgba(0,0,0,.24),inset 0 1px var(--glass-highlight);
+}
+body{background-color:transparent}
+.shell{position:relative;z-index:1}
+.panel,.home-player,.song,.tabs,.search,.ai-stems-panel,.chord-panel{
+  background:linear-gradient(145deg,rgba(37,27,53,.66),rgba(14,11,23,.70))!important;
+  border:1px solid var(--glass-border)!important;
+  box-shadow:var(--glass-shadow),0 12px 36px rgba(0,0,0,.18)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(135%);
+  backdrop-filter:blur(20px) saturate(135%);
+}
+.panel{border-radius:20px}
+.song{border-radius:17px}
+.song:hover,.panel:focus-within{
+  border-color:rgba(195,158,255,.48)!important;
+  box-shadow:0 18px 44px rgba(0,0,0,.28),0 0 26px rgba(157,105,235,.10),inset 0 1px rgba(255,255,255,.09)!important;
+}
+.tabs{background:rgba(15,11,24,.46)!important;border-radius:16px}
+.tab{border-radius:11px}
+.tab.active{background:linear-gradient(135deg,rgba(167,125,231,.28),rgba(87,58,125,.34))!important;border-color:rgba(196,162,244,.32)!important}
+.search{background:rgba(17,13,27,.55)!important}
+.home-player{background:linear-gradient(115deg,rgba(42,30,61,.72),rgba(17,13,26,.76))!important}
+.hero{
+  background:
+    linear-gradient(100deg,rgba(13,11,20,.70) 0%,rgba(13,11,20,.48) 45%,rgba(13,11,20,.16) 100%),
+    radial-gradient(ellipse at 80% 48%,rgba(126,77,190,.30),transparent 44%),
+    rgba(13,11,20,.24)!important;
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+.status,.tab,.song button,.player-controls button,.secondary{
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.primary,.studio-cta,.filelabel,.actions button:not(.secondary){
+  border:1px solid rgba(226,205,255,.35);
+  box-shadow:0 8px 26px rgba(140,91,213,.27),inset 0 1px rgba(255,255,255,.30);
+}
+.karaoke-track{
+  height:clamp(350px,48vw,510px)!important;
+  min-height:350px!important;
+  border:1px solid rgba(197,160,246,.34)!important;
+  border-radius:20px!important;
+  background:
+    linear-gradient(rgba(196,166,235,.065) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(196,166,235,.065) 1px,transparent 1px),
+    radial-gradient(ellipse at 50% 45%,rgba(133,86,188,.20),transparent 66%),
+    linear-gradient(145deg,rgba(22,16,34,.70),rgba(9,7,16,.76))!important;
+  background-size:36px 36px,36px 36px,auto,auto!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 18px 48px rgba(0,0,0,.22)!important;
+  -webkit-backdrop-filter:blur(16px);
+  backdrop-filter:blur(16px);
+}
+.karaoke-track canvas{filter:drop-shadow(0 0 8px rgba(170,120,255,.12))}
+.karaoke-empty{background:radial-gradient(ellipse at center,rgba(18,12,29,.28),rgba(11,9,18,.04) 72%)}
+.karaoke-empty-cta{background:linear-gradient(120deg,rgba(111,75,151,.76),rgba(58,38,83,.78));border-color:rgba(204,171,250,.55)}
+.karaoke-legend,.karaoke-reading{color:#c0b4d2}
+.karaoke-reading{padding:14px 16px;border:1px solid rgba(190,157,239,.18);border-radius:14px;background:rgba(19,14,29,.42);backdrop-filter:blur(14px)}
+.ai-stems-panel{border-radius:17px;padding:18px}
+.ai-stems-button,.stem-master button{border-radius:10px}
+.chord-panel{border-radius:17px}
+input,select,textarea{
+  background-color:rgba(12,9,20,.62)!important;
+  border-color:rgba(190,157,239,.24)!important;
+}
+button{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.08)}
+button:active{transform:translateY(1px) scale(.99)}
+@media(max-width:600px){
+  .shell{padding-left:15px;padding-right:15px}
+  .panel{border-radius:16px}
+  .karaoke-track{height:390px!important;min-height:330px!important;border-radius:16px!important}
+  .karaoke-reading{font-size:11px;line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.song{transition:none!important}
+}
+
 </style>
 </head>
 
