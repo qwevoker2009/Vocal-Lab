@@ -702,7 +702,7 @@ function drawPitch() {
     $('micHelp').textContent = 'Ожидаю разрешение Safari на микрофон…';
 
     try {
-      if (!navigator.mediaDevices?.getUserMedia) {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw Error('Открой сайт напрямую по HTTPS в Safari.');
       }
 
@@ -1150,14 +1150,19 @@ await player.play();
         const data = await response.json();
         const artistMatches = (data.results || []).filter(track =>
           track.trackName &&
-          track.artistName?.toLowerCase().includes(artist.toLowerCase())
+          track.artistName &&
+          track.artistName.toLowerCase().includes(artist.toLowerCase())
         );
 
         return [artist, artistMatches];
       }));
 
       if (requestId !== recommendationRequest) return;
-      renderRecommendations(Object.fromEntries(results), artists);
+      const tracksByArtist = {};
+      results.forEach(([artist, tracks]) => {
+        tracksByArtist[artist] = tracks;
+      });
+      renderRecommendations(tracksByArtist, artists);
     } catch (error) {
       if (requestId !== recommendationRequest) return;
       originalSongsHTML =
@@ -1226,9 +1231,13 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
         if (searchInput.value.trim() !== query) return;
 
         const tracks = (data.results || []).filter(track => track.trackName);
-        const exactArtist = tracks.find(track =>
-          track.artistName?.toLocaleLowerCase() === query.toLocaleLowerCase()
-        )?.artistName;
+        const exactArtistMatch = tracks.find(track =>
+          track.artistName &&
+          track.artistName.toLocaleLowerCase() === query.toLocaleLowerCase()
+        );
+        const exactArtist = exactArtistMatch
+          ? exactArtistMatch.artistName
+          : '';
         if (exactArtist) learnArtist(exactArtist);
 
         if (!tracks.length) {
@@ -1317,7 +1326,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   let points = [];
 
   fi.onchange = () => {
-    const f = fi.files?.[0];
+    const f = fi.files && fi.files[0];
     if (!f) return;
 
     if (url) URL.revokeObjectURL(url);
@@ -1362,7 +1371,7 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
   };
 
   $('analyzeAudio').onclick = async () => {
-    const f = fi.files?.[0];
+    const f = fi.files && fi.files[0];
     if (!f) return;
 
     $('analyzeAudio').disabled = true;
