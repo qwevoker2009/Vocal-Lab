@@ -204,6 +204,116 @@ footer{text-align:center;color:#6e6376;font-size:11px;margin:28px 0 0}
   .hero h1{font-size:42px}
   .tab{padding:10px 13px;font-size:13px}
 }
+
+/* VOCAL LAB — NEW VISUAL STYLE */
+
+:root {
+  --bg: #090812;
+  --panel: #100d1c;
+  --panel2: #171229;
+  --line: #29213f;
+  --muted: #aaa0c5;
+  --text: #f5f0ff;
+  --purple: #9b55ff;
+  --purple2: #7132b8;
+  --green: #36dfa0;
+  --red: #ff5ca8;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 75% -10%, #281044 0, transparent 42%),
+    radial-gradient(ellipse at 5% 60%, #17102c 0, transparent 40%),
+    #090812;
+}
+
+.brand span {
+  color: #a56aff;
+}
+
+.hero {
+  background:
+    linear-gradient(100deg, #100c1b 0%, #100c1be8 45%, #100c1b55 100%),
+    radial-gradient(ellipse at 80% 45%, #7132b8 0, transparent 45%),
+    #0d0a16;
+  border-color: #382650;
+  box-shadow: 0 24px 80px #0009;
+}
+
+.hero h1 em {
+  color: #b58aff;
+}
+
+.primary,
+.actions button:not(.secondary),
+.filelabel {
+  background: linear-gradient(110deg, #a45cff, #7132b8);
+  color: #fff;
+  box-shadow: 0 8px 28px #9149e933;
+}
+
+.panel {
+  background: linear-gradient(145deg, #151125, #0d0b17);
+  border-color: #302444;
+  border-radius: 22px;
+  box-shadow: 0 16px 45px #0006;
+}
+
+.song {
+  background: linear-gradient(145deg, #1b1530, #100d1b);
+  border-color: #302444;
+  transition: .2s ease;
+}
+
+.song:hover {
+  border-color: #9b55ff;
+  transform: translateY(-2px);
+}
+
+.tab.active {
+  background: linear-gradient(110deg, #7132b8, #39205e);
+  border-color: #9b55ff;
+  color: white;
+}
+
+.stat {
+  background: #0c0a16;
+  border-color: #302444;
+}
+
+canvas {
+  background: #0b0915;
+  border-color: #302444;
+  border-radius: 15px;
+}
+
+select,
+.search {
+  background: #100d1c;
+  border-color: #302444;
+  color: #f5f0ff;
+}
+
+.notice {
+  background: #171126;
+  border-color: #48305f;
+}
+
+.secondary {
+  background: #1b1630 !important;
+  border-color: #41305c !important;
+}
+
+@media (max-width: 700px) {
+  .panel {
+    border-radius: 18px;
+  }
+
+  .hero {
+    border-radius: 21px;
+  }
+}
+
 </style>
 </head>
 
