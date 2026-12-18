@@ -383,13 +383,6 @@ select,
   </div>
   <audio id="previewPlayer" controls></audio>
 </div>
-<div id="previewBox" class="panel hidden" style="margin-top:14px">
-  <div class="paneltitle">
-    <b id="previewTitle">Сейчас играет</b>
-    <span class="tiny">APPLE PREVIEW</span>
-  </div>
-  <audio id="previewPlayer" controls></audio>
-</div>
 
 <nav class="tabs">
   <button class="tab active" id="tabAnalyzer">Анализ голоса</button>
@@ -873,14 +866,7 @@ const tick = () => {
   }
 
   $('tabAnalyzer').onclick = () => show('analyzer');
-  $('tabKaraoke').onclick = () => $('previewBox').classList.remove('hidden');
-
-$('previewTitle').textContent =
-  track.artistName + ' — ' + track.trackName;
-
-const player = $('previewPlayer');
-player.src = track.previewUrl;
-await player.play();
+  $('tabKaraoke').onclick = () => show('karaoke');
 
   $('heroStart').onclick = () => {
     show('analyzer');
