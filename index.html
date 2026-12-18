@@ -948,6 +948,10 @@ const tick = () => {
 
       $('micButton').disabled = false;
       $('micButton').textContent = 'Попробовать снова';
+      if (karaokeMicEnabled) {
+        karaokeMicEnabled = false;
+        $('karaokeMicButton').textContent = '🎤 Петь по нотам';
+      }
     }
   }
 
@@ -1549,6 +1553,15 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     karaokeMicEnabled = true;
     $('karaokeMicButton').textContent = '■ Остановить пение';
     $('karaokeStatus').textContent = 'Разреши доступ к микрофону и пой вместе с треком. Твоя линия появится поверх нотной карты.';
+    if (player.paused) {
+      try { await player.play(); }
+      catch (_) {
+        karaokeMicEnabled = false;
+        $('karaokeMicButton').textContent = '🎤 Петь по нотам';
+        $('karaokeStatus').textContent = 'Сначала нажми «Слушать», чтобы запустить трек.';
+        return;
+      }
+    }
     await startMic();
   };
 
