@@ -594,10 +594,123 @@ button:disabled{opacity:.45;cursor:not-allowed}
   *,*:before,*:after{transition:none!important;animation:none!important}
 }
 
+
+
+/* DARK SONIC — LIVING ATMOSPHERE */
+body{position:relative;isolation:isolate;overflow-x:hidden}
+body:before{
+  z-index:1;opacity:.13;
+  background-size:56px 56px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 82%);
+}
+.shell{position:relative;z-index:2}
+.ambient-scene{
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 45%,rgba(38,23,59,.18),transparent 55%),
+    #08070d;
+  contain:strict;
+}
+.ambient-orb{
+  position:absolute;border-radius:50%;will-change:transform;
+  mix-blend-mode:screen;filter:blur(76px);
+  opacity:.46;transform:translate3d(0,0,0);
+}
+.ambient-orb-a{
+  width:min(76vw,980px);height:min(64vw,720px);
+  left:-18%;top:-23%;
+  background:radial-gradient(ellipse at 48% 52%,rgba(127,69,207,.72) 0%,rgba(91,48,153,.34) 35%,rgba(64,34,112,.08) 61%,transparent 73%);
+  animation:sonic-drift-a 25s ease-in-out infinite alternate;
+}
+.ambient-orb-b{
+  width:min(80vw,1050px);height:min(62vw,700px);
+  right:-27%;top:18%;
+  background:radial-gradient(ellipse at 48% 48%,rgba(91,59,171,.68) 0%,rgba(72,45,139,.28) 38%,rgba(43,35,102,.08) 63%,transparent 74%);
+  animation:sonic-drift-b 31s ease-in-out infinite alternate;
+}
+.ambient-orb-c{
+  width:min(70vw,900px);height:min(54vw,620px);
+  left:13%;bottom:-38%;
+  background:radial-gradient(ellipse at 50% 45%,rgba(133,65,179,.48) 0%,rgba(91,47,145,.2) 42%,transparent 72%);
+  animation:sonic-drift-c 28s ease-in-out infinite alternate;
+}
+.ambient-rings{
+  position:absolute;width:min(92vw,1180px);height:min(92vw,1180px);
+  left:50%;top:43%;transform:translate(-50%,-50%) rotate(-18deg);
+  border:1px solid rgba(183,143,255,.075);border-radius:50%;
+  box-shadow:0 0 0 70px rgba(166,123,238,.018),0 0 0 150px rgba(166,123,238,.014),0 0 100px rgba(129,82,199,.08);
+  animation:sonic-ring 42s linear infinite;
+}
+.ambient-rings:before,.ambient-rings:after{
+  content:"";position:absolute;inset:11%;border:1px solid rgba(186,151,255,.07);
+  border-radius:48% 52% 62% 38% / 43% 46% 54% 57%;
+  transform:rotate(38deg) scaleX(1.35);
+}
+.ambient-rings:after{
+  inset:22%;transform:rotate(-52deg) scaleX(1.55);
+  border-color:rgba(143,111,220,.065);
+}
+.ambient-dust{
+  position:absolute;inset:0;opacity:.24;
+  background-image:
+    radial-gradient(1px 1px at 14% 28%,rgba(232,213,255,.7) 50%,transparent 100%),
+    radial-gradient(1px 1px at 72% 18%,rgba(206,180,255,.6) 50%,transparent 100%),
+    radial-gradient(1px 1px at 83% 67%,rgba(232,213,255,.5) 50%,transparent 100%),
+    radial-gradient(1px 1px at 31% 78%,rgba(206,180,255,.55) 50%,transparent 100%);
+  background-size:310px 280px,390px 340px,440px 390px,350px 320px;
+  animation:dust-float 38s linear infinite;
+}
+@keyframes sonic-drift-a{
+  0%{transform:translate3d(-3%,0,0) scale(.92) rotate(-8deg)}
+  50%{transform:translate3d(10%,13%,0) scale(1.12) rotate(9deg)}
+  100%{transform:translate3d(19%,-4%,0) scale(1.02) rotate(-2deg)}
+}
+@keyframes sonic-drift-b{
+  0%{transform:translate3d(5%,-8%,0) scale(1.08) rotate(7deg)}
+  50%{transform:translate3d(-14%,10%,0) scale(.94) rotate(-9deg)}
+  100%{transform:translate3d(-4%,-12%,0) scale(1.13) rotate(4deg)}
+}
+@keyframes sonic-drift-c{
+  0%{transform:translate3d(8%,7%,0) scale(1.05) rotate(5deg)}
+  100%{transform:translate3d(-11%,-13%,0) scale(.9) rotate(-8deg)}
+}
+@keyframes sonic-ring{to{transform:translate(-50%,-50%) rotate(342deg)}}
+@keyframes dust-float{to{transform:translate3d(2%,-2%,0)}}
+/* Animated signal inside the hero — slow, fluid, atmospheric */
+.hero:before{
+  height:145px;opacity:.34;filter:drop-shadow(0 0 16px #a77aff);
+  animation:signal-breathe 5.8s ease-in-out infinite alternate;
+}
+.hero:after{animation:hero-orbit 34s linear infinite}
+@keyframes signal-breathe{
+  0%{transform:translateY(-50%) scaleY(.55);opacity:.19}
+  100%{transform:translateY(-50%) scaleY(1.08);opacity:.42}
+}
+@keyframes hero-orbit{to{transform:translateY(-50%) rotate(360deg)}}
+@media(max-width:700px){
+  .ambient-orb{filter:blur(58px);opacity:.38}
+  .ambient-orb-a{width:125vw;height:100vw;left:-42%;top:-12%}
+  .ambient-orb-b{width:130vw;height:105vw;right:-60%;top:24%}
+  .ambient-orb-c{width:120vw;height:90vw;left:-8%;bottom:-28%}
+  .ambient-rings{width:145vw;height:145vw;top:42%;opacity:.7}
+  .ambient-dust{opacity:.13}
+}
+@media(prefers-reduced-motion:reduce){
+  .ambient-orb,.ambient-rings,.ambient-dust,.hero:before,.hero:after{animation:none!important}
+}
+
 </style>
 </head>
 
 <body>
+<div class="ambient-scene" aria-hidden="true">
+  <div class="ambient-orb ambient-orb-a"></div>
+  <div class="ambient-orb ambient-orb-b"></div>
+  <div class="ambient-orb ambient-orb-c"></div>
+  <div class="ambient-rings"></div>
+  <div class="ambient-dust"></div>
+</div>
+
 <main class="shell">
 
 <header class="top">
