@@ -1290,6 +1290,65 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 .practice-feedback{min-height:18px;margin:13px 0 0;padding-left:11px;border-left:2px solid #a879ff;line-height:1.5}
 @media(max-width:600px){.practice-heading{gap:9px}.practice-heading b{font-size:17px}.practice-current{min-width:76px;padding:8px}.practice-current strong{font-size:21px}.practice-toolbar{gap:8px}.practice-bottom{align-items:flex-start;flex-direction:column}.practice-actions,.practice-actions button{width:100%}.note-strip{min-width:690px}}
 
+
+/* KARAOKE — match the live vocal analyzer */
+#karaoke .panel{
+  background:linear-gradient(145deg,rgba(23,20,33,.96),rgba(13,11,19,.98));
+  border-color:#493b5e;
+}
+#karaoke .paneltitle{margin-bottom:14px}
+#karaoke .karaoke-toolbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px;
+}
+#karaoke .karaoke-toolbar .filelabel{margin:0;padding:12px 17px}
+#karaoke #fileName{color:#b9adc9;min-width:0;overflow-wrap:anywhere}
+#karaoke #audioPlayer{width:100%;margin:12px 0 8px;accent-color:#a879ff}
+#karaoke .track{
+  position:relative;height:190px!important;margin-top:12px;padding:0!important;
+  overflow:hidden;border:1px solid #392e4c;border-radius:14px;
+  background:linear-gradient(180deg,#100b17,#09070d);
+  box-shadow:inset 0 0 24px #0007;
+}
+#karaoke .track canvas{
+  position:relative;display:block;width:100%;height:100%;
+  margin:0;padding:0;border:0;border-radius:0;background:transparent;
+}
+#karaoke #singerOverlay{
+  position:absolute;inset:0;z-index:2;width:100%;height:100%;
+  pointer-events:none;background:transparent;
+}
+#karaoke .track .playhead{
+  display:block!important;z-index:3;top:0;bottom:0;width:2px;
+  background:linear-gradient(180deg,#f5eaff,#b879ff 65%,#8d4be800);
+  box-shadow:0 0 7px #f4eaff,0 0 16px #a45cff;
+  transition:left .12s linear;
+}
+#karaoke .track .playhead:before{
+  content:"";position:absolute;top:0;left:50%;width:8px;height:8px;
+  border-radius:50%;background:#fff;border:2px solid #bd8cff;
+  transform:translate(-50%,-25%);box-shadow:0 0 10px #fff,0 0 18px #a45cff;
+}
+#karaoke .karaoke-legend{
+  display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;
+  margin:9px 2px 2px;color:#b9adc9;font-size:10px;
+}
+#karaoke .karaoke-legend .legend-line{background:#b879ff}
+#karaoke .karaoke-legend:after{
+  content:"● Твой голос · LIVE";color:#77e6bd;font-size:10px;
+}
+#karaoke .karaoke-live-controls{margin-top:12px}
+#karaoke .karaoke-live-controls button{min-height:42px}
+#karaoke #karaokeLiveStatus,#karaoke #karaokeStatus{
+  margin:9px 2px 0;padding:0;border:0;background:transparent;
+  color:#a99eb8;font-size:11px;line-height:1.5;
+}
+#karaoke #karaokeStatus{color:#d4c5e7}
+@media(max-width:600px){
+  #karaoke .track{height:190px!important}
+  #karaoke .karaoke-toolbar{gap:9px}
+  #karaoke .karaoke-live-controls button{flex:1;padding:11px 10px;font-size:12px}
+}
+
 </style>
 </head>
 
@@ -1480,54 +1539,42 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
 </section>
 
 <section id="karaoke" class="hidden">
-  <div class="panel">
+  <div class="panel karaoke-panel">
     <div class="paneltitle">
       <b>SONG LAB · KARAOKE</b>
       <span class="tiny">PITCH MAP</span>
     </div>
 
-    <div class="karaoke-intro">
-      <div class="karaoke-step"><span>01</span><div><b>Выбери аудио</b><small>Превью песни или файл с устройства</small></div></div>
-      <div class="karaoke-step"><span>02</span><div><b>Карта строится автоматически</b><small>Для песни — кнопка ♫ у плеера. Для файла — сразу после выбора</small></div></div>
-      <div class="karaoke-step"><span>03</span><div><b>Сверяйся с нотами</b><small>Выше на экране = выше оценённая нота, левее = раньше по времени</small></div></div>
+    <div class="karaoke-toolbar">
+      <label class="filelabel" for="audioFile">Выбрать аудио</label>
+      <input id="audioFile" type="file" accept="audio/*">
+      <div id="fileName" class="tiny">Файл не выбран</div>
     </div>
-    <p class="tiny karaoke-hint">Важно: сейчас анализируется общий звук записи. Инструменты могут влиять на линию — это ориентир, а не гарантированно чистая вокальная партия.</p>
 
-    <label class="filelabel" for="audioFile" style="display:inline-block;margin:8px 0">
-      Выбрать аудиофайл
-    </label>
-
-    <input id="audioFile" type="file" accept="audio/*">
-
-    <div id="fileName" class="tiny">Файл не выбран</div>
-
-    <div class="actions">
+    <div class="actions karaoke-audio-actions hidden">
       <button class="secondary" id="playAudio" disabled>▶ Слушать</button>
     </div>
 
     <audio id="audioPlayer" controls style="display:none"></audio>
 
-    <div class="track">
-      <canvas id="karaokeCanvas" width="1000" height="340"></canvas>
-      <canvas id="singerOverlay" width="1000" height="340" aria-label="Текущая высота твоего голоса" ></canvas>
+    <div class="track karaoke-track">
+      <canvas id="karaokeCanvas" width="700" height="180"></canvas>
+      <canvas id="singerOverlay" width="700" height="180" aria-label="Текущая высота твоего голоса"></canvas>
       <div class="playhead" id="playhead"></div>
     </div>
 
     <div class="karaoke-legend">
-      <span><i class="legend-line"></i> Мелодия трека · ориентир</span>
-      <span><i class="legend-head"></i> Текущая позиция воспроизведения</span>
+      <span><i class="legend-line"></i> Мелодия трека</span>
+      <span><i class="legend-head"></i> Позиция песни</span>
     </div>
+
     <div class="actions karaoke-live-controls">
       <button id="karaokeMicButton" type="button">🎙 Слушать мой голос</button>
       <button class="secondary" id="karaokeMicStop" type="button">Остановить микрофон</button>
     </div>
-    <p class="tiny" id="karaokeLiveStatus">Включи микрофон во время песни: твоя нота появится отдельной точкой поверх карты.</p>
-    <div class="karaoke-reading">
-      <b>Как читать карту</b>
-      <span>Вертикаль — высота ноты (C4, D4, E4…). Горизонталь — время трека. Плавный подъём линии означает, что звук становится выше; спуск — ниже. Разрывы означают, что алгоритм не смог уверенно определить ноту.</span>
-    </div>
+    <p class="tiny" id="karaokeLiveStatus">Включи микрофон и пой вместе с треком — твоя нота появится поверх карты.</p>
     <p class="tiny" id="karaokeStatus" aria-live="polite">
-      Пока карты нет. Выбери аудиофайл или нажми ♫ рядом с кнопкой воспроизведения песни.
+      Выбери аудиофайл или открой песню через кнопку ♫ в плеере.
     </p>
   </div>
 </section>
@@ -2943,6 +2990,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     currentPreviewTrack = track;
     points = [];
     analyzedDuration = 0;
+    singerMap = null;
+    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    drawK();
     $('karaokeStatus').textContent = 'Загружаю 30-секундное превью…';
     show('karaoke');
     musicPlayer.pause();
@@ -3040,6 +3090,9 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const runId = ++analysisRunId;
     points = [];
     analyzedDuration = 0;
+    singerMap = null;
+    singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
+    drawK();
     musicPlayer.pause();
     player.pause();
     $('karaokeStatus').textContent = 'Открываю аудиофайл…';
@@ -3080,191 +3133,229 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
     const w = kc.width;
     const h = kc.height;
     const left = 48;
-    const right = 12;
-    const top = 14;
-    const bottom = 12;
-    const usableH = h - top - bottom;
+    const right = 10;
+    const top = 10;
+    const bottom = 22;
+    const plotH = h - top - bottom;
 
     kctx.clearRect(0, 0, w, h);
     kctx.fillStyle = '#0b0915';
     kctx.fillRect(0, 0, w, h);
 
+    const drawGrid = (low, high, duration) => {
+      const rowCount = high - low + 1;
+      const rowH = plotH / rowCount;
+      const yAt = midi => top + (high - midi + 0.5) * rowH;
+
+      for (let midi = low; midi <= high; midi++) {
+        const y = yAt(midi);
+        const pitchClass = (midi % 12 + 12) % 12;
+        const isC = pitchClass === 0;
+        kctx.strokeStyle = isC ? '#59416e' : '#30243c';
+        kctx.lineWidth = isC ? 1.5 : 0.7;
+        kctx.beginPath();
+        kctx.moveTo(left, y);
+        kctx.lineTo(w - right, y);
+        kctx.stroke();
+
+        const note = noteFromFreq(440 * Math.pow(2, (midi - 69) / 12));
+        kctx.fillStyle = isC ? '#d0b4f2' : '#aaa0c5';
+        kctx.font = isC ? 'bold 10px sans-serif' : '10px sans-serif';
+        kctx.textAlign = 'left';
+        kctx.fillText(note.name, 5, y + 3);
+      }
+
+      const divisions = 5;
+      kctx.strokeStyle = '#ffffff12';
+      kctx.fillStyle = '#8f829c';
+      kctx.font = '9px sans-serif';
+      kctx.textAlign = 'center';
+      for (let i = 0; i <= divisions; i++) {
+        const x = left + (w - left - right) * i / divisions;
+        kctx.beginPath();
+        kctx.moveTo(x, top);
+        kctx.lineTo(x, h - bottom + 1);
+        kctx.stroke();
+        kctx.fillText(formatTime(duration * i / divisions), x, h - 4);
+      }
+
+      return { rowH, yAt };
+    };
+
     if (!points.length) {
-      // Calm, readable empty state: the map is waiting for an audio file.
-      kctx.save();
-      kctx.strokeStyle = 'rgba(177,145,220,.10)';
-      kctx.lineWidth = 1;
-      for (let i = 0; i <= 8; i++) {
-        const y = top + usableH * i / 8;
-        kctx.beginPath(); kctx.moveTo(left, y); kctx.lineTo(w - right, y); kctx.stroke();
-      }
-      for (let i = 0; i <= 5; i++) {
-        const x = left + (w - left - right) * i / 5;
-        kctx.beginPath(); kctx.moveTo(x, top); kctx.lineTo(x, h - bottom); kctx.stroke();
-      }
+      const low = 48;
+      const high = 72;
+      drawGrid(low, high, 30);
       kctx.textAlign = 'center';
       kctx.fillStyle = '#e9dcf8';
-      kctx.font = '600 23px Inter, sans-serif';
-      kctx.fillText('Карта мелодии появится здесь', w / 2, h / 2 - 9);
-      kctx.fillStyle = '#a99bb8';
-      kctx.font = '16px Inter, sans-serif';
-      kctx.fillText('Выбери аудиофайл и нажми «Проанализировать»', w / 2, h / 2 + 25);
-      kctx.restore();
+      kctx.font = '600 13px Inter, sans-serif';
+      kctx.fillText('Карта мелодии появится здесь', w / 2 + 18, h / 2);
+      singerMap = null;
+      singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
       return;
     }
 
     const lastPoint = points[points.length - 1];
-    const dur = Math.max(analyzedDuration, player.duration || 0, lastPoint.t || 0.1);
-    const valid = points
-      .map(p => ({ t: p.t, note: p.f >= 65 && p.f <= 1000 ? noteFromFreq(p.f) : null }))
-      .filter(p => Number.isFinite(p.t));
-    const notes = valid.filter(p => p.note).map(p => p.note.rounded);
-    if (!notes.length) {
+    const frameStep = points.length > 1
+      ? Math.max(0.02, points[1].t - points[0].t)
+      : 0.08;
+    const duration = Math.max(
+      analyzedDuration,
+      player.duration || 0,
+      (lastPoint.t || 0) + frameStep
+    );
+
+    const valid = [];
+    const noteValues = [];
+    for (const point of points) {
+      const midi = point.f >= 65 && point.f <= 1000
+        ? 69 + 12 * Math.log2(point.f / 440)
+        : null;
+      valid.push({ t: point.t, midi });
+      if (midi !== null && Number.isFinite(midi)) noteValues.push(midi);
+    }
+
+    if (!noteValues.length) {
+      drawGrid(48, 72, duration);
+      kctx.textAlign = 'center';
       kctx.fillStyle = '#a99bb8';
-      kctx.font = '12px Inter, sans-serif';
-      kctx.fillText('Не удалось выделить устойчивые ноты из этого микса', left + 8, h / 2);
+      kctx.font = '11px Inter, sans-serif';
+      kctx.fillText('Не удалось уверенно определить ноты', w / 2, h / 2);
+      singerMap = null;
+      singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
       return;
     }
 
-    const sorted = notes.slice().sort((a, b) => a - b);
-    const median = sorted[Math.floor(sorted.length / 2)];
-    const low = Math.max(28, Math.min(...notes, median - 5) - 1);
-    const high = Math.min(95, Math.max(...notes, median + 5) + 1);
-    const span = Math.max(8, high - low);
-    const rowH = usableH / span;
-    const xAt = t => left + Math.max(0, Math.min(1, t / dur)) * (w - left - right);
-    const yAt = midi => top + (high - midi - 0.5) * rowH;
-    singerMap = { low, high, dur, left, right, top, bottom, w, h };
-
-    // Piano-roll style semitone lanes.
-    for (let midi = low; midi <= high; midi++) {
-      const y = yAt(midi);
-      const pitchClass = (midi % 12 + 12) % 12;
-      const isC = pitchClass === 0;
-      kctx.fillStyle = isC ? '#171126' : (midi % 2 ? '#0e0b18' : '#100d1b');
-      kctx.fillRect(left, y - rowH / 2, w - left - right, rowH);
-      kctx.strokeStyle = isC ? '#59416e' : '#29213a';
-      kctx.lineWidth = isC ? 1.2 : 0.6;
-      kctx.beginPath();
-      kctx.moveTo(left, y + rowH / 2);
-      kctx.lineTo(w - right, y + rowH / 2);
-      kctx.stroke();
-      if (isC || span < 25) {
-        kctx.fillStyle = '#a99bb8';
-        kctx.font = '10px Inter, sans-serif';
-        kctx.textAlign = 'right';
-        kctx.fillText(names[pitchClass] + (Math.floor(midi / 12) - 1), left - 7, y + 3);
-      }
+    let minMidi = Infinity;
+    let maxMidi = -Infinity;
+    for (const midi of noteValues) {
+      if (midi < minMidi) minMidi = midi;
+      if (midi > maxMidi) maxMidi = midi;
     }
 
-    // Merge adjacent frames into readable note bars.
-    const step = valid.length > 1 ? Math.max(0.035, valid[1].t - valid[0].t) : 0.08;
+    const sorted = noteValues.slice().sort((a, b) => a - b);
+    const lowIndex = Math.floor((sorted.length - 1) * 0.01);
+    const highIndex = Math.ceil((sorted.length - 1) * 0.99);
+    let low = Math.max(28, Math.floor(sorted[lowIndex]) - 2);
+    let high = Math.min(95, Math.ceil(sorted[highIndex]) + 2);
+
+    if (high - low < 14) {
+      const center = Math.round((minMidi + maxMidi) / 2);
+      low = Math.max(28, Math.min(low, center - 7));
+      high = Math.min(95, Math.max(high, center + 7));
+    }
+    if (high <= low) {
+      low = Math.max(28, Math.round(minMidi) - 7);
+      high = Math.min(95, low + 14);
+    }
+
+    const grid = drawGrid(low, high, duration);
+    const xAt = time => left + Math.max(0, Math.min(1, time / duration)) * (w - left - right);
+    const yAt = grid.yAt;
+    singerMap = { low, high, dur: duration, left, right, top, bottom, w, h };
+
+    // Preserve small pitch movement while calming isolated frame-to-frame jitter.
     const smooth = [];
-    for (let i = 0; i < valid.length; i++) {
-      const current = valid[i];
-      const prev = valid[i - 1];
-      const next = valid[i + 1];
-      let midi = current.note ? current.note.rounded : null;
-      if (midi !== null && prev && next && prev.note && next.note &&
-          prev.note.rounded === next.note.rounded && Math.abs(prev.note.rounded - midi) === 1) {
-        midi = prev.note.rounded;
-      }
-      smooth.push({ t: current.t, midi });
-    }
-
-    let segment = null;
-    const segments = [];
-    for (const point of smooth) {
-      if (point.midi === null) {
-        if (segment) { segments.push(segment); segment = null; }
+    let previousMidi = null;
+    let previousTime = null;
+    for (const point of valid) {
+      if (point.midi === null || !Number.isFinite(point.midi)) {
+        smooth.push({ t: point.t, midi: null });
+        previousMidi = null;
+        previousTime = null;
         continue;
       }
-      if (segment && segment.midi === point.midi && point.t - segment.end <= step * 2.2) {
-        segment.end = point.t;
-      } else {
-        if (segment) segments.push(segment);
-        segment = { midi: point.midi, start: point.t, end: point.t };
-      }
-    }
-    if (segment) segments.push(segment);
 
-    for (const item of segments) {
-      if (item.midi < low || item.midi > high) continue;
-      const x1 = xAt(item.start);
-      const x2 = Math.max(x1 + 5, xAt(item.end + step));
-      const y = yAt(item.midi);
-      const bh = Math.max(7, Math.min(18, rowH * 0.76));
-      const pitchName = names[(item.midi % 12 + 12) % 12] + (Math.floor(item.midi / 12) - 1);
-      kctx.fillStyle = '#a45cff';
-      kctx.shadowColor = '#a45cff88';
-      kctx.shadowBlur = 9;
-      kctx.beginPath();
-      kctx.roundRect(x1, y - bh / 2, Math.max(5, x2 - x1), bh, 5);
-      kctx.fill();
-      kctx.shadowBlur = 0;
-      if (x2 - x1 > 29) {
-        kctx.fillStyle = '#fff';
-        kctx.font = '9px Inter, sans-serif';
-        kctx.textAlign = 'left';
-        kctx.fillText(pitchName, x1 + 5, y + 3);
+      let midi = point.midi;
+      if (previousMidi !== null && previousTime !== null &&
+          point.t - previousTime <= frameStep * 2.2) {
+        midi = previousMidi * 0.28 + midi * 0.72;
       }
+      smooth.push({ t: point.t, midi });
+      previousMidi = midi;
+      previousTime = point.t;
     }
 
-    // Continuous pitch contour: connects detected notes so the melody is readable at a glance.
-    // Keep gaps where detection failed instead of drawing misleading jumps.
+    // The karaoke map now uses the same clean continuous trace as the live analyzer.
     kctx.save();
+    kctx.lineWidth = 3.2;
     kctx.lineCap = 'round';
     kctx.lineJoin = 'round';
-    let drawing = false;
-    kctx.beginPath();
-    for (const point of smooth) {
-      if (point.midi === null || point.midi < low || point.midi > high) {
-        if (drawing) { kctx.strokeStyle = '#76e8c0'; kctx.lineWidth = 3.2; kctx.shadowColor = '#55e6bd'; kctx.shadowBlur = 12; kctx.stroke(); kctx.beginPath(); drawing = false; }
-        continue;
-      }
-      const x = xAt(point.t + step / 2);
-      const y = yAt(point.midi);
-      if (!drawing) { kctx.moveTo(x, y); drawing = true; }
-      else kctx.lineTo(x, y);
-    }
-    if (drawing) { kctx.strokeStyle = '#76e8c0'; kctx.lineWidth = 3.2; kctx.shadowColor = '#55e6bd'; kctx.shadowBlur = 12; kctx.stroke(); }
-    kctx.restore();
+    kctx.strokeStyle = '#b879ff';
+    kctx.shadowColor = '#b879ff88';
+    kctx.shadowBlur = 10;
 
-    // Time grid.
-    kctx.strokeStyle = '#ffffff12';
-    kctx.fillStyle = '#8f829c';
-    kctx.font = '9px Inter, sans-serif';
-    kctx.textAlign = 'center';
-    const divisions = 5;
-    for (let i = 0; i <= divisions; i++) {
-      const x = left + (w - left - right) * i / divisions;
+    let segment = [];
+    const drawSegment = segmentPoints => {
+      if (segmentPoints.length < 2) return;
       kctx.beginPath();
-      kctx.moveTo(x, top);
-      kctx.lineTo(x, h - bottom);
+      kctx.moveTo(segmentPoints[0].x, segmentPoints[0].y);
+      for (let i = 1; i < segmentPoints.length; i++) {
+        const previous = segmentPoints[i - 1];
+        const current = segmentPoints[i];
+        const midX = (previous.x + current.x) / 2;
+        const midY = (previous.y + current.y) / 2;
+        kctx.quadraticCurveTo(previous.x, previous.y, midX, midY);
+      }
+      const last = segmentPoints[segmentPoints.length - 1];
+      kctx.lineTo(last.x, last.y);
       kctx.stroke();
-      kctx.fillText(formatTime(dur * i / divisions), x, h - 1);
-    }
-  }
+    };
 
+    let lastValidTime = null;
+    for (const point of smooth) {
+      if (point.midi === null || point.midi < low - 0.8 || point.midi > high + 0.8 ||
+          (lastValidTime !== null && point.t - lastValidTime > frameStep * 2.2)) {
+        drawSegment(segment);
+        segment = [];
+      }
+
+      if (point.midi !== null && point.midi >= low - 0.8 && point.midi <= high + 0.8) {
+        segment.push({
+          x: xAt(point.t),
+          y: yAt(Math.max(low, Math.min(high, point.midi)))
+        });
+        lastValidTime = point.t;
+      } else {
+        lastValidTime = null;
+      }
+    }
+    drawSegment(segment);
+    kctx.restore();
+    drawSingerDot();
+  }
 
   function drawSingerDot() {
     singerCtx.clearRect(0, 0, singerCanvas.width, singerCanvas.height);
     if (!singerMap || !Number.isFinite(singerMidi) || !player.duration) return;
+
     const m = singerMap;
-    const t = Math.max(0, Math.min(m.dur, player.currentTime));
-    const x = m.left + (t / m.dur) * (m.w - m.left - m.right);
+    const time = Math.max(0, Math.min(m.dur, player.currentTime));
+    const x = m.left + (time / m.dur) * (m.w - m.left - m.right);
     if (singerMidi < m.low || singerMidi > m.high) return;
-    const y = m.top + (m.high - singerMidi - 0.5) / (m.high - m.low + 1) * (m.h - m.top - m.bottom);
+
+    const rows = Math.max(1, m.high - m.low + 1);
+    const y = m.top + (m.high - singerMidi + 0.5) / rows * (m.h - m.top - m.bottom);
+
     singerCtx.save();
     singerCtx.strokeStyle = '#78edc4';
     singerCtx.lineWidth = 1.5;
-    singerCtx.setLineDash([4,5]);
-    singerCtx.beginPath(); singerCtx.moveTo(x,m.top); singerCtx.lineTo(x,m.h-m.bottom); singerCtx.stroke();
+    singerCtx.setLineDash([3, 5]);
+    singerCtx.beginPath();
+    singerCtx.moveTo(x, m.top);
+    singerCtx.lineTo(x, m.h - m.bottom);
+    singerCtx.stroke();
+
     singerCtx.setLineDash([]);
-    singerCtx.shadowColor = '#72f0c5'; singerCtx.shadowBlur = 20;
+    singerCtx.shadowColor = '#72f0c5';
+    singerCtx.shadowBlur = 17;
     singerCtx.fillStyle = '#f3fff9';
-    singerCtx.beginPath(); singerCtx.arc(x,y,7,0,Math.PI*2); singerCtx.fill();
-    singerCtx.lineWidth = 3; singerCtx.strokeStyle = '#68e6b9'; singerCtx.stroke();
+    singerCtx.beginPath();
+    singerCtx.arc(x, y, 5.5, 0, Math.PI * 2);
+    singerCtx.fill();
+    singerCtx.lineWidth = 2;
+    singerCtx.strokeStyle = '#68e6b9';
+    singerCtx.stroke();
     singerCtx.restore();
   }
 
