@@ -1207,6 +1207,10 @@ button,.tab,.song button{transition:filter .2s,opacity .2s,transform .2s}
  .chord-panel{padding:15px}
 }
 
+
+.chord-timeline{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:2px 2px 10px;scrollbar-width:thin}
+.chord-timeline .chord-chip{flex-shrink:0;min-width:92px;text-align:left;background:linear-gradient(145deg,#2a1e39,#191322);border-color:#5b4372}
+.chord-timeline .chord-chip small{font-variant-numeric:tabular-nums;color:#c0b2d0}
 </style>
 </head>
 
@@ -2743,13 +2747,19 @@ const endpoint = '/api/search?q=' + encodeURIComponent(query);
 
   function renderChordProgression(){
     const grid=$('chordGrid'),label=$('chordConfidence');
+    grid.classList.add('chord-timeline');
     if(!chordSegments.length){
-      grid.innerHTML='<div class="chord-empty">Не удалось уверенно определить последовательность. Попробуй более чистую запись или полный аудиофайл.</div>';
+      grid.innerHTML='<div class="chord-empty">Пока нет достаточно уверенной оценки. Попробуй полный файл или более чистую запись.</div>';
       label.textContent='НЕТ УВЕРЕННОЙ ОЦЕНКИ';return;
     }
-    grid.innerHTML=chordSegments.map(item=>'<div class="chord-chip"><b>'+item.name+'</b><small>'+formatTime(item.start)+' · '+Math.round(item.confidence*100)+'%</small></div>').join('');
+    const total=Math.max(.5,chordSegments[chordSegments.length-1].end);
+    grid.innerHTML=chordSegments.map(item=>{
+      const duration=Math.max(.2,item.end-item.start);
+      const width=Math.max(92,Math.min(260,92+duration*18));
+      return '<div class="chord-chip" style="flex:0 0 '+width+'px"><b>'+item.name+'</b><small>'+formatTime(item.start)+'–'+formatTime(item.end)+'</small></div>';
+    }).join('');
     const avg=chordSegments.reduce((sum,item)=>sum+item.confidence,0)/chordSegments.length;
-    label.textContent='ОЦЕНКА '+Math.round(avg*100)+'%';
+    label.textContent='ОЦЕНКА '+Math.round(avg*100)+'% · '+formatTime(total);
   }
 
   async function analyzeAudioBuffer(audioBuffer, runId) {
